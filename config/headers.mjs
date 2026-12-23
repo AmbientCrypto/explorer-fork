@@ -49,7 +49,7 @@ export function buildContentSecurityPolicy({ isDevelopment = process.env.NODE_EN
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self' data:",
         "img-src 'self' data: blob: https:",
-        "connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* http://[::1]:* ws://localhost:* ws://127.0.0.1:* ws://[::1]:*",
+        "connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*",
         "frame-src 'self' https://www.googletagmanager.com",
         "worker-src 'self' blob:",
     ].join('; ');

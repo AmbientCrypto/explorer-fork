@@ -67,7 +67,11 @@ describe('next headers', () => {
         expect(prodDirectives.get('connect-src')).toContain('wss:');
         expect(prodDirectives.get('connect-src')).toContain('http://localhost:*');
         expect(prodDirectives.get('connect-src')).toContain('http://127.0.0.1:*');
+        expect(prodDirectives.get('connect-src')).toContain('ws://localhost:*');
+        expect(prodDirectives.get('connect-src')).toContain('ws://127.0.0.1:*');
         expect(prodDirectives.get('connect-src')).not.toContain('http:');
+        expect(buildContentSecurityPolicy({ isDevelopment: false })).not.toContain('[::1]');
+        expect(buildContentSecurityPolicy({ isDevelopment: true })).not.toContain('[::1]');
 
         expect(devDirectives.get('script-src')).toContain("'unsafe-eval'");
     });
