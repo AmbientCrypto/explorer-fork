@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -88,7 +89,10 @@ describe('fetchTokenMarketData', () => {
 
 describe('useTokenMarketData', () => {
     beforeEach(() => {
-        vi.mocked(useCluster).mockReturnValue({ cluster: Cluster.Mainnet } as ReturnType<typeof useCluster>);
+        vi.mocked(useCluster).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        } as ReturnType<typeof useCluster>);
         vi.mocked(useTabVisibility).mockReturnValue({ visible: true });
     });
 
@@ -109,11 +113,24 @@ describe('useTokenMarketData', () => {
     });
 
     it.each([
-        ['not a token mint', { cluster: Cluster.Mainnet, isTokenMint: false, visible: true }],
-        ['non-mainnet', { cluster: Cluster.Devnet, isTokenMint: true, visible: true }],
-        ['tab hidden', { cluster: Cluster.Mainnet, isTokenMint: true, visible: false }],
-    ])('should not fetch when %s', (_l, { cluster, isTokenMint, visible }) => {
-        vi.mocked(useCluster).mockReturnValue({ cluster } as ReturnType<typeof useCluster>);
+        [
+            'not a token mint',
+            { cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET, isTokenMint: false, visible: true },
+        ],
+        [
+            'Ambient Kalgan',
+            { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.AMBIENT_KALGAN, isTokenMint: true, visible: true },
+        ],
+        [
+            'Solana Devnet',
+            { cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.DEVNET, isTokenMint: true, visible: true },
+        ],
+        [
+            'tab hidden',
+            { cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET, isTokenMint: true, visible: false },
+        ],
+    ])('should not fetch when %s', (_l, { cluster, genesisHash, isTokenMint, visible }) => {
+        vi.mocked(useCluster).mockReturnValue({ cluster, genesisHash } as ReturnType<typeof useCluster>);
         vi.mocked(useTabVisibility).mockReturnValue({ visible });
         renderHook(() => useTokenMarketData('addr', isTokenMint), { wrapper });
         expect(fetchMock).not.toHaveBeenCalled();

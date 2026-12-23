@@ -4,6 +4,7 @@ import { Epoch } from '@components/common/Epoch';
 import { ExternalLinkWarning } from '@components/common/ExternalLinkWarning';
 import { Slot } from '@components/common/Slot';
 import { type BlockData, isBlockTransaction, summarizeBlockTransactionVersions } from '@entities/block-data';
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { summarizeBlockComputeUnits } from '@entities/compute-unit';
 import { useCluster } from '@providers/cluster';
 import { Alert } from '@shared/ui/Alert';
@@ -35,7 +36,7 @@ export function BlockOverviewCard({
     childLeader,
     parentLeader,
 }: BlockOverviewCardProps) {
-    const { cluster } = useCluster();
+    const { cluster, genesisHash } = useCluster();
 
     const {
         consumed: totalCUs,
@@ -153,7 +154,8 @@ export function BlockOverviewCard({
         <OverviewCard
             title="Overview"
             actions={
-                IBRL_EXPLORER_URL && (
+                IBRL_EXPLORER_URL &&
+                isSolanaMainnetGenesis(genesisHash) && (
                     <ExternalLinkWarning href={`${IBRL_EXPLORER_URL}/block/${slot}`}>
                         <>
                             <ExternalLink className="me-2 align-text-top" size={13} />

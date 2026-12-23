@@ -7,3 +7,4 @@ export {
     type ServerClusterUrl,
     serverClusterUrlFromParam,
 } from './lib/cluster-from-param';
+export { solanaServerRpcUrl } from './lib/cluster';

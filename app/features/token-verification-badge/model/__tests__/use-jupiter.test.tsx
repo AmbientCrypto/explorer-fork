@@ -55,14 +55,25 @@ describe('useJupiterVerification', () => {
         expect(result.current).toEqual({ status: JupiterStatus.Loading, verified: false });
     });
 
-    it('should return nothing and look up nothing on a Custom cluster with the mainnet genesis hash', async () => {
-        mocks.cluster = Cluster.Custom;
+    it('should return nothing and look up nothing on Ambient Kalgan', async () => {
+        mocks.cluster = Cluster.Mainnet;
+        mocks.genesisHash = GENESIS_HASHES.AMBIENT_KALGAN;
 
         const { result } = renderHook(() => useJupiterVerification(MINT), { wrapper: swrWrapper() });
 
         await settleRetries();
         expect(result.current).toBeUndefined();
         expect(mocks.lookupTokenInfo).not.toHaveBeenCalled();
+    });
+
+    it('should look up Jupiter on a Custom cluster with the Solana mainnet genesis hash', async () => {
+        mocks.cluster = Cluster.Custom;
+        mocks.genesisHash = GENESIS_HASHES.MAINNET;
+        mocks.lookupTokenInfo.mockResolvedValueOnce({ kind: 'listed', token: tokenInfo(MINT, true) });
+
+        const { result } = renderHook(() => useJupiterVerification(MINT), { wrapper: swrWrapper() });
+
+        await waitForHook(() => expect(result.current).toEqual({ status: JupiterStatus.Success, verified: true }));
     });
 
     it('should share one lookup with the token info of the mint page', async () => {

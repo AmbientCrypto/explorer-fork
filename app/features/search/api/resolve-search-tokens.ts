@@ -1,7 +1,7 @@
 import { isRedactedTokenAddress } from '@entities/token-info/server';
 
 import { getAssetBatch } from '@/app/entities/digital-asset/server';
-import { type ServerCluster, serverClusterUrl } from '@/app/utils/cluster';
+import { type ServerCluster, solanaServerRpcUrl } from '@/app/utils/cluster';
 
 import { discoverWithJupiter } from './discover-with-jupiter';
 import type { DiscoveredToken } from './types';
@@ -51,17 +51,18 @@ export async function resolveSearchTokens(
 
     if (discovered.length === 0) return [];
 
-    const enrichmentController = new AbortController();
-    const enrichmentTimeout = setTimeout(() => enrichmentController.abort(), ENRICHMENT_TIMEOUT_MS);
-
-    const rpcUrl = serverClusterUrl(cluster);
-    const addresses = discovered.map(t => t.address);
-
+    const rpcUrl = solanaServerRpcUrl(cluster);
     let assets: Awaited<ReturnType<typeof getAssetBatch>>;
-    try {
-        assets = await getAssetBatch(addresses, rpcUrl, enrichmentController.signal);
-    } finally {
-        clearTimeout(enrichmentTimeout);
+    if (rpcUrl) {
+        const enrichmentController = new AbortController();
+        const enrichmentTimeout = setTimeout(() => enrichmentController.abort(), ENRICHMENT_TIMEOUT_MS);
+        const addresses = discovered.map(t => t.address);
+
+        try {
+            assets = await getAssetBatch(addresses, rpcUrl, enrichmentController.signal);
+        } finally {
+            clearTimeout(enrichmentTimeout);
+        }
     }
 
     const iconMap = new Map(assets?.map(a => [a.id, a.content?.links?.image]) ?? []);

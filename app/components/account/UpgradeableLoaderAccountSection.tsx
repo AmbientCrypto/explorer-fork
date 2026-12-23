@@ -5,6 +5,7 @@ import { InfoTooltip } from '@components/common/InfoTooltip';
 import { Slot } from '@components/common/Slot';
 import { SolBalance } from '@components/common/SolBalance';
 import { useRefreshAccount } from '@entities/account';
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { useSquadsMultisigLookup } from '@entities/squads-multisig';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
@@ -14,7 +15,7 @@ import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { toKitAddress } from '@shared/lib/web3js-compat';
 import type { PublicKey } from '@solana/web3.js';
 import { addressLabel } from '@utils/tx';
-import { hashProgramBuffer } from '@utils/verified-builds';
+import { hashProgramBuffer, supportsVerifiedBuilds } from '@utils/verified-builds';
 import type {
     ProgramAccountInfo,
     ProgramBufferAccountInfo,
@@ -28,7 +29,6 @@ import { Badge } from '@/app/components/shared/ui/badge';
 import { ProgramSecurityTXTBadge } from '@/app/features/security-txt/ui/SecurityTXTBadge';
 import { ProgramSecurityTXTLabel } from '@/app/features/security-txt/ui/SecurityTXTLabel';
 import { KeyValueRows } from '@/app/shared/ui/key-value';
-import { Cluster } from '@/app/utils/cluster';
 import { useClusterPath } from '@/app/utils/url';
 
 import { Copyable } from '../common/Copyable';
@@ -76,10 +76,12 @@ export function UpgradeableProgramSection({
     programData: ProgramDataAccountInfo | undefined;
 }) {
     const refresh = useRefreshAccount();
-    const { cluster } = useCluster();
+    const { cluster, genesisHash } = useCluster();
     const nativeSymbol = useNativeTokenSymbol();
 
     const label = addressLabel(account.pubkey.toBase58(), cluster);
+    const verifiedBuildsSupported = supportsVerifiedBuilds(cluster, genesisHash);
+    const isSolanaMainnet = isSolanaMainnetGenesis(genesisHash);
 
     return (
         <AccountCard
@@ -114,10 +116,11 @@ export function UpgradeableProgramSection({
                         label: 'Upgradeable',
                         value: programData.authority !== null ? 'Yes' : 'No',
                     },
-                    programData !== undefined && {
-                        label: <VerifiedLabel />,
-                        value: <VerifiedProgramBadge programData={programData} pubkey={account.pubkey} />,
-                    },
+                    programData !== undefined &&
+                        verifiedBuildsSupported && {
+                            label: <VerifiedLabel />,
+                            value: <VerifiedProgramBadge programData={programData} pubkey={account.pubkey} />,
+                        },
                     programData !== undefined && {
                         label: <ProgramSecurityTXTLabel />,
                         value: <ProgramSecurityTXTBadge programPubkey={account.pubkey} />,
@@ -134,7 +137,7 @@ export function UpgradeableProgramSection({
                                     <span className="min-w-0">
                                         <Address pubkey={programData.authority} link />
                                     </span>
-                                    {cluster == Cluster.Mainnet && (
+                                    {isSolanaMainnet && (
                                         // The Squads lookup suspends. A slow lookup must not hide the whole page.
                                         <Suspense fallback={null}>
                                             <MultisigBadge authority={programData.authority} pubkey={account.pubkey} />
@@ -150,8 +153,8 @@ export function UpgradeableProgramSection({
 }
 
 function MultisigBadge({ authority, pubkey }: { authority: PublicKey; pubkey: PublicKey }) {
-    const { cluster } = useCluster();
-    const { data: vault } = useSquadsMultisigLookup(toKitAddress(authority), cluster);
+    const { cluster, genesisHash } = useCluster();
+    const { data: vault } = useSquadsMultisigLookup(toKitAddress(authority), cluster, genesisHash);
     const programMultisigTabPath = useClusterPath({ pathname: `/address/${pubkey.toBase58()}/program-multisig` });
     if (!vault) return null;
     return (

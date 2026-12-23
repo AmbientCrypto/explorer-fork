@@ -1,10 +1,11 @@
 import type { AccountClient, Program } from '@coral-xyz/anchor';
+import { isSolanaMainnetGenesis } from '@entities/chain-id/@x/squads-multisig';
 import { SQUADS_PROGRAM_ADDRESS } from '@explorer/decoder-squads/program-ids';
 import type { SquadsVault, SquadsVersion } from '@explorer/decoder-squads/vault-check';
 import { Logger } from '@shared/lib/logger';
 import { getOwn } from '@shared/lib/object';
 import type { Address } from '@solana/kit';
-import { Cluster } from '@utils/cluster';
+import type { Cluster } from '@utils/cluster';
 import { StructError, validate } from 'superstruct';
 import useSWRImmutable from 'swr/immutable';
 
@@ -18,22 +19,30 @@ type AnchorAccountClient = Pick<AccountClient, 'coder' | 'getAccountInfo'>;
 
 /**
  * Fetches a Squads multisig account over RPC and validates its threshold and members as a `MinimalMultisigInfo`.
- * Mainnet only.
+ * Solana Mainnet only.
  */
 export function useSquadsMultisig({
     anchorProgram,
     cluster,
+    genesisHash,
     vault,
 }: {
     anchorProgram: Program | null | undefined;
     cluster: Cluster;
+    genesisHash?: string | undefined;
     vault: Pick<SquadsVault, 'multisig' | 'version'>;
 }) {
     return useSWRImmutable<MinimalMultisigInfo | null>(
         // The account client comes from the Anchor program, so the request waits until the program loads.
-        anchorProgram ? ['squadsMultisig', vault.multisig, vault.version, cluster] : undefined,
-        async ([_prefix, multisig, version, cluster]: [string, Address, SquadsVersion, Cluster]) => {
-            if (cluster !== Cluster.Mainnet) return NO_MULTISIG;
+        anchorProgram ? ['squadsMultisig', vault.multisig, vault.version, cluster, genesisHash] : undefined,
+        async ([_prefix, multisig, version, _cluster, currentGenesisHash]: [
+            string,
+            Address,
+            SquadsVersion,
+            Cluster,
+            string | undefined,
+        ]) => {
+            if (!isSolanaMainnetGenesis(currentGenesisHash)) return NO_MULTISIG;
             const account = await fetchMultisigAccount({ anchorProgram, multisig, version });
             const multisigInfo = toMinimalMultisigInfo(version, account);
             if (multisigInfo instanceof StructError) {

@@ -1,3 +1,4 @@
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { sha256 } from '@noble/hashes/sha256';
 import { PublicKey } from '@solana/web3.js';
 import { create } from 'superstruct';
@@ -173,25 +174,32 @@ describe('hashProgramBuffer', () => {
 });
 
 describe('getOsecRegistryUrl', () => {
-    it('should return the mainnet registry for Mainnet Beta', () => {
-        expect(getOsecRegistryUrl(Cluster.Mainnet)).toBe('https://verify.osec.io');
+    it('should return the mainnet registry for Solana Mainnet genesis hash', () => {
+        expect(getOsecRegistryUrl(Cluster.Mainnet, GENESIS_HASHES.MAINNET)).toBe('https://verify.osec.io');
+        expect(getOsecRegistryUrl(Cluster.Custom, GENESIS_HASHES.MAINNET)).toBe('https://verify.osec.io');
     });
 
-    it('should return the devnet registry for Devnet', () => {
-        expect(getOsecRegistryUrl(Cluster.Devnet)).toBe('https://verify-devnet.osec.io');
+    it('should return the devnet registry for Solana Devnet genesis hash', () => {
+        expect(getOsecRegistryUrl(Cluster.Devnet, GENESIS_HASHES.DEVNET)).toBe('https://verify-devnet.osec.io');
+        expect(getOsecRegistryUrl(Cluster.Custom, GENESIS_HASHES.DEVNET)).toBe('https://verify-devnet.osec.io');
     });
 
-    it('should return undefined for clusters without a registry', () => {
-        expect(getOsecRegistryUrl(Cluster.Testnet)).toBeUndefined();
+    it('should return undefined for Ambient Kalgan, unset genesis hash, or clusters without a registry', () => {
+        expect(getOsecRegistryUrl(Cluster.Mainnet)).toBeUndefined();
+        expect(getOsecRegistryUrl(Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN)).toBeUndefined();
+        expect(getOsecRegistryUrl(Cluster.Testnet, GENESIS_HASHES.TESTNET)).toBeUndefined();
         expect(getOsecRegistryUrl(Cluster.Custom)).toBeUndefined();
     });
 });
 
 describe('supportsVerifiedBuilds', () => {
-    it('should support Mainnet Beta and Devnet only', () => {
-        expect(supportsVerifiedBuilds(Cluster.Mainnet)).toBe(true);
-        expect(supportsVerifiedBuilds(Cluster.Devnet)).toBe(true);
-        expect(supportsVerifiedBuilds(Cluster.Testnet)).toBe(false);
+    it('should support Solana Mainnet and Solana Devnet genesis hashes only', () => {
+        expect(supportsVerifiedBuilds(Cluster.Mainnet, GENESIS_HASHES.MAINNET)).toBe(true);
+        expect(supportsVerifiedBuilds(Cluster.Custom, GENESIS_HASHES.MAINNET)).toBe(true);
+        expect(supportsVerifiedBuilds(Cluster.Custom, GENESIS_HASHES.DEVNET)).toBe(true);
+        expect(supportsVerifiedBuilds(Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN)).toBe(false);
+        expect(supportsVerifiedBuilds(Cluster.Mainnet)).toBe(false);
+        expect(supportsVerifiedBuilds(Cluster.Testnet, GENESIS_HASHES.TESTNET)).toBe(false);
         expect(supportsVerifiedBuilds(Cluster.Custom)).toBe(false);
     });
 });
@@ -238,11 +246,32 @@ describe('buildEnrichedOsecInfo', () => {
         );
     });
 
+    it('should choose -ud only for Solana Devnet genesis hash, not from cluster enum alone', () => {
+        const solanaDevnet = buildEnrichedOsecInfo({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.DEVNET,
+            osecInfo: makeOsecInfo(),
+            pdaData: PDA,
+            programId: PROGRAM_ID,
+        });
+        expect(solanaDevnet.verify_command).toContain('solana-verify verify-from-repo -ud ');
+
+        const ambientDevnetEnum = buildEnrichedOsecInfo({
+            cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.AMBIENT_KALGAN,
+            osecInfo: makeOsecInfo(),
+            pdaData: PDA,
+            programId: PROGRAM_ID,
+        });
+        expect(ambientDevnetEnum.verify_command).toContain('solana-verify verify-from-repo -um ');
+    });
+
     // A verified program must still render its status when the Otter Verify PDA can't be
     // resolved (e.g. the verify-program IDL failed to load, or it was verified via the deprecated API).
     it('should still render the verified card when the PDA is unavailable, falling back to OSEC data', () => {
         const info = buildEnrichedOsecInfo({
             cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
             osecInfo: makeOsecInfo(),
             pdaData: null,
             programId: PROGRAM_ID,
@@ -257,6 +286,7 @@ describe('buildEnrichedOsecInfo', () => {
     it('should compose the verify command with the devnet moniker (-ud) from the PDA', () => {
         const info = buildEnrichedOsecInfo({
             cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.DEVNET,
             osecInfo: makeOsecInfo(),
             pdaData: PDA,
             programId: PROGRAM_ID,
@@ -269,6 +299,7 @@ describe('buildEnrichedOsecInfo', () => {
     it('should report a missing PDA on devnet the same way as mainnet', () => {
         const info = buildEnrichedOsecInfo({
             cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.DEVNET,
             osecInfo: makeOsecInfo(),
             pdaData: null,
             programId: PROGRAM_ID,
@@ -278,7 +309,8 @@ describe('buildEnrichedOsecInfo', () => {
 
     it('should note the verify command is unavailable on clusters without a registry', () => {
         const info = buildEnrichedOsecInfo({
-            cluster: Cluster.Testnet,
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.AMBIENT_KALGAN,
             osecInfo: makeOsecInfo(),
             pdaData: null,
             programId: PROGRAM_ID,

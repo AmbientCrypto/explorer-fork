@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,7 +75,10 @@ describe('fetchCoinGeckoVerification', () => {
 
 describe('useCoinGeckoVerification', () => {
     beforeEach(() => {
-        vi.mocked(useCluster).mockReturnValue({ cluster: Cluster.Mainnet } as ReturnType<typeof useCluster>);
+        vi.mocked(useCluster).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        } as ReturnType<typeof useCluster>);
         vi.mocked(useTabVisibility).mockReturnValue({ visible: true });
     });
 
@@ -101,11 +105,24 @@ describe('useCoinGeckoVerification', () => {
     });
 
     it.each([
-        ['not enabled', { cluster: Cluster.Mainnet, enabled: false, visible: true }],
-        ['non-mainnet cluster', { cluster: Cluster.Devnet, enabled: true, visible: true }],
-        ['tab not visible', { cluster: Cluster.Mainnet, enabled: true, visible: false }],
-    ])('should not fetch when %s', (_label, { cluster, enabled, visible }) => {
-        vi.mocked(useCluster).mockReturnValue({ cluster } as ReturnType<typeof useCluster>);
+        [
+            'not enabled',
+            { cluster: Cluster.Custom, enabled: false, genesisHash: GENESIS_HASHES.MAINNET, visible: true },
+        ],
+        [
+            'Ambient Kalgan',
+            { cluster: Cluster.Mainnet, enabled: true, genesisHash: GENESIS_HASHES.AMBIENT_KALGAN, visible: true },
+        ],
+        [
+            'Solana Devnet',
+            { cluster: Cluster.Custom, enabled: true, genesisHash: GENESIS_HASHES.DEVNET, visible: true },
+        ],
+        [
+            'tab not visible',
+            { cluster: Cluster.Custom, enabled: true, genesisHash: GENESIS_HASHES.MAINNET, visible: false },
+        ],
+    ])('should not fetch when %s', (_label, { cluster, enabled, genesisHash, visible }) => {
+        vi.mocked(useCluster).mockReturnValue({ cluster, genesisHash } as ReturnType<typeof useCluster>);
         vi.mocked(useTabVisibility).mockReturnValue({ visible });
         renderHook(() => useCoinGeckoVerification('address', enabled), { wrapper });
         expect(fetchMock).not.toHaveBeenCalled();

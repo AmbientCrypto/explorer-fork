@@ -1,8 +1,8 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id/@x/token-price';
 import { is, nullable, number, type } from 'superstruct';
 import useSWR from 'swr';
 
 import { useCluster } from '@/app/providers/cluster';
-import { Cluster } from '@/app/utils/cluster';
 
 import { PRICE_SWR_CONFIG } from './price-cache';
 
@@ -25,8 +25,8 @@ export type PriceResult =
 
 type PriceSwrKey = ['token-price', string];
 
-function getPriceSwrKey(cluster: Cluster, mintAddress?: string): PriceSwrKey | null {
-    if (!mintAddress || cluster !== Cluster.Mainnet) {
+function getPriceSwrKey(genesisHash: string | undefined, mintAddress?: string): PriceSwrKey | null {
+    if (!mintAddress || !isSolanaMainnetGenesis(genesisHash)) {
         return null;
     }
 
@@ -57,8 +57,8 @@ async function fetchPrice([, mintAddress]: PriceSwrKey): Promise<PriceResult> {
 }
 
 export function useTokenPrice(mintAddress?: string): PriceResult | undefined {
-    const { cluster } = useCluster();
-    const swrKey = getPriceSwrKey(cluster, mintAddress);
+    const { genesisHash } = useCluster();
+    const swrKey = getPriceSwrKey(genesisHash, mintAddress);
     const { data, isLoading } = useSWR(swrKey, fetchPrice, PRICE_SWR_CONFIG);
 
     if (!swrKey) return undefined;

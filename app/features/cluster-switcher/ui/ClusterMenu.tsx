@@ -14,7 +14,7 @@ import {
 } from '@features/cluster-switcher/client';
 import { getOwn } from '@shared/lib/object';
 import { scrollToTop } from '@shared/lib/scrollToTop';
-import { Cluster, clusterName, CLUSTERS, clusterSlug, ClusterStatus, DEFAULT_CLUSTER } from '@utils/cluster';
+import { Cluster, clusterName, clusterSlug, ClusterStatus, DEFAULT_CLUSTER, SWITCHER_CLUSTERS } from '@utils/cluster';
 import { useAtom } from 'jotai';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -110,12 +110,12 @@ export function ClusterMenu({ onDismiss }: { onDismiss: () => void }) {
             <div className={cn(SECTION_CAPTION, 'shrink-0 pb-2 pt-2')}>Cluster</div>
 
             <ul className="m-0 flex shrink-0 list-none flex-col gap-0.5 p-0">
-                {CLUSTERS.filter(net => net !== Cluster.Custom).map(net => {
+                {SWITCHER_CLUSTERS.filter(net => net !== Cluster.Custom).map(net => {
                     const active = net === cluster;
                     return (
                         <li key={clusterSlug(net)}>
                             <Link
-                                href={buildHref({ cluster: net })}
+                                href={buildHref({ cluster: net, customUrl: '' })}
                                 scroll={false}
                                 onClick={() => {
                                     scrollToTop();

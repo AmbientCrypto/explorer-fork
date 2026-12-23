@@ -1,10 +1,11 @@
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { Cluster } from '@utils/cluster';
 import { describe, expect, it, vi } from 'vitest';
 
 import { domainSearchProvider } from '../domain-search-provider';
 import { createSearchContext } from './provider-test-utils';
 
-const ctx = createSearchContext();
+const ctx = createSearchContext({ cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET });
 
 describe('domainSearchProvider', () => {
     it('should have kind "remote"', () => {
@@ -69,10 +70,14 @@ describe('domainSearchProvider', () => {
         vi.restoreAllMocks();
     });
 
-    it('should return empty for non-mainnet clusters', async () => {
-        const devnetCtx = createSearchContext({ cluster: Cluster.Devnet });
-        const results = await domainSearchProvider.search('toly.sns', devnetCtx);
-        expect(results).toEqual([]);
+    it('should return empty for Ambient Kalgan and non-Solana clusters', async () => {
+        const devnetCtx = createSearchContext({ cluster: Cluster.Devnet, genesisHash: GENESIS_HASHES.DEVNET });
+        const kalganCtx = createSearchContext({
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.AMBIENT_KALGAN,
+        });
+        expect(await domainSearchProvider.search('toly.sns', devnetCtx)).toEqual([]);
+        expect(await domainSearchProvider.search('toly.sns', kalganCtx)).toEqual([]);
     });
 
     it('should return empty for non-domain input', async () => {

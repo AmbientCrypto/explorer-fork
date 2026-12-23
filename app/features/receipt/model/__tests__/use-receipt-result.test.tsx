@@ -77,7 +77,7 @@ describe('useReceiptResult', () => {
         mocks.cluster = connectedWithGenesisHash(Cluster.Mainnet, GENESIS_HASHES.MAINNET);
         rerender();
 
-        await waitForHook(() => expect(result.current.data).toMatchObject({ receipt: { network: 'Mainnet' } }));
+        await waitForHook(() => expect(result.current.data).toMatchObject({ receipt: { network: 'Ambient Mainnet' } }));
     });
 
     it('should build the receipt when the transaction arrives after mount', async () => {

@@ -1,3 +1,4 @@
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { toConnectableUrl } from '@entities/cluster';
 import type { ClusterState } from '@providers/cluster';
 import { PublicKey } from '@solana/web3.js';
@@ -55,16 +56,17 @@ const withMockedOsec = (outcome: OsecOutcome, state?: ClusterState): Decorator =
         );
     };
 
-function connectedState(cluster: Cluster): ClusterState {
+function connectedState(cluster: Cluster, genesisHash?: ClusterState['genesisHash']): ClusterState {
     const selection = clusterSelection(cluster);
     return {
         connectableUrl: toConnectableUrl(clusterUrl(selection)),
+        genesisHash,
         selection,
         status: ClusterStatus.Connected,
     };
 }
 
-const devnetState = connectedState(Cluster.Devnet);
+const devnetState = connectedState(Cluster.Devnet, GENESIS_HASHES.DEVNET);
 
 const testnetState = connectedState(Cluster.Testnet);
 

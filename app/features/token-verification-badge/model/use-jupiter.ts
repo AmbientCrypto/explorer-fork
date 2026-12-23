@@ -1,7 +1,7 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { useTokenInfo } from '@entities/token-info';
 
 import { useCluster } from '@/app/providers/cluster';
-import { Cluster } from '@/app/utils/cluster';
 
 export enum JupiterStatus {
     Success,
@@ -17,7 +17,7 @@ export type JupiterResult = {
 
 export function useJupiterVerification(mintAddress?: string): JupiterResult | undefined {
     const { cluster, genesisHash } = useCluster();
-    const mainnetMint = cluster === Cluster.Mainnet ? mintAddress : undefined;
+    const mainnetMint = isSolanaMainnetGenesis(genesisHash) ? mintAddress : undefined;
     const { kind, tokenInfo } = useTokenInfo({ cluster, genesisHash, mint: mainnetMint });
 
     switch (kind) {

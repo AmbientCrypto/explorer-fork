@@ -30,7 +30,7 @@ const MINT_B = gen.address(2);
 
 type Props = Parameters<typeof useTokenInfos>[0];
 
-const MAINNET: Props = { cluster: Cluster.Mainnet, genesisHash: undefined, mints: [MINT_A] };
+const MAINNET: Props = { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET, mints: [MINT_A] };
 
 beforeEach(() => {
     vi.mocked(lookupTokenInfo).mockReset();
@@ -81,7 +81,8 @@ describe('useTokenInfos', () => {
 
     it.each([
         ['an empty mint list', { mints: [] }],
-        ['a Custom cluster with no genesis hash', { cluster: Cluster.Custom }],
+        ['Ambient Kalgan', { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.AMBIENT_KALGAN }],
+        ['a Custom cluster with no genesis hash', { cluster: Cluster.Custom, genesisHash: undefined }],
         [
             'a Custom cluster whose genesis hash names no chain',
             { cluster: Cluster.Custom, genesisHash: create(gen.blockhash(), GenesisHashFromString) },
@@ -97,18 +98,17 @@ describe('useTokenInfos', () => {
     it.each([
         { change: 'an equal mint list arrives', from: MAINNET, lookups: 0, to: { ...MAINNET, mints: [MINT_A] } },
         {
-            change: 'the genesis hash arrives on a named cluster',
+            change: 'the cluster changes with matching Solana genesis hash',
             from: MAINNET,
-            lookups: 0,
-            to: { ...MAINNET, genesisHash: GENESIS_HASHES.MAINNET },
+            lookups: 1,
+            to: { ...MAINNET, cluster: Cluster.Devnet, genesisHash: GENESIS_HASHES.DEVNET },
         },
-        { change: 'the cluster changes', from: MAINNET, lookups: 1, to: { ...MAINNET, cluster: Cluster.Devnet } },
         { change: 'the mint list changes', from: MAINNET, lookups: 2, to: { ...MAINNET, mints: [MINT_A, MINT_B] } },
         {
             change: 'a Custom cluster changes to the named cluster of its chain',
             from: { ...MAINNET, cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.DEVNET },
             lookups: 1,
-            to: { ...MAINNET, cluster: Cluster.Devnet },
+            to: { ...MAINNET, cluster: Cluster.Devnet, genesisHash: GENESIS_HASHES.DEVNET },
         },
     ])('should send $lookups more lookups when $change', async ({ from, lookups, to }) => {
         const { rerender } = renderTokenInfos(from);
@@ -243,7 +243,7 @@ describe('useVerifiedTokenInfos', () => {
     });
 
     it.each([
-        ['mainnet', Cluster.Mainnet, undefined],
+        ['mainnet with Solana mainnet genesis hash', Cluster.Mainnet, GENESIS_HASHES.MAINNET],
         ['a Custom cluster with the mainnet genesis hash', Cluster.Custom, GENESIS_HASHES.MAINNET],
     ])('should report loading, then the verified mints on %s', async (_, cluster, genesisHash) => {
         const { result } = renderVerified({ cluster, genesisHash });
@@ -253,8 +253,11 @@ describe('useVerifiedTokenInfos', () => {
         expect(lookupVerifiedTokenInfos).toHaveBeenCalledWith({ addresses: mints });
     });
 
-    it('should resolve no token info without a request on devnet', async () => {
-        const { result } = renderVerified({ cluster: Cluster.Devnet });
+    it.each([
+        ['Ambient Kalgan', Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN],
+        ['devnet', Cluster.Devnet, GENESIS_HASHES.DEVNET],
+    ])('should resolve no token info without a request on %s', async (_, cluster, genesisHash) => {
+        const { result } = renderVerified({ cluster, genesisHash });
         await act(settleRetries);
 
         expect(result.current).toEqual({ isLoading: false, tokenInfos: new Map() });

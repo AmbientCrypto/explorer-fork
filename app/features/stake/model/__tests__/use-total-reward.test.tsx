@@ -1,4 +1,5 @@
 import { gen } from '@__fixtures__/gen';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { address } from '@solana/kit';
 import { renderHook } from '@testing-library/react';
 import { Cluster } from '@utils/cluster';
@@ -10,7 +11,9 @@ import { TotalRewardStatus, useTotalReward } from '../use-total-reward';
 
 const STAKE_ACCOUNT_ADDRESS = address(gen.address(0));
 
-const mocks = vi.hoisted(() => ({ cluster: { cluster: 0 } }));
+const mocks = vi.hoisted(() => ({
+    cluster: { cluster: 0, genesisHash: undefined as string | undefined },
+}));
 
 vi.mock('@entities/cluster', () => ({ useCluster: () => mocks.cluster }));
 
@@ -21,7 +24,7 @@ describe('useTotalReward', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.stubEnv('NEXT_PUBLIC_STAKE_TOTAL_REWARD_ENABLED', 'true');
-        mocks.cluster = { cluster: Cluster.Mainnet };
+        mocks.cluster = { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET };
     });
 
     afterEach(() => {
@@ -44,12 +47,16 @@ describe('useTotalReward', () => {
         );
     });
 
-    it('should request the route for the stake account address', async () => {
+    it('should request the route for the stake account address with genesisHash', async () => {
         fetchMock.mockResolvedValue(totalResponse(1));
 
         renderTotalReward();
 
-        await waitForHook(() => expect(fetchMock).toHaveBeenCalledWith(`/api/stake-rewards/${STAKE_ACCOUNT_ADDRESS}`));
+        await waitForHook(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                `/api/stake-rewards/${STAKE_ACCOUNT_ADDRESS}?genesisHash=${GENESIS_HASHES.MAINNET}`,
+            ),
+        );
     });
 
     it('should report unavailable when the route fails', async () => {
@@ -75,11 +82,24 @@ describe('useTotalReward', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('should not call the route on a cluster Solscan does not index', () => {
-        mocks.cluster = { cluster: Cluster.Devnet };
+    it.each([
+        ['Devnet', Cluster.Devnet, GENESIS_HASHES.DEVNET],
+        ['Ambient Kalgan', Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN],
+        ['unresolved genesisHash', Cluster.Mainnet, undefined],
+    ])('should not call the route on %s', (_label, cluster, genesisHash) => {
+        mocks.cluster = { cluster, genesisHash };
 
         expect(renderTotalReward().result.current).toEqual({ status: TotalRewardStatus.Unsupported });
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('should fetch on a Custom RPC with Solana Mainnet genesis hash', async () => {
+        mocks.cluster = { cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET };
+        fetchMock.mockResolvedValue(totalResponse(500));
+
+        const { result } = renderTotalReward();
+
+        await waitForHook(() => expect(result.current).toEqual({ lamports: 500, status: TotalRewardStatus.Ready }));
     });
 
     it.each([

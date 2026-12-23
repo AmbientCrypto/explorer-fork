@@ -1,5 +1,6 @@
 import { gen } from '@__fixtures__/gen';
 import type { Program } from '@coral-xyz/anchor';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { SQUADS_V3_ADDRESS, SQUADS_V4_ADDRESS } from '@explorer/decoder-squads/program-ids';
 import type { SquadsVersion } from '@explorer/decoder-squads/vault-check';
 import { type Address, address } from '@solana/kit';
@@ -103,13 +104,14 @@ describe('useSquadsMultisig', () => {
         expect(result.current.data).toBeUndefined();
     });
 
-    it('should return null without a request on another cluster', async () => {
+    it('should return null without a request on Ambient Kalgan or another non-Solana-mainnet cluster', async () => {
         const accountClient = squadsAccountClient(V4_ACCOUNT);
 
         const { result } = renderMultisigHook(
             programWithAccountClients({ multisig: accountClient }),
             'v4',
-            Cluster.Devnet,
+            Cluster.Mainnet,
+            GENESIS_HASHES.AMBIENT_KALGAN,
         );
 
         await waitForHook(() => expect(result.current.data).toBeNull());
@@ -117,10 +119,20 @@ describe('useSquadsMultisig', () => {
     });
 });
 
-function renderMultisigHook(anchorProgram: Program | null, version: SquadsVersion, cluster = Cluster.Mainnet) {
+function renderMultisigHook(
+    anchorProgram: Program | null,
+    version: SquadsVersion,
+    cluster = Cluster.Mainnet,
+    genesisHash: string | undefined = GENESIS_HASHES.MAINNET,
+) {
     return renderHook(
         props =>
-            useSquadsMultisig({ anchorProgram: props.anchorProgram, cluster, vault: { multisig: MULTISIG, version } }),
+            useSquadsMultisig({
+                anchorProgram: props.anchorProgram,
+                cluster,
+                genesisHash,
+                vault: { multisig: MULTISIG, version },
+            }),
         {
             initialProps: { anchorProgram },
             wrapper: swrWrapper({ shouldRetryOnError: false }),

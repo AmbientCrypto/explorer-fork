@@ -17,10 +17,11 @@ const EXPECTED_REVERSE_PDA = '8Az3w476HXK9hs3ho2sRK3VZeFKaN4gC9yriwG6jBtjh';
 
 const mockGetProgramAccounts = vi.fn();
 const mockGetMultipleAccounts = vi.fn();
+const mockSolanaServerRpcUrl = vi.fn<() => string | undefined>();
 
 vi.mock('@utils/cluster', () => ({
     Cluster: { Mainnet: 'mainnet' },
-    serverClusterUrl: () => 'https://unused.test',
+    solanaServerRpcUrl: () => mockSolanaServerRpcUrl(),
 }));
 
 vi.mocked(createSolanaRpc).mockImplementation(
@@ -32,11 +33,22 @@ const { fetchAnsDomains } = await import('../fetch-ans-domains');
 describe('fetchAnsDomains', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        mockSolanaServerRpcUrl.mockReturnValue('https://solana-mainnet.example');
         setupProgramAccounts({
             tldHouses: [makeTldHouseAccount('.bonk', PARENT_ACCOUNT, BONK_TLD_HOUSE)],
             userAccounts: [],
         });
         mockGetMultipleAccounts.mockReturnValue(sendable({ value: [] }));
+    });
+
+    it('should return empty array without calling RPC when SOLANA_MAINNET_RPC_URL is unconfigured', async () => {
+        mockSolanaServerRpcUrl.mockReturnValue(undefined);
+
+        const result = await fetchAnsDomains(USER_ADDRESS);
+
+        expect(result).toEqual([]);
+        expect(createSolanaRpc).not.toHaveBeenCalled();
+        expect(mockGetProgramAccounts).not.toHaveBeenCalled();
     });
 
     it('should return empty array when user has no name accounts', async () => {

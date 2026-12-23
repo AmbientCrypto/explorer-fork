@@ -1,9 +1,11 @@
+import { GENESIS_HASHES } from '@entities/chain-id';
+import { Cluster } from '@utils/cluster';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { tokenSearchProvider } from '../token-search-provider';
 import { createSearchContext } from './provider-test-utils';
 
-const ctx = createSearchContext();
+const ctx = createSearchContext({ cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET });
 
 const TOKEN_ADDRESS = 'So11111111111111111111111111111111111111112';
 
@@ -43,6 +45,19 @@ afterEach(() => {
 describe('tokenSearchProvider', () => {
     it('should have kind "remote"', () => {
         expect(tokenSearchProvider.kind).toBe('remote');
+    });
+
+    it('should return [] without fetching on Ambient Kalgan or unset genesis hash', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+        expect(
+            await tokenSearchProvider.search(
+                'sol',
+                createSearchContext({ cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.AMBIENT_KALGAN }),
+            ),
+        ).toEqual([]);
+        expect(await tokenSearchProvider.search('sol', createSearchContext())).toEqual([]);
+        expect(fetchSpy).not.toHaveBeenCalled();
     });
 
     it('should return [] for empty query', async () => {

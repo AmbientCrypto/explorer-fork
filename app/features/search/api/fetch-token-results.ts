@@ -1,3 +1,4 @@
+import { isSolanaGenesis } from '@entities/chain-id';
 import { clusterSlug } from '@utils/cluster';
 import { array, boolean, is, nullable, number, optional, string, type } from 'superstruct';
 
@@ -24,7 +25,7 @@ const SearchApiResponseSchema = type({
 
 export async function fetchTokenResults(query: string, ctx: SearchContext): Promise<SearchOptions[]> {
     const trimmed = query.trim();
-    if (!trimmed) return [];
+    if (!trimmed || !isSolanaGenesis(ctx.genesisHash)) return [];
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10_000);

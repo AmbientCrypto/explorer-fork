@@ -1,15 +1,21 @@
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { useSquadsMultisigLookup } from '@entities/squads-multisig';
 import { PublicKey } from '@solana/web3.js';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Account } from '@/app/providers/accounts';
 import { Cluster } from '@/app/utils/cluster';
 
 import { UpgradeableProgramSection } from '../UpgradeableLoaderAccountSection';
 
-vi.mock('@providers/cluster', () => ({ useCluster: () => ({ cluster: Cluster.Mainnet }) }));
+const clusterState = vi.hoisted(() => ({
+    cluster: 0 as Cluster,
+    genesisHash: undefined as string | undefined,
+}));
+
+vi.mock('@providers/cluster', () => ({ useCluster: () => clusterState }));
 vi.mock('@entities/account', () => ({ useRefreshAccount: () => vi.fn() }));
 vi.mock('@features/account', () => ({
     AccountCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -27,6 +33,12 @@ vi.mock('@entities/squads-multisig', () => ({ useSquadsMultisigLookup: vi.fn() }
 const PROGRAM = PublicKey.unique();
 
 describe('UpgradeableProgramSection', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        clusterState.cluster = Cluster.Custom;
+        clusterState.genesisHash = GENESIS_HASHES.MAINNET;
+    });
+
     it('should render the program card while the Squads lookup is pending', () => {
         vi.mocked(useSquadsMultisigLookup).mockImplementation(() => {
             throw new Promise(() => {});
@@ -48,6 +60,16 @@ describe('UpgradeableProgramSection', () => {
             'href',
             `/address/${PROGRAM.toBase58()}/program-multisig`,
         );
+    });
+
+    it('should hide Verified Build and skip Squads lookups on Ambient Kalgan', () => {
+        clusterState.cluster = Cluster.Mainnet;
+        clusterState.genesisHash = GENESIS_HASHES.AMBIENT_KALGAN;
+
+        renderProgramSection();
+
+        expect(screen.queryByText('Verified Build')).not.toBeInTheDocument();
+        expect(useSquadsMultisigLookup).not.toHaveBeenCalled();
     });
 });
 

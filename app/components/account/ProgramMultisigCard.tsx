@@ -26,10 +26,11 @@ export function ProgramMultisigCard({ data }: { data: UpgradeableLoaderAccountDa
 }
 
 function ProgramMultisigCardInner({ programAuthority }: { programAuthority: PublicKey | null | undefined }) {
-    const { cluster } = useCluster();
+    const { cluster, genesisHash } = useCluster();
     const { data: vault } = useSquadsMultisigLookup(
         programAuthority ? toKitAddress(programAuthority) : undefined,
         cluster,
+        genesisHash,
     );
     if (!vault || !programAuthority) {
         return <ErrorCard text="Squads multisig information is not available for this upgrade authority" />;
@@ -38,7 +39,7 @@ function ProgramMultisigCardInner({ programAuthority }: { programAuthority: Publ
 }
 
 function SquadsMultisigDetails({ programAuthority, vault }: { programAuthority: PublicKey; vault: SquadsVault }) {
-    const { cluster, url } = useCluster();
+    const { cluster, genesisHash, url } = useCluster();
     const squadsProgramAddress = getOwn(SQUADS_PROGRAM_ADDRESS, vault.version);
     const { isLoading: isIdlLoading, program: anchorProgram } = useAnchorProgram({
         cluster,
@@ -46,7 +47,12 @@ function SquadsMultisigDetails({ programAuthority, vault }: { programAuthority: 
         select: getAnchorAccountIdls,
         url,
     });
-    const { data: squadInfo, error: squadInfoError } = useSquadsMultisig({ anchorProgram, cluster, vault });
+    const { data: squadInfo, error: squadInfoError } = useSquadsMultisig({
+        anchorProgram,
+        cluster,
+        genesisHash,
+        vault,
+    });
     // Without a Squads IDL there is no account client, so useSquadsMultisig makes no request.
     const isSquadInfoUnavailable = squadInfoError !== undefined || (!isIdlLoading && !anchorProgram);
 

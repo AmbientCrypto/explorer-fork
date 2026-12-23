@@ -34,11 +34,12 @@ export async function getProgramProvenance(
     programId: Address,
     cluster: ServerCluster,
     abortSignal: AbortSignal,
+    genesisHash?: string,
 ): Promise<ProgramProvenance> {
     const [idl, securityTxt, verified] = await Promise.all([
         boundBySignal(resolveIdl(rpc, programId), abortSignal, UNKNOWN_IDL),
         boundBySignal(hasSecurityTxt(rpc, programId), abortSignal, 'unknown' as const),
-        fetchVerifiedLookup(programId, cluster, abortSignal),
+        fetchVerifiedLookup(programId, cluster, abortSignal, genesisHash),
     ]);
 
     return { idlUploaded: idl.uploaded, name: idl.name, securityTxt, verified };
@@ -115,8 +116,9 @@ async function fetchVerifiedLookup(
     programId: Address,
     cluster: ServerCluster,
     abortSignal: AbortSignal,
+    genesisHash?: string,
 ): Promise<VerifiedLookup> {
-    const registryUrl = getOsecRegistryUrl(cluster);
+    const registryUrl = getOsecRegistryUrl(cluster, genesisHash);
     if (!registryUrl) return { kind: 'none' };
 
     try {

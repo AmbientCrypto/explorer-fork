@@ -3,7 +3,7 @@
 import { Overlay } from '@components/common/Overlay';
 import { cn } from '@components/shared/utils';
 import { useCluster, useClusterModal } from '@entities/cluster';
-import { Cluster, clusterName, CLUSTERS, clusterSlug } from '@utils/cluster';
+import { Cluster, clusterName, clusterSlug, SWITCHER_CLUSTERS } from '@utils/cluster';
 import { useAtomValue } from 'jotai';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -68,7 +68,7 @@ function ClusterToggle() {
 
     return (
         <div className="mb-6 flex flex-wrap">
-            {CLUSTERS.map(net => {
+            {SWITCHER_CLUSTERS.map(net => {
                 const active = net === cluster;
                 if (net === Cluster.Custom)
                     return (
@@ -84,7 +84,7 @@ function ClusterToggle() {
                     <Link
                         key={clusterSlug(net)}
                         className={cn(clusterButtonVariants({ active, status }), 'mb-3')}
-                        href={buildHref({ cluster: net })}
+                        href={buildHref({ cluster: net, customUrl: '' })}
                     >
                         {clusterName(net)}
                     </Link>

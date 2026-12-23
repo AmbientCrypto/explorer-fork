@@ -1,9 +1,9 @@
 'use client';
 
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { useCluster } from '@entities/cluster';
 import { isStakeTotalRewardEnabled } from '@entities/stake-rewards';
 import type { Address } from '@solana/kit';
-import { Cluster } from '@utils/cluster';
 import useSWR from 'swr';
 
 export enum TotalRewardStatus {
@@ -64,15 +64,17 @@ const ERROR_RETRY_COUNT = 3;
  * paged sweep across visitors through the CDN.
  */
 export function useTotalReward(stakeAccountAddress: Address): TotalRewardState {
-    const { cluster } = useCluster();
+    const { genesisHash } = useCluster();
     const isEnabled = isStakeTotalRewardEnabled();
-    // Solscan indexes mainnet-beta only, so other clusters skip the request rather than fail it.
-    const isSupported = cluster === Cluster.Mainnet;
+    // Solscan indexes Solana Mainnet only; gate on verified genesis hash so Ambient Kalgan never leaks addresses.
+    const isSupported = isSolanaMainnetGenesis(genesisHash);
 
     const { data, error, isLoading } = useSWR(
-        // A falsy key disables the fetch, so a disabled deployment never asks for the total.
-        isEnabled && isSupported && (['stake-total-reward', stakeAccountAddress] as const),
-        () => fetchTotalReward(stakeAccountAddress),
+        // A falsy key disables the fetch, so a disabled deployment or non-Solana cluster never asks for the total.
+        isEnabled && isSupported && genesisHash
+            ? (['stake-total-reward', stakeAccountAddress, genesisHash] as const)
+            : undefined,
+        ([, address, hash]) => fetchTotalReward(address, hash),
         // Revalidating (rather than `useSWRImmutable`) keeps a long-lived tab from showing a total
         // frozen from before the last epoch boundary. It costs no upstream quota: a revalidation
         // inside the route's 4 h CDN window is served by the CDN and never reaches Solscan.
@@ -104,8 +106,10 @@ export function useTotalReward(stakeAccountAddress: Address): TotalRewardState {
  * SWR's backoff is spent on the transient failures alone rather than on four identical requests for
  * an address the route has already refused.
  */
-async function fetchTotalReward(stakeAccountAddress: Address): Promise<SettledTotalReward> {
-    const response = await fetch(`/api/stake-rewards/${stakeAccountAddress}`);
+async function fetchTotalReward(stakeAccountAddress: Address, genesisHash: string): Promise<SettledTotalReward> {
+    const response = await fetch(
+        `/api/stake-rewards/${stakeAccountAddress}?genesisHash=${encodeURIComponent(genesisHash)}`,
+    );
     if (!response.ok) {
         if (RETRYABLE_STATUSES.has(response.status)) {
             throw new Error(`/api/stake-rewards returned ${response.status}`);

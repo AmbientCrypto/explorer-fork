@@ -1,9 +1,9 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { boolean, is, optional, string, type } from 'superstruct';
 import useSWR from 'swr';
 
 import { useCluster } from '@/app/providers/cluster';
 import { Logger } from '@/app/shared/lib/logger';
-import { Cluster } from '@/app/utils/cluster';
 import useTabVisibility from '@/app/utils/use-tab-visibility';
 
 import { TOKEN_VERIFICATION_SWR_CONFIG } from './token-verification-cache';
@@ -22,14 +22,14 @@ export type CoinGeckoResult = { coinGeckoId?: string | undefined; verified: bool
 type CoinGeckoSwrKey = ['coingecko', string];
 
 function getCoinGeckoSwrKey(
-    cluster: Cluster,
+    genesisHash: string | undefined,
     address: string,
     isTabVisible: boolean,
     enabled: boolean,
 ): CoinGeckoSwrKey | null {
-    // SWR treats a null key as "skip fetch" — only fetch for a visible mainnet token mint.
+    // SWR treats a null key as "skip fetch" — only fetch for a visible Solana mainnet token mint.
     // eslint-disable-next-line unicorn/no-null
-    if (!enabled || !isTabVisible || cluster !== Cluster.Mainnet) return null;
+    if (!enabled || !isTabVisible || !isSolanaMainnetGenesis(genesisHash)) return null;
     return ['coingecko', address];
 }
 
@@ -61,9 +61,9 @@ export async function fetchCoinGeckoVerification([, address]: CoinGeckoSwrKey): 
 }
 
 export function useCoinGeckoVerification(address: string, enabled = true): CoinGeckoResult | undefined {
-    const { cluster } = useCluster();
+    const { genesisHash } = useCluster();
     const { visible: isTabVisible } = useTabVisibility();
-    const swrKey = getCoinGeckoSwrKey(cluster, address, isTabVisible, enabled);
+    const swrKey = getCoinGeckoSwrKey(genesisHash, address, isTabVisible, enabled);
     const { data, isLoading } = useSWR(swrKey, fetchCoinGeckoVerification, TOKEN_VERIFICATION_SWR_CONFIG);
 
     if (isLoading && !data) return { status: CoingeckoStatus.Loading, verified: false };

@@ -1,5 +1,6 @@
 /* eslint-disable no-restricted-syntax -- test assertions use RegExp for pattern matching */
 import { makeProgramDataInfo } from '@entities/account/__fixtures__/account';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { PublicKey } from '@solana/web3.js';
 import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -28,7 +29,10 @@ describe('VerifiedProgramBadge (mocked useIsProgramVerified)', () => {
     afterEach(() => vi.clearAllMocks());
 
     it('should show verified badge when isVerified is true', () => {
-        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ cluster: Cluster.Mainnet });
+        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        });
         (useIsProgramVerified as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
             data: true,
             error: false,
@@ -39,7 +43,10 @@ describe('VerifiedProgramBadge (mocked useIsProgramVerified)', () => {
     });
 
     it('should show not verified badge when isVerified is false', () => {
-        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ cluster: Cluster.Mainnet });
+        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        });
         (useIsProgramVerified as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
             data: false,
             error: false,
@@ -50,7 +57,10 @@ describe('VerifiedProgramBadge (mocked useIsProgramVerified)', () => {
     });
 
     it('should show error badge when error is true', () => {
-        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ cluster: Cluster.Mainnet });
+        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        });
         (useIsProgramVerified as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
             data: false,
             error: true,
@@ -61,7 +71,10 @@ describe('VerifiedProgramBadge (mocked useIsProgramVerified)', () => {
     });
 
     it('should show a loading skeleton when isLoading is true', () => {
-        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ cluster: Cluster.Mainnet });
+        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        });
         (useIsProgramVerified as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
             data: false,
             error: false,
@@ -73,8 +86,11 @@ describe('VerifiedProgramBadge (mocked useIsProgramVerified)', () => {
         expect(screen.queryByText(/Program Source Verified|Program Not Verified/i)).not.toBeInTheDocument();
     });
 
-    it('should show the verified badge on devnet (a supported cluster)', () => {
-        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ cluster: Cluster.Devnet });
+    it('should show the verified badge on Solana devnet (a supported cluster)', () => {
+        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.DEVNET,
+        });
         (useIsProgramVerified as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
             data: true,
             error: false,
@@ -84,8 +100,11 @@ describe('VerifiedProgramBadge (mocked useIsProgramVerified)', () => {
         expect(screen.getByText(/Program Source Verified/i)).toBeInTheDocument();
     });
 
-    it('should show the unsupported-cluster notice on testnet', () => {
-        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({ cluster: Cluster.Testnet });
+    it('should show the unsupported-cluster notice on Ambient Kalgan', () => {
+        (useCluster as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.AMBIENT_KALGAN,
+        });
         (useIsProgramVerified as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
             data: false,
             error: false,
