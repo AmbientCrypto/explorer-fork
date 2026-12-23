@@ -2,7 +2,7 @@
 
 | Type | Route | Size | First Load JS |
 |------|-------|------|---------------|
-| Static | `/` | 120 kB | 440 kB |
+| Static | `/` | 190 kB | 510 kB |
 | Static | `/_not-found` | 0 B | 320 kB |
 | Dynamic | `/address/[address]` | 490 kB | 800 kB |
 | Dynamic | `/address/[address]/account-data` | 500 kB | 810 kB |
