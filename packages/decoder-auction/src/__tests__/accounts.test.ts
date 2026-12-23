@@ -39,6 +39,22 @@ describe('decodeAuctionAccount', () => {
         expect(decoded.info.tierConfigs['standard']?.requestsPerBundle).toBe(5);
         expect(decoded.info.tierConfigs['pro']?.requestsPerBundle).toBe(2);
         expect(decoded.info.tierConfigs['large']?.requestsPerBundle).toBe(1);
+
+        // Must reject a 1568B account at a non-PDA address.
+        expect(decodeAuctionAccount(bytes, { address: '11111111111111111111111111111112' })).toBeUndefined();
+
+        // High bits (>32) in the u64 policyFlags bitfield must not wrap or drop known low flags.
+        const highBitPolicy = new Uint8Array(bytes);
+        new DataView(highBitPolicy.buffer).setBigUint64(16, (1n << 40n) | 48n, true);
+        const decodedHighBit = decodeAuctionAccount(highBitPolicy, {
+            address: KALGAN_AUCTION_FIXTURES.configPolicyV2.address,
+        });
+        expect(decodedHighBit?.type).toBe('configPolicyV2');
+        if (decodedHighBit?.type !== 'configPolicyV2') throw new Error('Expected configPolicyV2');
+        expect(decodedHighBit.info.policyFlags.names).toEqual([
+            'allowServicePageBackedFinalizeBypass',
+            'allowServicePageBackedFinalizePayout',
+        ]);
     });
 
     test('should decode live Kalgan 656B bundleEscrowV4Original accounts', () => {
@@ -127,6 +143,12 @@ describe('decodeAuctionAccount', () => {
         expect(
             decodeAuctionAccount(badBump, { address: KALGAN_AUCTION_FIXTURES.legacyConfigV1.address }),
         ).toBeUndefined();
+
+        const unsafePairs = new Uint8Array(bytes);
+        new DataView(unsafePairs.buffer).setBigUint64(32, BigInt(Number.MAX_SAFE_INTEGER) + 1n, true);
+        expect(
+            decodeAuctionAccount(unsafePairs, { address: KALGAN_AUCTION_FIXTURES.legacyConfigV1.address }),
+        ).toBeUndefined();
     });
 
     test('should decode V4 Flux escrow, V4 Flux verifier page, disputes, miner flux balance, and replay accounts', () => {
@@ -193,6 +215,14 @@ describe('decodeAuctionAccount', () => {
         expect(decodedDispute.info.evidence?.authorized).toBe(true);
         expect(decodedDispute.info.evidence?.bondDisposition).toEqual({ name: 'refundable', value: 1 });
         expect(decodedDispute.info.evidence?.disputeRound).toBe(2);
+
+        // Verify BOND_BURNED = 3 on V4 dispute evidence
+        const burnedDispute = new Uint8Array(disputeV4);
+        burnedDispute[321] = 3;
+        const decodedBurned = decodeAuctionAccount(burnedDispute);
+        expect(decodedBurned?.type).toBe('bundleVerificationDispute');
+        if (decodedBurned?.type !== 'bundleVerificationDispute') throw new Error('Expected dispute');
+        expect(decodedBurned.info.evidence?.bondDisposition).toEqual({ name: 'burned', value: 3 });
 
         // 24B MinerFluxBalance
         const balance = new Uint8Array(24);

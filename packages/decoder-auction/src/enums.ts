@@ -6,6 +6,9 @@ const BASE58_DECODER = getBase58Decoder();
 const BASE64_DECODER = getBase64Decoder();
 const BASE64_ENCODER = getBase64Encoder();
 
+const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
+const MIN_SAFE_BIGINT = BigInt(Number.MIN_SAFE_INTEGER);
+
 export const DEFAULT_PUBKEY = '11111111111111111111111111111111';
 
 const BUNDLE_STATUS_META: Readonly<Record<number, { name: string; terminal: boolean }>> = {
@@ -48,6 +51,7 @@ const BOND_DISPOSITION_NAMES: Readonly<Record<number, string>> = {
     0: 'pending',
     1: 'refundable',
     2: 'forfeited',
+    3: 'burned',
 };
 
 const SELECTION_PHASE_NAMES: Readonly<Record<number, string>> = {
@@ -55,13 +59,13 @@ const SELECTION_PHASE_NAMES: Readonly<Record<number, string>> = {
     1: 'replacement',
 };
 
-const POLICY_FLAG_BITS: readonly { bit: number; name: string }[] = [
-    { bit: 0, name: 'allowServiceOpenEscrowArgsBypass' },
-    { bit: 1, name: 'allowServiceCommitOverride' },
-    { bit: 2, name: 'allowServiceResultPostOverride' },
-    { bit: 3, name: 'allowServiceFinalizeOverride' },
-    { bit: 4, name: 'allowServicePageBackedFinalizeBypass' },
-    { bit: 5, name: 'allowServicePageBackedFinalizePayout' },
+const POLICY_FLAG_BITS: readonly { bit: bigint; name: string }[] = [
+    { bit: 0n, name: 'allowServiceOpenEscrowArgsBypass' },
+    { bit: 1n, name: 'allowServiceCommitOverride' },
+    { bit: 2n, name: 'allowServiceResultPostOverride' },
+    { bit: 3n, name: 'allowServiceFinalizeOverride' },
+    { bit: 4n, name: 'allowServicePageBackedFinalizeBypass' },
+    { bit: 5n, name: 'allowServicePageBackedFinalizePayout' },
 ];
 
 export function decodeBundleStatus(value: number): AuctionEnum {
@@ -104,14 +108,21 @@ export function decodeSelectionPhase(value: number): AuctionEnum {
     return { name: name ?? 'unknown', value };
 }
 
-export function decodePolicyFlags(bits: number): { bits: number; names: string[] } {
+export function decodePolicyFlags(rawBits: unknown): { bits: number; names: string[] } {
+    let flagBits = 0n;
+    if (typeof rawBits === 'bigint') {
+        flagBits = rawBits >= 0n ? rawBits : 0n;
+    } else if (typeof rawBits === 'number' && Number.isSafeInteger(rawBits) && rawBits >= 0) {
+        flagBits = BigInt(rawBits);
+    }
+
     const names: string[] = [];
     for (const flag of POLICY_FLAG_BITS) {
-        if ((bits & (1 << flag.bit)) !== 0) {
+        if ((flagBits & (1n << flag.bit)) !== 0n) {
             names.push(flag.name);
         }
     }
-    return { bits, names };
+    return { bits: toNumber(flagBits), names };
 }
 
 export function decodeConfigLayoutVersion(raw: number): string | { invalid: true; raw: number } {
@@ -153,11 +164,30 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && Boolean(value) && !Array.isArray(value);
 }
 
+export function toSafeNumber(value: unknown): number | undefined {
+    if (typeof value === 'number') {
+        return Number.isSafeInteger(value) ? value : undefined;
+    }
+    if (typeof value === 'bigint') {
+        if (value > MAX_SAFE_BIGINT || value < MIN_SAFE_BIGINT) {
+            return undefined;
+        }
+        return Number(value);
+    }
+    return undefined;
+}
+
 export function toNumber(value: unknown, fallback = 0): number {
     if (typeof value === 'number') {
         return Number.isFinite(value) ? value : fallback;
     }
     if (typeof value === 'bigint') {
+        if (value > MAX_SAFE_BIGINT) {
+            return Number.MAX_SAFE_INTEGER;
+        }
+        if (value < MIN_SAFE_BIGINT) {
+            return Number.MIN_SAFE_INTEGER;
+        }
         return Number(value);
     }
     return fallback;

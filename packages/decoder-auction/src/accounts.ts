@@ -19,11 +19,12 @@ import {
     nonDefaultPubkeyIndexes,
     toNumber,
     toNumberArray,
+    toSafeNumber,
     toStringArray,
     toStringValue,
 } from './enums.js';
 import { AUCTION_CODAMA_IDL } from './idl.js';
-import { AUCTION_LEGACY_CONFIG_PDA } from './program-ids.js';
+import { AUCTION_CONFIG_POLICY_V2_PDA, AUCTION_LEGACY_CONFIG_PDA } from './program-ids.js';
 import type {
     AuctionDecodedAccount,
     AuctionTierConfig,
@@ -88,7 +89,7 @@ export function decodeAuctionAccount(
             if (!accountName || !isRecord(parsed.data)) {
                 return undefined;
             }
-            return normalizeCodamaAccount(accountName, parsed.data);
+            return normalizeCodamaAccount(accountName, parsed.data, options?.address);
         }
     } catch {
         return undefined;
@@ -97,7 +98,11 @@ export function decodeAuctionAccount(
     return decodeLegacyConfigAccount(data, options?.address);
 }
 
-function normalizeCodamaAccount(accountName: string, raw: Record<string, unknown>): AuctionDecodedAccount | undefined {
+function normalizeCodamaAccount(
+    accountName: string,
+    raw: Record<string, unknown>,
+    address: string | undefined,
+): AuctionDecodedAccount | undefined {
     if (Object.prototype.hasOwnProperty.call(ESCROW_LAYOUT_VERSIONS, accountName)) {
         const layoutVersion = ESCROW_LAYOUT_VERSIONS[accountName];
         if (!layoutVersion) return undefined;
@@ -121,7 +126,7 @@ function normalizeCodamaAccount(accountName: string, raw: Record<string, unknown
 
     switch (accountName) {
         case 'configPolicyV2': {
-            const info = normalizeConfigPolicyV2(raw);
+            const info = normalizeConfigPolicyV2(raw, address);
             return info ? { info, type: 'configPolicyV2' } : undefined;
         }
         case 'minerFluxBalance': {
@@ -352,7 +357,13 @@ function normalizeFluxPagePricing(raw: Record<string, unknown>): FluxPagePricing
     };
 }
 
-function normalizeConfigPolicyV2(raw: Record<string, unknown>): ConfigPolicyV2Info | undefined {
+function normalizeConfigPolicyV2(
+    raw: Record<string, unknown>,
+    address: string | undefined,
+): ConfigPolicyV2Info | undefined {
+    if (address !== undefined && address !== AUCTION_CONFIG_POLICY_V2_PDA) {
+        return undefined;
+    }
     const bump = toNumber(raw['bump'], -1);
     if (bump < 0 || bump > 255) {
         return undefined;
@@ -392,7 +403,7 @@ function normalizeConfigPolicyV2(raw: Record<string, unknown>): ConfigPolicyV2In
         missedVerificationDisputeWindowSlots: toNumber(raw['missedVerificationDisputeWindowSlots']),
         paidVerificationDisputeBondLamports: toNumber(raw['paidVerificationDisputeBondLamports']),
         paidVerificationDisputeWindowSlots: toNumber(raw['paidVerificationDisputeWindowSlots']),
-        policyFlags: decodePolicyFlags(toNumber(raw['policyFlags'])),
+        policyFlags: decodePolicyFlags(raw['policyFlags']),
         serviceAuthorities,
         serviceAuthorityIndexes: nonDefaultPubkeyIndexes(serviceAuthorities),
         smallCreditEnabled: toNumber(raw['smallCreditEnabled']) !== 0,
@@ -514,16 +525,16 @@ function decodeLegacyConfigAccount(
     }
 
     const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-    const minimumBundleAuctionPairs = view.getBigUint64(32, true);
+    const minimumBundleAuctionPairs = toSafeNumber(view.getBigUint64(32, true));
     const bump = view.getBigUint64(40, true);
-    if (bump > 255n) {
+    if (minimumBundleAuctionPairs === undefined || bump > 255n) {
         return undefined;
     }
 
     return {
         info: {
             bump: Number(bump),
-            minimumBundleAuctionPairs: Number(minimumBundleAuctionPairs),
+            minimumBundleAuctionPairs,
             updateAuthority: encodePubkeyBytes(data.subarray(0, 32)),
         },
         type: 'legacyConfig',

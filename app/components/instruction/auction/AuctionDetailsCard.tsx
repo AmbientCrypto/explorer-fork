@@ -77,7 +77,27 @@ function renderValue(key: string, value: unknown): React.ReactNode {
         if (key === 'tier_configs') {
             return <TierConfigsTable configs={value as Record<string, unknown>[]} />;
         }
-        if (value.length > 0 && value.every(item => typeof item === 'string' && toPubkey(item))) {
+        if (
+            (key.includes('hash') || key.includes('commitment')) &&
+            value.length > 0 &&
+            value.every(item => typeof item === 'string')
+        ) {
+            return (
+                <div className="d-inline-flex flex-column gap-1 text-start">
+                    {(value as string[]).map((hash, index) => (
+                        <pre className="d-inline-block data-wrap mb-0 text-start" key={`${index}-${hash}`}>
+                            {hash}
+                        </pre>
+                    ))}
+                </div>
+            );
+        }
+        if (
+            !key.includes('hash') &&
+            !key.includes('commitment') &&
+            value.length > 0 &&
+            value.every(item => typeof item === 'string' && toPubkey(item))
+        ) {
             return <AddressList values={value as string[]} />;
         }
         if (value.length === 0) {

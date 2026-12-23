@@ -1,5 +1,6 @@
 import type { RootNode } from 'codama';
 
+// Source: ambient-xyz/auction-api@4b93602d966017568eabfa85c52458e27327278a:codama/ambient_auction_v2.json
 import rawIdl from './idl/ambient-auction-v2.json' with { type: 'json' };
 
 function loadAuctionCodamaIdl(idl: unknown): RootNode {

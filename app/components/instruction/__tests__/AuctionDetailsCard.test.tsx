@@ -116,6 +116,30 @@ test('should decode raw auction instructions via dispatcher and render in Auctio
     expect(screen.getByText('Miner Balance')).toBeInTheDocument();
 });
 
+test('should render hash arrays as plain monospace text rather than address links', async () => {
+    const programId = new PublicKey(AUCTION_PROGRAM_ID);
+    const pageHash = 'ALhvE1Amuo4uYbg7sTpaot5T3h5ThGvuE3SQaUPjLj9T';
+    const parsed = {
+        info: {
+            page_hashes: [pageHash],
+        },
+        type: 'authorize_bundle_dispute_evidence_v4',
+    };
+    const ix = {
+        parsed,
+        program: 'auction',
+        programId,
+    } as unknown as ParsedInstruction;
+
+    renderTxCard(<AuctionDetailsCard node={toInstructionNode({ index: 0, ix })} parsed={parsed} />);
+
+    await waitFor(() => {
+        expect(screen.getByText('Auction: Authorize Bundle Dispute Evidence V4')).toBeInTheDocument();
+    });
+    expect(screen.getByText(pageHash)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: pageHash })).not.toBeInTheDocument();
+});
+
 test('should resolve auction custom program errors client-side and preserve Custom(0)', () => {
     const auctionProgramId = new PublicKey(AUCTION_PROGRAM_ID);
     const systemProgramId = new PublicKey('11111111111111111111111111111111');

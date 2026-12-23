@@ -2,7 +2,7 @@ export { type DecodeAuctionAccountOptions, decodeAuctionAccount } from './accoun
 export { AUCTION_PROGRAM_IDS, resolveAuctionInstructionName } from './detection.js';
 export { AUCTION_PROGRAM_ERRORS, type AuctionProgramErrorInfo, decodeAuctionProgramError } from './errors.js';
 export { AUCTION_CODAMA_IDL } from './idl.js';
-export { decodeAuctionInstruction } from './instructions.js';
+export { decodeAuctionInstruction, getAuctionInstructionByteLength } from './instructions.js';
 export {
     AUCTION_CONFIG_POLICY_V2_PDA,
     AUCTION_LEGACY_CONFIG_PDA,

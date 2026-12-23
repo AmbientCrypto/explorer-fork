@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 import { resolveAuctionInstructionName } from '../detection.js';
 import { AUCTION_CODAMA_IDL } from '../idl.js';
-import { decodeAuctionInstruction } from '../instructions.js';
+import { decodeAuctionInstruction, getAuctionInstructionByteLength } from '../instructions.js';
 import { AUCTION_PROGRAM_ID } from '../program-ids.js';
 
 const PROGRAM_ADDR = address(AUCTION_PROGRAM_ID);
@@ -13,28 +13,77 @@ const ADDR_C = address('143Q6TT6tZk42r3KLwa8SJrXhKcKJD4r1GiVdAgJwFT');
 const ADDR_D = address('BBfkx4Agw8VB2JAcFDLw65xxTboHZqomTBTAhLoX8Chy');
 const ADDR_E = address('AVqw9vWRqH3DwdSncA6HixrWHACW4vpGoMvSZBmXsVn1');
 const ADDR_SYS = address('11111111111111111111111111111111');
+const ADDR_INCINERATOR = address('1nc1nerator11111111111111111111111111111111');
 
 describe('decodeAuctionInstruction', () => {
-    test('should recognize every instruction discriminator declared in the Codama IDL', () => {
+    test('should recognize exact byte lengths and reject size-1 and size+1 for every IDL instruction', () => {
         const instructions = AUCTION_CODAMA_IDL.program.instructions ?? [];
         expect(instructions.length).toBeGreaterThan(0);
+
         for (const ix of instructions) {
             const tagArg = (ix.arguments ?? []).find(arg => arg.name === 'discriminator');
             const defaultValue = tagArg?.defaultValue;
             const tag = defaultValue?.kind === 'numberValueNode' ? defaultValue.number : undefined;
             expect(tag, `Missing tag for ${ix.name}`).toBeTypeOf('number');
 
-            const sizeDisc = ix.discriminators?.find(disc => disc.kind === 'sizeDiscriminatorNode');
-            const byteLen = sizeDisc?.kind === 'sizeDiscriminatorNode' ? sizeDisc.size : 1;
-            const data = new Uint8Array(byteLen);
-            data[0] = tag as number;
+            const expectedSize = getAuctionInstructionByteLength(ix.name);
+            expect(expectedSize, `Missing computed byte length for ${ix.name}`).toBeTypeOf('number');
+            const byteLen = expectedSize as number;
 
-            const name = resolveAuctionInstructionName(AUCTION_PROGRAM_ID, data);
-            expect(name, `Missing name resolver entry for ${ix.name} (tag ${tag}, size ${byteLen})`).toBeTruthy();
+            const requiredAccounts = (ix.accounts ?? [])
+                .filter(account => !account.isOptional)
+                .map(() => ({ address: ADDR_A, role: AccountRole.WRITABLE }));
+
+            const exactData = new Uint8Array(byteLen);
+            exactData[0] = tag as number;
+            expect(
+                resolveAuctionInstructionName(AUCTION_PROGRAM_ID, exactData),
+                `Name resolver failed for ${ix.name} (${byteLen}B)`,
+            ).toBeTruthy();
+            expect(
+                decodeAuctionInstruction({
+                    accounts: requiredAccounts,
+                    data: exactData,
+                    programAddress: PROGRAM_ADDR,
+                }),
+                `Decoder failed for ${ix.name} (${byteLen}B)`,
+            ).toBeDefined();
+
+            if (byteLen > 1) {
+                const truncatedData = new Uint8Array(byteLen - 1);
+                truncatedData[0] = tag as number;
+                expect(
+                    resolveAuctionInstructionName(AUCTION_PROGRAM_ID, truncatedData),
+                    `Name resolver accepted truncated ${ix.name} (${byteLen - 1}B)`,
+                ).toBeUndefined();
+                expect(
+                    decodeAuctionInstruction({
+                        accounts: requiredAccounts,
+                        data: truncatedData,
+                        programAddress: PROGRAM_ADDR,
+                    }),
+                    `Decoder accepted truncated ${ix.name} (${byteLen - 1}B)`,
+                ).toBeUndefined();
+            }
+
+            const trailingData = new Uint8Array(byteLen + 1);
+            trailingData[0] = tag as number;
+            expect(
+                resolveAuctionInstructionName(AUCTION_PROGRAM_ID, trailingData),
+                `Name resolver accepted trailing byte on ${ix.name} (${byteLen + 1}B)`,
+            ).toBeUndefined();
+            expect(
+                decodeAuctionInstruction({
+                    accounts: requiredAccounts,
+                    data: trailingData,
+                    programAddress: PROGRAM_ADDR,
+                }),
+                `Decoder accepted trailing byte on ${ix.name} (${byteLen + 1}B)`,
+            ).toBeUndefined();
         }
     });
 
-    test('should decode withdrawFluxEarnings instruction', () => {
+    test('should decode withdrawFluxEarnings instruction and reject truncated accounts or trailing bytes', () => {
         const decoded = decodeAuctionInstruction({
             accounts: [
                 { address: ADDR_A, role: AccountRole.WRITABLE_SIGNER },
@@ -51,6 +100,133 @@ describe('decodeAuctionInstruction', () => {
             },
             type: 'withdraw_flux_earnings',
         });
+
+        // Truncated account list (< 2 required accounts)
+        expect(
+            decodeAuctionInstruction({
+                accounts: [{ address: ADDR_A, role: AccountRole.WRITABLE_SIGNER }],
+                data: new Uint8Array([42]),
+                programAddress: PROGRAM_ADDR,
+            }),
+        ).toBeUndefined();
+
+        // Trailing extra byte
+        expect(
+            decodeAuctionInstruction({
+                accounts: [
+                    { address: ADDR_A, role: AccountRole.WRITABLE_SIGNER },
+                    { address: ADDR_B, role: AccountRole.WRITABLE },
+                ],
+                data: new Uint8Array([42, 0]),
+                programAddress: PROGRAM_ADDR,
+            }),
+        ).toBeUndefined();
+    });
+
+    test('should map omitted non-trailing optional accounts on claimFluxEarnings and reject truncated lists', () => {
+        // 4 accounts: requesterRefundRecipient omitted before systemProgram
+        const omitted = decodeAuctionInstruction({
+            accounts: [
+                { address: ADDR_A, role: AccountRole.WRITABLE_SIGNER },
+                { address: ADDR_B, role: AccountRole.WRITABLE },
+                { address: ADDR_C, role: AccountRole.WRITABLE },
+                { address: ADDR_SYS, role: AccountRole.READONLY },
+            ],
+            data: new Uint8Array([41]),
+            programAddress: PROGRAM_ADDR,
+        });
+        expect(omitted).toEqual({
+            info: {
+                bundle_escrow: ADDR_B,
+                miner_balance: ADDR_C,
+                payer: ADDR_A,
+                system_program: ADDR_SYS,
+            },
+            type: 'claim_flux_earnings',
+        });
+
+        // 5 accounts: requesterRefundRecipient supplied before systemProgram
+        const full = decodeAuctionInstruction({
+            accounts: [
+                { address: ADDR_A, role: AccountRole.WRITABLE_SIGNER },
+                { address: ADDR_B, role: AccountRole.WRITABLE },
+                { address: ADDR_C, role: AccountRole.WRITABLE },
+                { address: ADDR_D, role: AccountRole.WRITABLE },
+                { address: ADDR_SYS, role: AccountRole.READONLY },
+            ],
+            data: new Uint8Array([41]),
+            programAddress: PROGRAM_ADDR,
+        });
+        expect(full).toEqual({
+            info: {
+                bundle_escrow: ADDR_B,
+                miner_balance: ADDR_C,
+                payer: ADDR_A,
+                requester_refund_recipient: ADDR_D,
+                system_program: ADDR_SYS,
+            },
+            type: 'claim_flux_earnings',
+        });
+
+        // 3 accounts: truncated (< 4 required)
+        expect(
+            decodeAuctionInstruction({
+                accounts: [
+                    { address: ADDR_A, role: AccountRole.WRITABLE_SIGNER },
+                    { address: ADDR_B, role: AccountRole.WRITABLE },
+                    { address: ADDR_C, role: AccountRole.WRITABLE },
+                ],
+                data: new Uint8Array([41]),
+                programAddress: PROGRAM_ADDR,
+            }),
+        ).toBeUndefined();
+    });
+
+    test('should map omitted non-trailing optional accounts on claimDisputeBond and reject truncated lists', () => {
+        // 2 accounts: bondRefundRecipient omitted before incinerator
+        const omitted = decodeAuctionInstruction({
+            accounts: [
+                { address: ADDR_B, role: AccountRole.WRITABLE },
+                { address: ADDR_INCINERATOR, role: AccountRole.WRITABLE },
+            ],
+            data: new Uint8Array([44]),
+            programAddress: PROGRAM_ADDR,
+        });
+        expect(omitted).toEqual({
+            info: {
+                bundle_verification_dispute: ADDR_B,
+                incinerator: ADDR_INCINERATOR,
+            },
+            type: 'claim_dispute_bond',
+        });
+
+        // 3 accounts: bondRefundRecipient supplied before incinerator
+        const full = decodeAuctionInstruction({
+            accounts: [
+                { address: ADDR_B, role: AccountRole.WRITABLE },
+                { address: ADDR_D, role: AccountRole.WRITABLE },
+                { address: ADDR_INCINERATOR, role: AccountRole.WRITABLE },
+            ],
+            data: new Uint8Array([44]),
+            programAddress: PROGRAM_ADDR,
+        });
+        expect(full).toEqual({
+            info: {
+                bond_refund_recipient: ADDR_D,
+                bundle_verification_dispute: ADDR_B,
+                incinerator: ADDR_INCINERATOR,
+            },
+            type: 'claim_dispute_bond',
+        });
+
+        // 1 account: truncated (< 2 required)
+        expect(
+            decodeAuctionInstruction({
+                accounts: [{ address: ADDR_B, role: AccountRole.WRITABLE }],
+                data: new Uint8Array([44]),
+                programAddress: PROGRAM_ADDR,
+            }),
+        ).toBeUndefined();
     });
 
     test('should distinguish 9B disputeBundleVerificationV2 from 13B disputeBundleVerificationV2Round and keep trailing accounts', () => {
@@ -75,6 +251,15 @@ describe('decodeAuctionInstruction', () => {
         expect(decoded9?.type).toBe('dispute_bundle_verification_v2');
         expect(decoded9?.info['kind']).toEqual({ name: 'paidVerdictDispute', value: 2 });
         expect(decoded9?.info['bundle_escrow']).toBe(ADDR_B);
+
+        // Truncated 5 accounts (< 6 required) must be rejected
+        expect(
+            decodeAuctionInstruction({
+                accounts: baseAccounts.slice(0, 5),
+                data: data9,
+                programAddress: PROGRAM_ADDR,
+            }),
+        ).toBeUndefined();
 
         const data13 = new Uint8Array(13);
         data13[0] = 22;
@@ -149,7 +334,12 @@ describe('decodeAuctionInstruction', () => {
         ).toBeUndefined();
         expect(
             decodeAuctionInstruction({
-                accounts: [],
+                accounts: [
+                    { address: ADDR_A, role: AccountRole.WRITABLE_SIGNER },
+                    { address: ADDR_B, role: AccountRole.WRITABLE },
+                    { address: ADDR_E, role: AccountRole.READONLY },
+                    { address: ADDR_SYS, role: AccountRole.READONLY },
+                ],
                 data: new Uint8Array([26, 1, 2]),
                 programAddress: PROGRAM_ADDR,
             }),
