@@ -406,7 +406,9 @@ export const SPECIAL_IDS: { [key: string]: string } = {
 };
 
 export const SYSVAR_IDS: { [key: string]: string } = {
+    FhVPJKzKCFcx4miARcLoLc84jPLGxL6e7FaLv2QCFbzh: 'Sysvar: Auction Verifier History',
     Sysvar1nstructions1111111111111111111111111: 'Sysvar: Instructions',
+    SysvarAuctionVerifiers111111111111111111111: 'Sysvar: Auction Verifiers',
     SysvarC1ock11111111111111111111111111111111: 'Sysvar: Clock',
     SysvarEpochSchedu1e111111111111111111111111: 'Sysvar: Epoch Schedule',
     SysvarFees111111111111111111111111111111111: 'Sysvar: Fees',

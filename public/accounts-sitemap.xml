@@ -338,7 +338,17 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://explorer.solana.com/address/FhVPJKzKCFcx4miARcLoLc84jPLGxL6e7FaLv2QCFbzh</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://explorer.solana.com/address/Sysvar1nstructions1111111111111111111111111</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://explorer.solana.com/address/SysvarAuctionVerifiers111111111111111111111</loc>
     <changefreq>daily</changefreq>
     <priority>0.4</priority>
   </url>
