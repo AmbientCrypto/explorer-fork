@@ -16,6 +16,9 @@ export enum Cluster {
 
 export const CLUSTERS = [Cluster.Mainnet, Cluster.Testnet, Cluster.Devnet, Cluster.Edgenet, Cluster.Custom];
 
+/** Built-in clusters shown in the switcher UI. Other {@link Cluster} values stay accepted in URLs for backward compatibility. */
+export const SWITCHER_CLUSTERS = [Cluster.Mainnet, Cluster.Custom] as const;
+
 export type EnumerableCluster = Cluster.Mainnet | Cluster.Testnet | Cluster.Devnet;
 
 /** Clusters whose feature-gate activation epochs Explorer records. Any other cluster has no history to enumerate. */
@@ -45,7 +48,7 @@ export function clusterSlug(cluster: Cluster): ClusterSlug {
 export function clusterName(cluster: Cluster): string {
     switch (cluster) {
         case Cluster.Mainnet:
-            return 'Mainnet';
+            return 'Ambient Mainnet';
         case Cluster.Testnet:
             return 'Testnet';
         case Cluster.Devnet:
@@ -92,18 +95,18 @@ export function clusterForPublicEndpoint(url: string): ServerCluster | undefined
 export type ClusterSelection =
     { cluster: ServerCluster; endpoint?: undefined } | { cluster: Cluster.Custom; endpoint: RpcEndpoint };
 
-// `||`, not `??`: a var set to `""` is a blank setting rather than an endpoint, and an empty string
-// reaches every consumer as "no endpoint decided yet" and waits there for good.
+// `?.trim() ||`, not `??`: a var set to `""` or whitespace is a blank setting rather than an endpoint,
+// and an empty string reaches every consumer as "no endpoint decided yet" and waits there for good.
 export function clusterUrl(selection: ClusterSelection): string {
     switch (selection.cluster) {
         case Cluster.Devnet:
-            return process.env.NEXT_PUBLIC_DEVNET_RPC_URL || DEVNET_URL;
+            return process.env.NEXT_PUBLIC_DEVNET_RPC_URL?.trim() || DEVNET_URL;
         case Cluster.Mainnet:
-            return process.env.NEXT_PUBLIC_MAINNET_RPC_URL || MAINNET_BETA_URL;
+            return process.env.NEXT_PUBLIC_MAINNET_RPC_URL?.trim() || MAINNET_BETA_URL;
         case Cluster.Testnet:
-            return process.env.NEXT_PUBLIC_TESTNET_RPC_URL || TESTNET_URL;
+            return process.env.NEXT_PUBLIC_TESTNET_RPC_URL?.trim() || TESTNET_URL;
         case Cluster.Edgenet:
-            return process.env.NEXT_PUBLIC_EDGENET_RPC_URL || EDGENET_URL;
+            return process.env.NEXT_PUBLIC_EDGENET_RPC_URL?.trim() || EDGENET_URL;
         case Cluster.Custom:
             // No fallback branch: the type guarantees an endpoint here.
             return selection.endpoint.href;
@@ -125,16 +128,18 @@ export function clusterSelection(cluster: Cluster, customUrl?: string): ClusterS
 // exclusion makes that a compile error instead of a per-route runtime guard.
 export type ServerCluster = Exclude<Cluster, Cluster.Custom>;
 
+// `?.trim() ||`, not `??`: a blank env var on Vercel must fall back to the default RPC instead of
+// returning 500 from server API routes such as `/api/supply` and `/api/slot-time`.
 export function serverClusterUrl(cluster: ServerCluster): string {
     switch (cluster) {
         case Cluster.Devnet:
-            return process.env.DEVNET_RPC_URL ?? DEVNET_URL;
+            return process.env.DEVNET_RPC_URL?.trim() || DEVNET_URL;
         case Cluster.Mainnet:
-            return process.env.MAINNET_RPC_URL ?? MAINNET_BETA_URL;
+            return process.env.MAINNET_RPC_URL?.trim() || MAINNET_BETA_URL;
         case Cluster.Testnet:
-            return process.env.TESTNET_RPC_URL ?? TESTNET_URL;
+            return process.env.TESTNET_RPC_URL?.trim() || TESTNET_URL;
         case Cluster.Edgenet:
-            return process.env.EDGENET_RPC_URL || EDGENET_URL;
+            return process.env.EDGENET_RPC_URL?.trim() || EDGENET_URL;
     }
 }
 

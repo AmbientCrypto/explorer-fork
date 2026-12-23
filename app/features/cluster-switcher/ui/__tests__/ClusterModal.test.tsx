@@ -74,12 +74,13 @@ describe('ClusterModal', () => {
         nav.searchParams = new URLSearchParams(`cluster=custom&customUrl=${CUSTOM_URL}`);
     });
 
-    it('should render the cluster modal with built-in clusters', () => {
+    it('should render the cluster modal with Ambient Mainnet and Custom RPC URL only', () => {
         renderWithStore();
         expect(screen.getByText('Choose a Cluster')).toBeInTheDocument();
-        expect(screen.getByText('Mainnet')).toBeInTheDocument();
-        expect(screen.getByText('Testnet')).toBeInTheDocument();
-        expect(screen.getByText('Devnet')).toBeInTheDocument();
+        expect(screen.getByText('Ambient Mainnet')).toBeInTheDocument();
+        expect(screen.queryByText('Testnet')).not.toBeInTheDocument();
+        expect(screen.queryByText('Devnet')).not.toBeInTheDocument();
+        expect(screen.queryByText('Edgenet')).not.toBeInTheDocument();
         expect(screen.getByText('Custom RPC URL')).toBeInTheDocument();
     });
 
@@ -283,12 +284,13 @@ describe('ClusterModal cluster hrefs', () => {
 
     it('should keep unrelated params when switching to another cluster', () => {
         renderWithStore();
-        expect(hrefOf('Devnet')).toBe(`/?cluster=devnet&customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
+        expect(hrefOf('Ambient Mainnet')).toBe(`/?customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
+        expect(hrefOf('Custom RPC URL')).toBe(`/?cluster=custom&customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
     });
 
     it('should express the default cluster as the absence of the param', () => {
         renderWithStore();
-        expect(hrefOf('Mainnet')).toBe(`/?customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
+        expect(hrefOf('Ambient Mainnet')).toBe(`/?customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
     });
 
     it('should point a saved cluster at its own endpoint', () => {

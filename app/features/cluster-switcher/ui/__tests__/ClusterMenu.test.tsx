@@ -96,10 +96,13 @@ describe('ClusterMenu deleting the active saved endpoint', () => {
 });
 
 describe('ClusterMenu built-in clusters', () => {
-    it('should list Edgenet and link it with ?cluster=edgenet', () => {
+    it('should list Ambient Mainnet and hide duplicate or Solana-only clusters', () => {
         renderMenu();
 
-        expect(screen.getByRole('link', { name: 'Edgenet' })).toHaveAttribute('href', '/?cluster=edgenet');
+        expect(screen.getByRole('link', { name: 'Ambient Mainnet' })).toHaveAttribute('href', '/');
+        expect(screen.queryByRole('link', { name: 'Testnet' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Devnet' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Edgenet' })).not.toBeInTheDocument();
     });
 });
 

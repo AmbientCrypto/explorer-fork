@@ -162,7 +162,7 @@ describe('FeatureGatesView', () => {
 
             expect(screen.getByRole('heading', { level: 2, name: startsWith('Upcoming') })).toBeInTheDocument();
             expect(screen.queryByRole('heading', { level: 2, name: startsWith('Activated') })).not.toBeInTheDocument();
-            expect(screen.queryByText('No feature gates on Mainnet.')).not.toBeInTheDocument();
+            expect(screen.queryByText('No feature gates on Ambient Mainnet.')).not.toBeInTheDocument();
         });
 
         it('should show only the Activated section when nothing is upcoming', () => {
@@ -176,7 +176,7 @@ describe('FeatureGatesView', () => {
         it('should show the empty state when a cluster has no feature gates', () => {
             render(<FeatureGatesView />);
 
-            expect(screen.getByText('No feature gates on Mainnet.')).toBeInTheDocument();
+            expect(screen.getByText('No feature gates on Ambient Mainnet.')).toBeInTheDocument();
         });
 
         it('should explain an empty Upcoming list on testnet', () => {

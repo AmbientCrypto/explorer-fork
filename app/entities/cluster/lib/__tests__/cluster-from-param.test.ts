@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Cluster } from '../cluster';
+import { Cluster, MAINNET_BETA_URL } from '../cluster';
 import { clusterFromParam, resolveServerClusterUrl, serverClusterUrlFromParam } from '../cluster-from-param';
 
 // In a hook, not a test body: a failed assertion would otherwise leave a blanked env var to decide what
@@ -58,10 +58,14 @@ describe('resolveServerClusterUrl', () => {
         expect(resolveServerClusterUrl(value)).toEqual({ kind: 'refused' });
     });
 
-    it('should name a cluster it serves with no endpoint set as ours to fix', () => {
+    it('should fall back to the default endpoint when MAINNET_RPC_URL is blank', () => {
         vi.stubEnv('MAINNET_RPC_URL', '');
 
-        expect(resolveServerClusterUrl('0')).toEqual({ cluster: Cluster.Mainnet, kind: 'unconfigured' });
+        expect(resolveServerClusterUrl('0')).toEqual({
+            cluster: Cluster.Mainnet,
+            kind: 'ok',
+            url: MAINNET_BETA_URL,
+        });
     });
 });
 
@@ -71,6 +75,6 @@ describe('serverClusterUrlFromParam', () => {
         expect(serverClusterUrlFromParam('3')).toBeUndefined();
 
         vi.stubEnv('MAINNET_RPC_URL', '');
-        expect(serverClusterUrlFromParam('0')).toBeUndefined();
+        expect(serverClusterUrlFromParam('0')).toBe(MAINNET_BETA_URL);
     });
 });

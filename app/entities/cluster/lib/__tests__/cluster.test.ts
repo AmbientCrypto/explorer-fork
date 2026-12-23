@@ -151,10 +151,21 @@ describe('serverClusterUrl', () => {
         vi.unstubAllEnvs();
     });
 
-    it('should fall back to the public edgenet endpoint when EDGENET_RPC_URL is blank', () => {
-        vi.stubEnv('EDGENET_RPC_URL', '');
-        expect(serverClusterUrl(Cluster.Edgenet)).toBe(EDGENET_URL);
-    });
+    it.each([
+        ['mainnet-beta', Cluster.Mainnet, 'MAINNET_RPC_URL', MAINNET_BETA_URL],
+        ['testnet', Cluster.Testnet, 'TESTNET_RPC_URL', TESTNET_URL],
+        ['devnet', Cluster.Devnet, 'DEVNET_RPC_URL', DEVNET_URL],
+        ['edgenet', Cluster.Edgenet, 'EDGENET_RPC_URL', EDGENET_URL],
+    ] as const)(
+        'should fall back to the public default when %s server env var is blank or whitespace',
+        (_name, cluster, envVar, fallbackUrl) => {
+            vi.stubEnv(envVar, '');
+            expect(serverClusterUrl(cluster)).toBe(fallbackUrl);
+
+            vi.stubEnv(envVar, '   ');
+            expect(serverClusterUrl(cluster)).toBe(fallbackUrl);
+        },
+    );
 
     it('should prefer the server env var over the public default', () => {
         vi.stubEnv('DEVNET_RPC_URL', 'https://private.devnet.example/rpc');

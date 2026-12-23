@@ -21,5 +21,6 @@ export {
     MAINNET_BETA_URL,
     type ServerCluster,
     serverClusterUrl,
+    SWITCHER_CLUSTERS,
     TESTNET_URL,
 } from '@entities/cluster/lib/cluster';

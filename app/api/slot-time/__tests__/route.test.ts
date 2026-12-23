@@ -1,3 +1,4 @@
+import * as clusterServer from '@entities/cluster/server';
 import { MEASURED_SAMPLES } from '@entities/slot-time/server';
 import {
     createSolanaRpc,
@@ -152,10 +153,22 @@ describe('GET /api/slot-time', () => {
         });
     });
 
+    it('should fall back to the default endpoint when a server RPC env var is blank', async () => {
+        vi.stubEnv('TESTNET_RPC_URL', '');
+
+        const response = await GET(createRequest(Cluster.Testnet));
+
+        expect(response.status).toBe(200);
+        expect(createSolanaRpc).toHaveBeenCalledWith('https://rpc.ambient.xyz');
+    });
+
     // A cluster we own with no endpoint set: every countdown on it is absent until someone fixes that,
     // and no caller can provoke it, so this is the one refusal that has to reach Sentry.
     it('should report a known cluster with no endpoint configured', async () => {
-        vi.stubEnv('TESTNET_RPC_URL', '');
+        vi.spyOn(clusterServer, 'resolveServerClusterUrl').mockReturnValueOnce({
+            cluster: Cluster.Testnet,
+            kind: 'unconfigured',
+        });
 
         const response = await GET(createRequest(Cluster.Testnet));
 

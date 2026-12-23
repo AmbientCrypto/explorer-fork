@@ -35,7 +35,7 @@ describe('AlpenglowCard', () => {
         renderWith({ kind: 'pending' });
 
         // Substring match: the title carries a leading icon in its own element.
-        expect(screen.getByText('Alpenglow on Mainnet', { exact: false })).toBeInTheDocument();
+        expect(screen.getByText('Alpenglow on Ambient Mainnet', { exact: false })).toBeInTheDocument();
         expect(screen.getByText('TowerBFT — Alpenglow not activated')).toBeInTheDocument();
     });
 
