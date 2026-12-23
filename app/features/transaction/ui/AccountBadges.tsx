@@ -1,38 +1,40 @@
 import { Badge } from '@components/shared/ui/badge';
-import { ParsedMessage, ParsedMessageAccount, PublicKey } from '@solana/web3.js';
+import { type SignatureScheme, SignatureSchemeBadge } from '@entities/signature-scheme';
+import type { TransactionAccount } from '@explorer/parsers/transaction';
 
 type Props = {
-    account: ParsedMessageAccount;
+    account: TransactionAccount;
     index: number;
-    pubkey: PublicKey;
-    message: ParsedMessage;
+    isProgram: boolean;
+    signatureScheme?: SignatureScheme | undefined; // Absent for non-signers and until the raw transaction loads.
 };
 
-export function AccountBadges({ account, index, pubkey, message }: Props) {
+export function AccountBadges({ account, index, isProgram, signatureScheme }: Props) {
     return (
         <>
             {index === 0 && (
-                <Badge ui="dashkit" variant="success" className="me-1">
+                <Badge ui="dashkit" variant="success">
                     Fee Payer
                 </Badge>
             )}
             {account.signer && (
-                <Badge ui="dashkit" variant="info" className="me-1">
+                <Badge ui="dashkit" variant="info">
                     Signer
                 </Badge>
             )}
+            {signatureScheme && <SignatureSchemeBadge scheme={signatureScheme} />}
             {account.writable && (
-                <Badge ui="dashkit" variant="danger" className="me-1">
+                <Badge ui="dashkit" variant="danger">
                     Writable
                 </Badge>
             )}
-            {message.instructions.find(ix => ix.programId.equals(pubkey)) && (
-                <Badge ui="dashkit" variant="warning" className="me-1">
+            {isProgram && (
+                <Badge ui="dashkit" variant="warning">
                     Program
                 </Badge>
             )}
             {account.source === 'lookupTable' && (
-                <Badge ui="dashkit" variant="gray" className="me-1">
+                <Badge ui="dashkit" variant="gray">
                     Address Table Lookup
                 </Badge>
             )}

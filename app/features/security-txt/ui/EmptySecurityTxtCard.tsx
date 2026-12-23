@@ -1,6 +1,7 @@
-import { Copyable } from '@/app/components/common/Copyable';
 import { Button } from '@/app/components/shared/ui/button';
+import { ExternalLink } from '@/app/components/shared/ui/external-link';
 import { Card, CardBody } from '@/app/shared/ui/Card';
+import { CopyableCode } from '@/app/shared/ui/CopyableCode';
 
 import { NO_SECURITY_TXT_ERROR } from '../lib/constants';
 
@@ -18,23 +19,15 @@ export function EmptySecurityTxtCard({ programAddress }: { programAddress: strin
                         This program did not provide Security.txt information yet. If you are the maintainer of this
                         program you can use the following command to add your information.
                     </p>
-                    <div className="flex items-start rounded-dk border border-solid border-dk-card-outline-dark p-1.5 text-left md:items-center">
-                        <Copyable text={copyableTxt}>
-                            <code className="min-w-0 flex-1 break-all font-mono text-sm text-dk-gray-700 md:overflow-x-auto md:whitespace-nowrap md:break-normal">
-                                {copyableTxt}
-                            </code>
-                        </Copyable>
+                    <div className="text-left">
+                        <CopyableCode value={copyableTxt} />
                     </div>
                 </div>
                 <div className="text-dk-gray-700">
                     <Button ui="dashkit" variant="outline-primary" size="sm" asChild>
-                        <a
-                            href="https://github.com/solana-program/program-metadata"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
+                        <ExternalLink href="https://github.com/solana-program/program-metadata">
                             For further details please follow the documentation
-                        </a>
+                        </ExternalLink>
                     </Button>
                 </div>
             </CardBody>

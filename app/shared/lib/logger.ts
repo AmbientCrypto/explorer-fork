@@ -1,6 +1,8 @@
 import type { SeverityLevel } from '@sentry/core';
 import { captureException, captureMessage, withScope } from '@sentry/nextjs';
 
+import { CLIENT_REPORT_ALLOWED, CLIENT_REPORT_TAG } from '@/sentry/client-report.mjs';
+
 enum LOG_LEVEL {
     PANIC,
     ERROR,
@@ -13,17 +15,19 @@ type LogContext = Record<string, unknown>;
 
 type SentryExtras = Record<string, unknown>;
 
-type SentryContext = LogContext & {
-    /** When true, the event is also sent to Sentry. */
-    sentry?: boolean;
+type SentryReport = boolean | 'always';
+
+// Sentry receives only `sentryExtras`, so a context that reports to Sentry accepts no other field.
+type ReportedContext = {
+    /** `true` reports from the server only. `'always'` reports from the server and the browser. */
+    sentry: true | 'always';
     /** Extra data sent exclusively to Sentry (not included in console output). */
-    sentryExtras?: SentryExtras;
+    sentryExtras?: SentryExtras | undefined;
 };
 
-type PanicContext = LogContext & {
-    /** Extra data sent exclusively to Sentry (not included in console output). */
-    sentryExtras?: SentryExtras;
-};
+type SentryContext = (LogContext & { sentry?: false; sentryExtras?: never }) | ReportedContext;
+
+type PanicContext = Pick<ReportedContext, 'sentryExtras'>;
 
 /**
  * A log message won't be shown if its level is greater than the NEXT_LOG_LEVEL environment variable.
@@ -36,12 +40,16 @@ type PanicContext = LogContext & {
  * - Dynamic values go in the context object for searchable stable messages
  *
  * Sentry integration (each method always sets the correct severity level via `withScope`):
- * - `panic` (level: `fatal`) — always calls `captureException`.
- * - `error` (level: `error`) — calls `captureException` when `{ sentry: true }`.
- * - `warn`  (level: `warning`) — calls `captureMessage` when `{ sentry: true }`.
+ * - `panic` (level: `fatal`) — always calls `captureException`, on every runtime.
+ * - `error` (level: `error`) — calls `captureException` with `{ sentry: true }` on the server, and with
+ *   `{ sentry: 'always' }` on the server and in the browser.
+ * - `warn`  (level: `warning`) — calls `captureMessage` under the same rule.
+ *
+ * The browser sends error events only when `NEXT_PUBLIC_SENTRY_CLIENT_ERRORS` is `true`, and then at the client
+ * error sample rate in `sentry/lib/config.mjs`, so a browser `panic` reaches Sentry only when sampled.
  *
  * Use `sentryExtras` to attach data exclusively to the Sentry event.
- * Context fields outside `sentryExtras` are only sent to the console.
+ * A context without `sentry` is only sent to the console.
  * Internal keys (`sentry`, `sentryExtras`) are always stripped from console output.
  */
 class StraightforwardLogger {
@@ -53,13 +61,13 @@ class StraightforwardLogger {
     }
     error(maybeError: unknown, context?: SentryContext) {
         const error = resolveError(maybeError);
-        if (context?.sentry) {
+        if (shouldReport(context?.sentry)) {
             withSentryLevel('error', context, () => captureException(error));
         }
         isLoggable(LOG_LEVEL.ERROR) && console.error(error, ...consoleArgs(context));
     }
     warn(message: string, context?: SentryContext) {
-        if (context?.sentry) {
+        if (shouldReport(context?.sentry)) {
             withSentryLevel('warning', context, () => captureMessage(message));
         }
         isLoggable(LOG_LEVEL.WARN) && console.warn(message, ...consoleArgs(context));
@@ -104,6 +112,12 @@ function isLoggable(expectedLevel: LOG_LEVEL) {
     return !isNullish(currentLevel) && Number.isFinite(currentLevel) && expectedLevel <= currentLevel;
 }
 
+/** `true` does not report from the browser because most call sites that pass `true` expect the server. */
+function shouldReport(sentry: SentryReport | undefined): boolean {
+    if (!sentry) return false;
+    return sentry === 'always' || typeof window === 'undefined';
+}
+
 /** Logs a debug warning when the error field is not a real Error instance. */
 function warnIfNotError(value: unknown) {
     if (value instanceof Error) return;
@@ -131,11 +145,12 @@ function cleanContext(context?: LogContext): Record<string, unknown> | undefined
 /** Sets the severity level and sentryExtras on a Sentry scope, then runs the capture callback. */
 function withSentryLevel(
     level: SeverityLevel,
-    context: (LogContext & { sentryExtras?: SentryExtras }) | undefined,
+    context: (LogContext & { sentryExtras?: SentryExtras | undefined }) | undefined,
     capture: () => void,
 ) {
     withScope(scope => {
         scope.setLevel(level);
+        if (typeof window !== 'undefined') scope.setTag(CLIENT_REPORT_TAG, CLIENT_REPORT_ALLOWED);
         if (context?.sentryExtras) scope.setExtras(context.sentryExtras);
         capture();
     });

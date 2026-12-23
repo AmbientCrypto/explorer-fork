@@ -33,8 +33,65 @@ const tableVariants = cva([], {
             variant: 'card',
         },
     ],
-    defaultVariants: { nowrap: false, ui: 'tw', variant: 'plain' },
+    defaultVariants: {
+        body: 'default',
+        density: 'default',
+        head: 'default',
+        labels: 'default',
+        nowrap: false,
+        ui: 'tw',
+        variant: 'plain',
+    },
     variants: {
+        // `body` mirrors `head` for the data rows: `subtle` sets 10px vertical / 12px horizontal padding.
+        // Same specificity story as `head` — `tbody tr td` (0,1,3) beats base `td` (0,1,1); the edge
+        // overrides add `:first-child`/`:last-child` (0,2,3) to beat the card variant's `pl-6`/`pr-6`.
+        // Row text colour is left untouched so the data stays readable.
+        body: {
+            default: '',
+            subtle: [
+                '[&_tbody_tr_td]:px-3 [&_tbody_tr_td]:py-2.5',
+                '[&_tbody_tr_td:first-child]:pl-3 [&_tbody_tr_td:last-child]:pr-3',
+            ].join(' '),
+        },
+        // `density="dense"` tightens every cell to 12px horizontal / 10px vertical padding with content
+        // top-aligned — the compact spacing the inspector's card tables use. Same specificity story as
+        // `head`/`body`: `thead tr th` / `tbody tr td` (0,1,3) beat the base `p-4`/`align-middle` (0,1,1),
+        // and the `:first-child`/`:last-child` edge overrides (0,2,3) beat the card variant's `pl-6`/`pr-6`
+        // (0,2,2) — so it needs no `!important` and stays overridable by a later `className`.
+        density: {
+            default: '',
+            dense: [
+                '[&_thead_tr_th]:px-3 [&_thead_tr_th]:py-2.5 [&_thead_tr_th]:align-top',
+                '[&_thead_tr_th:first-child]:pl-3 [&_thead_tr_th:last-child]:pr-3',
+                '[&_tbody_tr_td]:px-3 [&_tbody_tr_td]:py-2.5 [&_tbody_tr_td]:align-top',
+                '[&_tbody_tr_td:first-child]:pl-3 [&_tbody_tr_td:last-child]:pr-3',
+            ].join(' '),
+            even: [
+                '[&_thead_tr_th]:p-3 [&_thead_tr_th]:align-baseline',
+                '[&_thead_tr_th:first-child]:pl-3 [&_thead_tr_th:last-child]:pr-3',
+                '[&_tbody_tr_td]:p-3 [&_tbody_tr_td]:align-baseline',
+                '[&_tbody_tr_td:first-child]:pl-3 [&_tbody_tr_td:last-child]:pr-3',
+            ].join(' '),
+        },
+        // `head` restyles just the header row while keeping the `<table>` structure. `subtle` takes
+        // the transaction Token Balances table header's muted colour (`outer-space-300`), drops the
+        // header's own `bg-dark-background` so it shares the transparent tbody/card surface, and sets
+        // 10px vertical / 12px horizontal padding — colours and spacing only. Base overrides use
+        // `thead tr th` (specificity 0,1,3 > base 0,1,2); the edge padding overrides add `:first-child`/
+        // `:last-child` (0,2,3) to beat the card variant's `thead th:first-child` (0,2,2) `pl-6`/`pr-6`.
+        head: {
+            default: '',
+            subtle: [
+                '[&_thead_tr_th]:bg-transparent [&_thead_tr_th]:text-outer-space-300',
+                '[&_thead_tr_th]:px-3 [&_thead_tr_th]:py-2.5',
+                '[&_thead_tr_th:first-child]:pl-3 [&_thead_tr_th:last-child]:pr-3',
+            ].join(' '),
+        },
+        labels: {
+            default: '',
+            muted: '[&_tbody_tr:not([data-section])>td:first-child:not(:only-child)]:text-outer-space-300',
+        },
         nowrap: { false: '', true: '' },
         ui: {
             // Tailwind translation of compiled `.table.table-sm`; keeps the Dashkit `1.5rem` table margin and the `#1e2423` tbody border that the SCSS late-override pins.
@@ -78,12 +135,17 @@ const wrapperVariants = cva([], {
 });
 
 export interface BaseTableProps
-    extends React.TableHTMLAttributes<HTMLTableElement>,
-        VariantProps<typeof tableVariants> {}
+    extends React.TableHTMLAttributes<HTMLTableElement>, VariantProps<typeof tableVariants> {}
 
 const BaseTableRoot = React.forwardRef<HTMLTableElement, BaseTableProps>(
-    ({ className, nowrap, ui, variant, ...props }, ref) => {
-        const table = <table ref={ref} className={cn(tableVariants({ nowrap, ui, variant }), className)} {...props} />;
+    ({ body, className, density, head, labels, nowrap, ui, variant, ...props }, ref) => {
+        const table = (
+            <table
+                ref={ref}
+                className={cn(tableVariants({ body, density, head, labels, nowrap, ui, variant }), className)}
+                {...props}
+            />
+        );
         if (variant === 'card') {
             return <div className={cn(wrapperVariants({ ui }))}>{table}</div>;
         }
@@ -115,6 +177,21 @@ const Row = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTable
 ));
 Row.displayName = 'BaseTable.Row';
 
+const SectionRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
+    ({ className, ...props }, ref) => (
+        <tr
+            ref={ref}
+            data-section=""
+            className={cn(
+                'bg-dark-background text-dk-xs font-semibold uppercase tracking-[0.08em] text-dark-muted-foreground',
+                className,
+            )}
+            {...props}
+        />
+    ),
+);
+SectionRow.displayName = 'BaseTable.SectionRow';
+
 const HeaderCell = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
     (props, ref) => <th ref={ref} {...props} />,
 );
@@ -138,6 +215,7 @@ const BaseTable = Object.assign(BaseTableRoot, {
     Head,
     HeaderCell,
     Row,
+    SectionRow,
 });
 
 export { BaseTable, tableVariants as baseTableVariants };

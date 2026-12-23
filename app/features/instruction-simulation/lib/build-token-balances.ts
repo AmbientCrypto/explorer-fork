@@ -1,28 +1,28 @@
-import { formatTokenAmount, tokenAmountToNumber } from '@entities/token-amount';
+import { parseTokenBalance, type TransactionTokenBalance } from '@entities/token-amount';
 import { isTokenProgramId } from '@providers/accounts/tokens';
-import { AccountLayout } from '@solana/spl-token';
-import {
-    type AccountInfo,
-    type ParsedAccountData,
-    type ParsedMessageAccount,
+import { getOwn } from '@shared/lib/object';
+import type {
+    AccountInfo,
+    ParsedAccountData,
+    ParsedMessageAccount,
     PublicKey,
-    type SimulatedTransactionAccountInfo,
-    type TokenBalance,
+    SimulatedTransactionAccountInfo,
 } from '@solana/web3.js';
-import { getTokenSize } from '@solana-program/token';
+import { getTokenDecoder, getTokenSize } from '@solana-program/token';
 
-import { fromBase64, readU64LE, toBuffer } from '@/app/shared/lib/bytes';
-import { isTokenProgram } from '@/app/shared/model/token-program';
+import { fromBase64 } from '@/app/shared/lib/bytes';
+import { isTokenProgramAddress } from '@/app/shared/model/token-program';
 
 import { ACCOUNT_TYPE_TOKEN } from './token-layout';
 
 const TOKEN_ACCOUNT_SIZE = getTokenSize();
+const tokenDecoder = getTokenDecoder();
 import { toParsedData } from './token-program';
 import type { MintDecimalsMap } from './types';
 
 export type TokenBalanceData = {
-    preTokenBalances: TokenBalance[];
-    postTokenBalances: TokenBalance[];
+    preTokenBalances: TransactionTokenBalance[];
+    postTokenBalances: TransactionTokenBalance[];
     /**
      * Parallel array of every account key in the transaction.
      * `generateTokenBalanceRows` joins token balances to addresses via `accountIndex`.
@@ -35,7 +35,7 @@ export type TokenBalanceData = {
  *
  * Pre-simulation balances come from the RPC's parsed account format (already decoded).
  * Post-simulation balances are decoded from raw base64 buffers returned by
- * `simulateTransaction`, using `mintToDecimals` to format human-readable amounts.
+ * `simulateTransaction`, with the decimals of each mint from `mintToDecimals`.
  */
 export function buildTokenBalances(
     accountKeys: PublicKey[],
@@ -43,19 +43,19 @@ export function buildTokenBalances(
     simulatedAccounts: (SimulatedTransactionAccountInfo | undefined)[],
     mintToDecimals: MintDecimalsMap,
 ): TokenBalanceData {
-    const preTokenBalances: TokenBalance[] = [];
-    const postTokenBalances: TokenBalance[] = [];
+    const preTokenBalances: TransactionTokenBalance[] = [];
+    const postTokenBalances: TransactionTokenBalance[] = [];
     const messageAccounts: ParsedMessageAccount[] = [];
 
-    for (let index = 0; index < accountKeys.length; index++) {
-        const preBalance = extractPreTokenBalance(index, parsedAccountsPre[index]);
+    for (const [index, pubkey] of accountKeys.entries()) {
+        const preBalance = extractPreTokenBalance(index, parsedAccountsPre.at(index));
         if (preBalance) preTokenBalances.push(preBalance);
 
         const postBalance = extractPostTokenBalance(index, simulatedAccounts.at(index), mintToDecimals);
         if (postBalance) postTokenBalances.push(postBalance);
 
         // Every key must be present so generateTokenBalanceRows can join by accountIndex
-        messageAccounts.push({ pubkey: accountKeys[index], signer: false, writable: true });
+        messageAccounts.push({ pubkey, signer: false, writable: true });
     }
 
     return { accountKeys: messageAccounts, postTokenBalances, preTokenBalances };
@@ -64,58 +64,51 @@ export function buildTokenBalances(
 function extractPreTokenBalance(
     accountIndex: number,
     account: AccountInfo<ParsedAccountData | Buffer> | undefined,
-): TokenBalance | undefined {
+): TransactionTokenBalance | undefined {
     if (!account || !isTokenProgramId(account.owner)) return undefined;
 
     const parsed = toParsedData(account.data);
     if (!parsed || parsed.parsed.type !== 'account') return undefined;
 
     const { mint, owner, tokenAmount } = parsed.parsed.info;
-    return { accountIndex, mint, owner, uiTokenAmount: tokenAmount };
+    return parseTokenBalance({ accountIndex, mint, owner, uiTokenAmount: tokenAmount });
 }
 
 function extractPostTokenBalance(
     accountIndex: number,
     accountInfo: SimulatedTransactionAccountInfo | undefined,
     mintToDecimals: MintDecimalsMap,
-): TokenBalance | undefined {
+): TransactionTokenBalance | undefined {
     if (!accountInfo) return undefined;
 
     const dataBase64 = accountInfo.data[0];
     const ownerProgram = accountInfo.owner;
-    if (!dataBase64 || !isTokenProgram(ownerProgram)) return undefined;
+    if (!dataBase64 || !isTokenProgramAddress(ownerProgram)) return undefined;
 
     const bytes = fromBase64(dataBase64);
     if (bytes.length < TOKEN_ACCOUNT_SIZE) return undefined;
 
     // Token-2022: accounts > 165 bytes carry a type discriminator — skip mints (1), keep accounts (2)
-    if (bytes.length > TOKEN_ACCOUNT_SIZE && bytes[TOKEN_ACCOUNT_SIZE] !== ACCOUNT_TYPE_TOKEN) return undefined;
+    if (bytes.length > TOKEN_ACCOUNT_SIZE && bytes.at(TOKEN_ACCOUNT_SIZE) !== ACCOUNT_TYPE_TOKEN) return undefined;
 
-    // AccountLayout.decode uses @solana/buffer-layout which requires Buffer
-    const decoded = AccountLayout.decode(toBuffer(bytes));
-    const mint = new PublicKey(decoded.mint);
-    const tokenOwner = new PublicKey(decoded.owner);
-    const rawAmount = readU64LE(decoded.amount, 0);
+    // The decoder validates the account-state enum and throws on anything that isn't a
+    // real token account — a Token-2022 multisig can reach here by passing the size and
+    // discriminator filters above.
+    let decoded;
+    try {
+        decoded = tokenDecoder.decode(bytes.subarray(0, TOKEN_ACCOUNT_SIZE));
+    } catch {
+        return undefined;
+    }
+    const { amount, mint, owner: tokenOwner } = decoded;
 
-    const decimals = mintToDecimals[mint.toBase58()];
+    const decimals = getOwn(mintToDecimals, mint);
     if (decimals === undefined) return undefined;
-
-    const amountStr = rawAmount.toString();
-    const tokenAmount = { amount: rawAmount, decimals };
-    const uiAmountString = formatTokenAmount(tokenAmount);
-    // uiAmount is a legacy numeric field — precision loss beyond Number.MAX_SAFE_INTEGER
-    // is acceptable here because downstream code uses uiAmountString
-    const uiAmount = tokenAmountToNumber(tokenAmount);
 
     return {
         accountIndex,
-        mint: mint.toBase58(),
-        owner: tokenOwner.toBase58(),
-        uiTokenAmount: {
-            amount: amountStr,
-            decimals,
-            uiAmount,
-            uiAmountString,
-        },
+        mint,
+        owner: tokenOwner,
+        tokenAmount: { amount, decimals },
     };
 }

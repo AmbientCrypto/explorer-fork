@@ -1,4 +1,7 @@
+import { ACCOUNT_COMPRESSION_PROGRAM_ADDRESS } from '@explorer/decoder-account-compression/program-ids';
+import { ED25519_PROGRAM_ADDRESS } from '@explorer/decoder-ed25519';
 import { MANGO_PROGRAM_IDS, MANGO_V3_PROGRAM_LABEL } from '@explorer/decoder-mango';
+import { PYTH_ORACLE_PROGRAM_IDS, PYTH_ORACLE_PROGRAM_LABEL } from '@explorer/decoder-pyth/detection';
 import {
     OPEN_BOOK_PROGRAM_IDS,
     OPENBOOK_DEX_PROGRAM_LABEL,
@@ -10,6 +13,10 @@ import {
     SERUM_DEX_V3_PROGRAM_IDS,
     SERUM_DEX_V3_PROGRAM_LABEL,
 } from '@explorer/decoder-serum/detection';
+import { LEGACY_TOKEN_SWAP_PROGRAM_IDS } from '@explorer/decoder-token-swap/detection';
+import { ZK_ELGAMAL_PROOF_PROGRAM_ADDRESS } from '@explorer/parsers/programs/zk-elgamal-proof';
+import { getOwn } from '@shared/lib/object';
+import { MEMO_PROGRAM_ADDRESS } from '@solana-program/memo';
 import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
 import { TOKEN_2022_PROGRAM_ADDRESS } from '@solana-program/token-2022';
 
@@ -60,9 +67,6 @@ export enum PROGRAM_NAMES {
     ORCA_SWAP_1 = 'Orca Swap Program v1',
     ORCA_SWAP_2 = 'Orca Swap Program v2',
     ORE = 'ORE Program',
-    PYTH_DEVNET = 'Pyth Oracle Program',
-    PYTH_TESTNET = 'Pyth Oracle Program', // eslint-disable-line @typescript-eslint/no-duplicate-enum-values -- allow to use same name for different enums
-    PYTH_MAINNET = 'Pyth Oracle Program', // eslint-disable-line @typescript-eslint/no-duplicate-enum-values -- allow to use same name for different enums
     RAYDIUM_AMM = 'Raydium AMM Program',
     RAYDIUM_LP_1 = 'Raydium Liquidity Pool Program v1',
     RAYDIUM_LP_2 = 'Raydium Liquidity Pool Program v2',
@@ -83,11 +87,14 @@ export enum PROGRAM_NAMES {
 
     // Lighthouse
     LIGHTHOUSE_PROGRAM = 'Lighthouse Program',
+
+    // Subscriptions
+    SUBSCRIPTIONS_PROGRAM = 'Subscriptions Program',
 }
 
-const ALL_CLUSTERS = [Cluster.Custom, Cluster.Devnet, Cluster.Testnet, Cluster.MainnetBeta];
+const ALL_CLUSTERS = [Cluster.Custom, Cluster.Devnet, Cluster.Testnet, Cluster.Mainnet, Cluster.Edgenet];
 
-const LIVE_CLUSTERS = [Cluster.Devnet, Cluster.Testnet, Cluster.MainnetBeta];
+const LIVE_CLUSTERS = [Cluster.Devnet, Cluster.Testnet, Cluster.Mainnet];
 
 export const LOADER_IDS: { [key: string]: string } = {
     BPFLoader1111111111111111111111111111111111: 'BPF Loader',
@@ -104,19 +111,17 @@ export type ProgramInfo = {
     deployments: Cluster[];
 };
 
-export const ZK_ELGAMAL_PROOF_PROGRAM_ID = 'ZkE1Gama1Proof11111111111111111111111111111';
-
 export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
     '11111111111111111111111111111111': {
         deployments: ALL_CLUSTERS,
         name: PROGRAM_NAMES.SYSTEM,
     },
     '22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG': {
-        deployments: [Cluster.MainnetBeta, Cluster.Devnet],
+        deployments: [Cluster.Mainnet, Cluster.Devnet],
         name: PROGRAM_NAMES.SAS_PROGRAM,
     },
     '27haf8L6oxUeXrHrgEgsexjSY5hbVUWEmvv9Nyxg8vQv': {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.RAYDIUM_LP_2,
     },
     '2rHhojZ7hpu1zA91nvZmT8TqWWvMcKmmNBCr2mKTtMq4': {
@@ -128,7 +133,7 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.WORMHOLE_CORE,
     },
     [SERUM_DEX_V1_PROGRAM_IDS.mainnet]: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: SERUM_DEX_V1_PROGRAM_LABEL,
     },
     [MANGO_PROGRAM_IDS.devnet]: {
@@ -136,20 +141,24 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: MANGO_V3_PROGRAM_LABEL,
     },
     '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.RAYDIUM_AMM,
     },
-    '8tfDNiaEyrV6Q1U4DEXrEigs9DoDtkugzFbybENEbCDz': {
+    [PYTH_ORACLE_PROGRAM_IDS.testnet]: {
         deployments: [Cluster.Testnet],
-        name: PROGRAM_NAMES.PYTH_TESTNET,
+        name: PYTH_ORACLE_PROGRAM_LABEL,
     },
     '9W959DqEETiGZocYWCQPaJ6sBmUzgfxXfqGeTEdp3aQP': {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.ORCA_SWAP_2,
     },
     [SERUM_DEX_V3_PROGRAM_IDS.mainnet]: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: SERUM_DEX_V3_PROGRAM_LABEL,
+    },
+    [ACCOUNT_COMPRESSION_PROGRAM_ADDRESS]: {
+        deployments: [Cluster.Devnet, Cluster.Mainnet],
+        name: PROGRAM_NAMES.ACCOUNT_COMPRESSION,
     },
     // spl
     ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL: {
@@ -171,7 +180,7 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.COMPUTE_BUDGET,
     },
     [SERUM_DEX_V1B_PROGRAM_IDS.mainnet]: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: SERUM_DEX_V1_PROGRAM_LABEL,
     },
     [MANGO_PROGRAM_IDS.testnet]: {
@@ -186,24 +195,28 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         deployments: [Cluster.Devnet],
         name: PROGRAM_NAMES.WORMHOLE_TOKEN,
     },
+    De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44: {
+        deployments: [Cluster.Mainnet, Cluster.Devnet],
+        name: PROGRAM_NAMES.SUBSCRIPTIONS_PROGRAM,
+    },
     DjVE6JNiYqPL2QXyCUUh8rNjHrbz9hXHNYt99MQ59qw1: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.ORCA_SWAP_1,
     },
     DtmE9D2CSB4L5D6A15mraeEjrGMm6auWVzgaD8hK2tZM: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.SWITCHBOARD,
     },
     [SERUM_DEX_V2_PROGRAM_IDS.mainnet]: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: SERUM_DEX_V2_PROGRAM_LABEL,
     },
-    Ed25519SigVerify111111111111111111111111111: {
+    [ED25519_PROGRAM_ADDRESS]: {
         deployments: ALL_CLUSTERS,
         name: PROGRAM_NAMES.ED25519,
     },
     EhhTKczWMGQt46ynNeRX1WfeagwwJd7ufHvCDjRxjo5Q: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.RAYDIUM_STAKING,
     },
     Feat1YXHhH6t1juaWF74WLcfv4XoNocjXA6sPWHNgAse: {
@@ -214,16 +227,16 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         deployments: ALL_CLUSTERS,
         name: PROGRAM_NAMES.FEATURE_GATE,
     },
-    FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH: {
-        deployments: [Cluster.MainnetBeta],
-        name: PROGRAM_NAMES.PYTH_MAINNET,
+    [PYTH_ORACLE_PROGRAM_IDS.mainnet]: {
+        deployments: [Cluster.Mainnet],
+        name: PYTH_ORACLE_PROGRAM_LABEL,
     },
     Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c: {
-        deployments: [Cluster.Devnet, Cluster.MainnetBeta],
+        deployments: [Cluster.Devnet, Cluster.Mainnet],
         name: PROGRAM_NAMES.CHAINLINK_DATA_STREAMS_VERIFIER,
     },
     HEvSKofvBgfaexv23kMabbYqxasxU3mQ4ibBMEmJWHny: {
-        deployments: [Cluster.Devnet, Cluster.MainnetBeta],
+        deployments: [Cluster.Devnet, Cluster.Mainnet],
         name: PROGRAM_NAMES.CHAINLINK_STORE,
     },
     KeccakSecp256k11111111111111111111111111111: {
@@ -231,15 +244,19 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.SECP256K1,
     },
     L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.LIGHTHOUSE_PROGRAM,
     },
     LendZqTs7gn5CTSJU1jWKhKuVpjJGom45nnwPb2AMTi: {
         deployments: LIVE_CLUSTERS,
         name: PROGRAM_NAMES.LENDING,
     },
+    [MEMO_PROGRAM_ADDRESS]: {
+        deployments: ALL_CLUSTERS,
+        name: PROGRAM_NAMES.MEMO,
+    },
     MarBmsSgKXdrN1egZf5sqe1TMai9K1rChYNDJgjq7aD: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.MARINADE,
     },
     Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo: {
@@ -255,7 +272,7 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.PROGRAM_METADATA,
     },
     RVKd61ztZW9GUwhRbbLoYVRE5Xf1B2tVscKqwZqXgEr: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.RAYDIUM_LP_1,
     },
     SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy: {
@@ -266,12 +283,13 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         deployments: ALL_CLUSTERS,
         name: PROGRAM_NAMES.STAKE,
     },
+    ...legacyTokenSwapPrograms(),
     SwaPpA9LAaLfeLi3a68M4DjnLqgtticKg6CnyNwgAC8: {
         deployments: LIVE_CLUSTERS,
         name: PROGRAM_NAMES.SWAP,
     },
     SySTEM1eSU2p4BGQfQpimFEWWSC1XDFeun3Nqzz3rT7: {
-        deployments: [Cluster.MainnetBeta, Cluster.Devnet],
+        deployments: [Cluster.Mainnet, Cluster.Devnet],
         name: PROGRAM_NAMES.ZK_LIGHT_SYSTEM_PROGRAM,
     },
     TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: {
@@ -283,7 +301,7 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.TOKEN_2022,
     },
     VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y: {
-        deployments: [Cluster.Devnet, Cluster.MainnetBeta],
+        deployments: [Cluster.Devnet, Cluster.Mainnet],
         name: PROGRAM_NAMES.ORAO_VRF_2,
     },
     Vote111111111111111111111111111111111111111: {
@@ -291,28 +309,24 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.VOTE,
     },
     WnFt12ZrnzZrFZkt2xsNsaNWoQribnuQ5B5FrDbwDhD: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.WORMHOLE_NFT,
     },
     WormT3McKhFJ2RkiGpdw9GKvNCrB2aB54gb2uV9MfQC: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.WORMHOLE,
     },
-    [ZK_ELGAMAL_PROOF_PROGRAM_ID]: {
+    [ZK_ELGAMAL_PROOF_PROGRAM_ADDRESS]: {
         deployments: ALL_CLUSTERS,
         name: PROGRAM_NAMES.ZK_ELGAMAL_PROOF,
     },
     cTokenmWW8bLPjZEBAUgYy3zKxQZW6VKi7bqNFEVv3m: {
-        deployments: [Cluster.MainnetBeta, Cluster.Devnet],
+        deployments: [Cluster.Mainnet, Cluster.Devnet],
         name: PROGRAM_NAMES.ZK_COMPRESSED_TOKEN_PROGRAM,
     },
     cjg3oHmg9uuPsP8D6g29NWvhySJkdYdAo9D25PRbKXJ: {
-        deployments: [Cluster.Devnet, Cluster.MainnetBeta],
+        deployments: [Cluster.Devnet, Cluster.Mainnet],
         name: PROGRAM_NAMES.CHAINLINK_ORACLE,
-    },
-    cmtDvXumGCrqC1Age74AVPhSRVXJMd8PJS91L8KbNCK: {
-        deployments: [Cluster.Devnet, Cluster.MainnetBeta],
-        name: PROGRAM_NAMES.ACCOUNT_COMPRESSION,
     },
     cndy3Z4yapfJBmL3ShUp5exZKqR3z33thTzeNMm2gRZ: {
         deployments: LIVE_CLUSTERS,
@@ -323,15 +337,15 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.NFT_CANDY_MACHINE,
     },
     compr6CUsB5m2jS4Y3831ztGSTnDpnKJTKS95d64XVq: {
-        deployments: [Cluster.MainnetBeta, Cluster.Devnet],
+        deployments: [Cluster.Mainnet, Cluster.Devnet],
         name: PROGRAM_NAMES.ZK_ACCOUNT_COMPRESSION_PROGRAM,
     },
-    gSbePebfvPy7tRqimPoVecS2UsBvYv46ynrzWocc92s: {
+    [PYTH_ORACLE_PROGRAM_IDS.devnet]: {
         deployments: [Cluster.Devnet],
-        name: PROGRAM_NAMES.PYTH_DEVNET,
+        name: PYTH_ORACLE_PROGRAM_LABEL,
     },
     [MANGO_PROGRAM_IDS.mainnet]: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: MANGO_V3_PROGRAM_LABEL,
     },
     metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s: {
@@ -343,11 +357,11 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.NAME,
     },
     oreV2ZymfyeXgNgBdqMkumTqqAprVqgBWQfoYkrtKWQ: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.ORE,
     },
     [OPEN_BOOK_PROGRAM_IDS.mainnet]: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: OPENBOOK_DEX_PROGRAM_LABEL,
     },
     vau1zxA2LbssAUEF7Gpw91zMM1LvXrvpzJtmZ58rPsn: {
@@ -355,14 +369,36 @@ export const PROGRAM_INFO_BY_ID: { [address: string]: ProgramInfo } = {
         name: PROGRAM_NAMES.TOKEN_VAULT,
     },
     worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.WORMHOLE_CORE,
     },
     wormDTUJ6AWPNvk59vGQbDvGJmqbDTdgWgAqcLBCgUb: {
-        deployments: [Cluster.MainnetBeta],
+        deployments: [Cluster.Mainnet],
         name: PROGRAM_NAMES.WORMHOLE_TOKEN,
     },
 };
+
+function legacyTokenSwapPrograms(): { [address: string]: ProgramInfo } {
+    const { devnet, mainnet, testnet } = LEGACY_TOKEN_SWAP_PROGRAM_IDS;
+    const addressesByCluster = [
+        [Cluster.Devnet, devnet],
+        [Cluster.Mainnet, mainnet],
+        [Cluster.Testnet, testnet],
+    ] as const;
+    const addresses = new Set([...devnet, ...mainnet, ...testnet]);
+
+    return Object.fromEntries(
+        [...addresses].map(address => [
+            address,
+            {
+                deployments: addressesByCluster
+                    .filter(([, listed]) => listed.includes(address))
+                    .map(([cluster]) => cluster),
+                name: PROGRAM_NAMES.SWAP,
+            },
+        ]),
+    );
+}
 
 export const SPECIAL_IDS: { [key: string]: string } = {
     '1nc1nerator11111111111111111111111111111111': 'Incinerator',
@@ -370,7 +406,9 @@ export const SPECIAL_IDS: { [key: string]: string } = {
 };
 
 export const SYSVAR_IDS: { [key: string]: string } = {
+    FhVPJKzKCFcx4miARcLoLc84jPLGxL6e7FaLv2QCFbzh: 'Sysvar: Auction Verifier History',
     Sysvar1nstructions1111111111111111111111111: 'Sysvar: Instructions',
+    SysvarAuctionVerifiers111111111111111111111: 'Sysvar: Auction Verifiers',
     SysvarC1ock11111111111111111111111111111111: 'Sysvar: Clock',
     SysvarEpochSchedu1e111111111111111111111111: 'Sysvar: Epoch Schedule',
     SysvarFees111111111111111111111111111111111: 'Sysvar: Fees',
@@ -387,17 +425,7 @@ export const TOKEN_IDS: { [key: string]: string } = {
     [TOKEN_PROGRAM_ADDRESS]: 'Token Program',
 } as const;
 
-export type TokenProgram = 'spl-token' | 'spl-token-2022';
-
-export function assertIsTokenProgram(program: string): asserts program is TokenProgram {
-    if (program !== 'spl-token' && program !== 'spl-token-2022')
-        throw new Error('Expected token program name of `spl-token` or `spl-token-2022`');
-}
-export function isTokenProgram(program: string): program is TokenProgram {
-    try {
-        assertIsTokenProgram(program);
-        return true;
-    } catch (_e) {
-        return false;
-    }
+// Cluster-agnostic name lookup; the /mcp resolver injects this and has no per-cluster context (see app/mcp/dependencies.ts).
+export function programNameByAddress(address: string): string | undefined {
+    return getOwn(PROGRAM_INFO_BY_ID, address)?.name ?? getOwn(LOADER_IDS, address);
 }

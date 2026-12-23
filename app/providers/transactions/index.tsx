@@ -1,12 +1,16 @@
 'use client';
 
+import { getRpc } from '@entities/cluster';
+import { toTransactionIndexKey } from '@explorer/parsers/transaction';
 import * as Cache from '@providers/cache';
 import { ActionType, FetchStatus } from '@providers/cache';
+import { useCacheEntry } from '@providers/cache-entry';
 import { useCluster } from '@providers/cluster';
-import { Connection, SignatureResult, TransactionConfirmationStatus, TransactionSignature } from '@solana/web3.js';
+import type { SignatureResult, TransactionConfirmationStatus, TransactionSignature } from '@solana/web3.js';
 import { Cluster } from '@utils/cluster';
 import React from 'react';
 
+import { withNumbersInsteadOfBigInts } from '@/app/shared/lib/bigint-to-number';
 import { Logger } from '@/app/shared/lib/logger';
 
 import { DetailsProvider } from './parsed';
@@ -16,14 +20,11 @@ export { useTransactionDetails } from './parsed';
 
 export type Confirmations = number | 'max';
 
-export type Timestamp = number | 'unavailable';
-
 export interface TransactionStatusInfo {
     slot: number;
     result: SignatureResult;
-    timestamp: Timestamp;
     confirmations: Confirmations;
-    confirmationStatus?: TransactionConfirmationStatus;
+    confirmationStatus?: TransactionConfirmationStatus | undefined;
 }
 
 export interface TransactionStatus {
@@ -76,37 +77,25 @@ export async function fetchTransactionStatus(
     let fetchStatus;
     let data;
     try {
-        const connection = new Connection(url);
-        const { value } = await connection.getSignatureStatus(signature, {
-            searchTransactionHistory: true,
-        });
+        const rpc = getRpc(url);
+        const { value: statuses } = await rpc
+            .getSignatureStatuses([toTransactionIndexKey(signature)], {
+                searchTransactionHistory: true,
+            })
+            .send();
+        if (statuses.length !== 1) {
+            throw new Error(`expected 1 signature status, received ${statuses.length}`);
+        }
+        const value = statuses[0] ?? null;
 
         let info = null;
         if (value !== null) {
-            let confirmations: Confirmations;
-            if (typeof value.confirmations === 'number') {
-                confirmations = value.confirmations;
-            } else {
-                confirmations = 'max';
-            }
-
-            let blockTime = null;
-            try {
-                blockTime = await connection.getBlockTime(value.slot);
-            } catch (error) {
-                if (cluster === Cluster.MainnetBeta && confirmations === 'max') {
-                    Logger.error(error, { slot: `${value.slot}` });
-                }
-            }
-            const timestamp: Timestamp = blockTime !== null ? blockTime : 'unavailable';
-
             info = {
-                confirmationStatus: value.confirmationStatus,
-                confirmations,
-                result: { err: value.err },
-                slot: value.slot,
-                timestamp,
-            };
+                confirmationStatus: value.confirmationStatus ?? undefined,
+                confirmations: typeof value.confirmations === 'bigint' ? Number(value.confirmations) : 'max',
+                result: { err: withNumbersInsteadOfBigInts(value.err) },
+                slot: Number(value.slot),
+            } satisfies TransactionStatusInfo;
         }
         data = { info, signature };
         fetchStatus = FetchStatus.Fetched;
@@ -135,11 +124,7 @@ export function useTransactionStatus(
         throw new Error(`useTransactionStatus must be used within a TransactionsProvider`);
     }
 
-    if (signature === undefined) {
-        return undefined;
-    }
-
-    return context.entries[signature];
+    return useCacheEntry(context.entries, signature);
 }
 
 export function useFetchTransactionStatus() {

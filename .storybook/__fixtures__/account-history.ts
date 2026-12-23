@@ -1,4 +1,4 @@
-import type { AccountHistory } from '@providers/accounts/history';
+import type { AccountHistory } from '@features/transaction-history/lib/types';
 import type { CacheEntry } from '@providers/cache';
 import { FetchStatus } from '@providers/cache';
 import type { ConfirmedSignatureInfo } from '@solana/web3.js';
@@ -13,7 +13,7 @@ export function mockConfirmedSignatureInfo(overrides: SignatureOverrides = {}): 
         confirmationStatus: 'finalized',
         err: null,
         memo: null,
-        signature: gen.signature(),
+        signature: gen.signature(overrides.slot ?? 0),
         slot: 312_456_789,
         ...overrides,
     };
@@ -26,6 +26,7 @@ export function mockAccountHistory(overrides: AccountHistoryOverrides = {}): Cac
         data: {
             failedTransactionSignatures: overrides.failedTransactionSignatures,
             fetched: overrides.fetched ?? [],
+            filtered: overrides.filtered,
             foundOldest: overrides.foundOldest ?? true,
             transactionMap: overrides.transactionMap,
         },

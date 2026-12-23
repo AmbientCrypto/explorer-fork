@@ -4,23 +4,25 @@ import {
     isSolTransferInstruction,
     type LocatedInstruction,
     type SolTransferInstruction,
+    type TransferCandidate,
 } from '@entities/transfer-instruction';
-import type { ParsedInstruction, ParsedTransactionWithMeta, PartiallyDecodedInstruction } from '@solana/web3.js';
+import { invariant } from '@shared/lib/invariant';
 import { validate } from 'superstruct';
 
 import { Logger } from '@/app/shared/lib/logger';
 
 import { isJitoTransfer } from './jito';
-import { extractMemoFromTransaction } from './memo';
 import { SolTransferPayload } from './schemas';
-import { type ReceiptSol, type Transfer } from './types';
+import type { ReceiptSol, ReceiptSourceData, Transfer } from './types';
 
-export function createSolTransferReceipt(transaction: ParsedTransactionWithMeta): ReceiptSol | undefined {
-    const located = getSolTransferInstructions(transaction);
-    if (located.length === 0) return undefined;
+type SolTransferSource = Pick<ReceiptSourceData, 'blockTime' | 'fee' | 'innerInstructions' | 'instructions' | 'memo'>;
 
+export function createSolTransferReceipt(source: SolTransferSource): ReceiptSol | undefined {
+    const located = getSolTransferInstructions(source);
     const primary = located[0];
-    const raw = extractSolTransferPayload(transaction, primary.instruction);
+    if (!primary) return undefined;
+
+    const raw = extractSolTransferPayload(source, primary.instruction);
 
     const [err, validated] = validate(raw, SolTransferPayload, { coerce: true });
     if (err) {
@@ -28,9 +30,9 @@ export function createSolTransferReceipt(transaction: ParsedTransactionWithMeta)
         return undefined;
     }
 
-    let transfers: Transfer[] | undefined;
+    let transfers: Transfer<number>[] | undefined;
     if (located.length > 1) {
-        const validatedTransfers = buildTransfers(transaction, located);
+        const validatedTransfers = buildTransfers(source, located);
         if (!validatedTransfers) return undefined;
         transfers = validatedTransfers;
     }
@@ -46,30 +48,28 @@ export function createSolTransferReceipt(transaction: ParsedTransactionWithMeta)
     };
 }
 
-function getSolTransferInstructions(
-    transaction: ParsedTransactionWithMeta,
-): LocatedInstruction<SolTransferInstruction>[] {
+function getSolTransferInstructions(source: SolTransferSource): LocatedInstruction<SolTransferInstruction>[] {
     const collected = collectTransferInstructions(
-        transaction,
-        (instr: ParsedInstruction | PartiallyDecodedInstruction): instr is SolTransferInstruction =>
-            isSolTransferInstruction(instr) && !isJitoTransfer(instr),
+        source,
+        (ix: TransferCandidate): ix is SolTransferInstruction => isSolTransferInstruction(ix) && !isJitoTransfer(ix),
     );
     // Drop inner System.transfers whose parent top-level instruction is a known rent-funding
     // program (e.g. ATA Create): those are bookkeeping CPIs, not user-intended payments.
-    const topLevel = transaction.transaction.message.instructions;
     return collected.filter(({ innerIndex, topLevelIndex }) => {
         if (innerIndex === undefined) return true;
-        return !isRentFundingProgram(topLevel[topLevelIndex].programId);
+        const parent = source.instructions.at(topLevelIndex);
+        invariant(parent, `missing top-level instruction at index ${topLevelIndex}`);
+        return !isRentFundingProgram(parent.programAddress);
     });
 }
 
 function buildTransfers(
-    transaction: ParsedTransactionWithMeta,
+    source: SolTransferSource,
     located: LocatedInstruction<SolTransferInstruction>[],
-): Transfer[] | undefined {
-    const result: Transfer[] = [];
+): Transfer<number>[] | undefined {
+    const result: Transfer<number>[] = [];
     for (const { instruction, innerIndex, topLevelIndex } of located) {
-        const payload = extractSolTransferPayload(transaction, instruction);
+        const payload = extractSolTransferPayload(source, instruction);
         const [err, v] = validate(payload, SolTransferPayload, { coerce: true });
         if (err) {
             Logger.error(err, { innerIndex, topLevelIndex });
@@ -80,12 +80,12 @@ function buildTransfers(
     return result;
 }
 
-function extractSolTransferPayload(transaction: ParsedTransactionWithMeta, instruction: SolTransferInstruction) {
+function extractSolTransferPayload(source: SolTransferSource, instruction: SolTransferInstruction) {
     const { info } = instruction.parsed;
     return {
-        date: transaction.blockTime ?? undefined,
-        fee: transaction.meta?.fee,
-        memo: extractMemoFromTransaction(transaction),
+        date: source.blockTime,
+        fee: source.fee,
+        memo: source.memo,
         receiver: info.destination,
         sender: info.source,
         total: info.lamports,

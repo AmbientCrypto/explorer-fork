@@ -1,0 +1,78 @@
+import { screen } from '@testing-library/react';
+
+import { byLabelText } from '../__fixtures__/by-label-text';
+import { renderSummaryCard } from '../__fixtures__/render-summary-card';
+import {
+    MOCK_PARSED_PRIORITY_FEE_TX,
+    MOCK_PARSED_V1_NO_LIMIT_TX,
+    MOCK_RAW_LOOSE_BUDGET_TX,
+    MOCK_RAW_TIGHT_BUDGET_TX,
+    MOCK_RAW_V1_NO_LIMIT_TX,
+} from '../__fixtures__/transaction';
+
+vi.mock('next/navigation', () => import('@/app/__tests__/next-navigation'));
+
+describe('SummaryCard SIMD-0553 fee projection', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it('should omit the row when the flag is off', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SIMD_0553_FEE_ENABLED', 'false');
+
+        renderSummaryCard();
+
+        // The fee row itself still renders, so this asserts the projection alone is gated.
+        expect(await screen.findByText('Fee')).toBeInTheDocument();
+        expect(screen.queryByText(byLabelText('Fee under SIMD-0553'))).not.toBeInTheDocument();
+    });
+
+    it('should render a projection per staged rate when the flag is on', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SIMD_0553_FEE_ENABLED', 'true');
+
+        renderSummaryCard();
+
+        expect(await screen.findByText(byLabelText('Fee under SIMD-0553'))).toBeInTheDocument();
+        expect(screen.getByText('at the 1/10 rate')).toBeInTheDocument();
+        expect(screen.getByText('at the 1/4 rate')).toBeInTheDocument();
+        expect(screen.getByText('at the 1/2 rate')).toBeInTheDocument();
+    });
+
+    it('should project an accurately budgeted transfer below the flat base fee it paid', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SIMD_0553_FEE_ENABLED', 'true');
+
+        renderSummaryCard({ raw: MOCK_RAW_TIGHT_BUDGET_TX });
+
+        // Requested cost 1,481 - 150 + 1,000 = 2,331. Terminal rate: 2,500 + ceil(2331/2) = 3,666
+        // lamports, against the 5,000 the transaction actually paid.
+        expect(await screen.findByText('◎0.000003666')).toBeInTheDocument();
+    });
+
+    it('should charge a loose compute budget on what it requested, not what it used', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SIMD_0553_FEE_ENABLED', 'true');
+
+        renderSummaryCard({ raw: MOCK_RAW_LOOSE_BUDGET_TX });
+
+        // Same transfer, same 1,481 executed cost, but 200,000 units requested: 201,331 requested
+        // cost, so 2,500 + ceil(201331/2) = 103,166 lamports at the terminal rate. Projecting off
+        // the executed cost instead would have shown ◎0.000003241 here.
+        expect(await screen.findByText('◎0.000103166')).toBeInTheDocument();
+        expect(screen.queryByText('◎0.000003241')).not.toBeInTheDocument();
+    });
+
+    it('should project a v1 transaction that declares no limit on its executed cost', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SIMD_0553_FEE_ENABLED', 'true');
+
+        renderSummaryCard({ parsed: MOCK_PARSED_V1_NO_LIMIT_TX, raw: MOCK_RAW_V1_NO_LIMIT_TX });
+
+        expect(await screen.findByText('◎0.000003166')).toBeInTheDocument();
+    });
+
+    it('should add the priority fee a legacy transaction paid to the 1/2 rate projection', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SIMD_0553_FEE_ENABLED', 'true');
+
+        renderSummaryCard({ parsed: MOCK_PARSED_PRIORITY_FEE_TX, raw: MOCK_RAW_TIGHT_BUDGET_TX });
+
+        expect(await screen.findByText('◎0.000013666')).toBeInTheDocument();
+    });
+});

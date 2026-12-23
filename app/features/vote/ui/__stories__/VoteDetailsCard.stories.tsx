@@ -1,9 +1,5 @@
-import {
-    nextjsParameters,
-    withMockTransactions,
-    withScrollAnchor,
-    withTokenInfoBatch,
-} from '@storybook-config/decorators';
+import { toInstructionNode } from '@entities/instruction-card';
+import { instructionCardDecorators } from '@storybook-config/decorators';
 import type { Meta, StoryObj } from '@storybook-config/types';
 import { expect, within } from 'storybook/test';
 
@@ -18,13 +14,11 @@ import {
     VOTE_ACCOUNT_ADDRESS,
     VOTE_AUTHORITY_ADDRESS,
     voteParsedInstruction,
-    voteParsedTransaction,
 } from './fixtures';
 
 const meta = {
     component: VoteDetailsCard,
-    decorators: [withMockTransactions, withScrollAnchor, withTokenInfoBatch],
-    parameters: nextjsParameters,
+    decorators: instructionCardDecorators,
     tags: ['autodocs', 'test'],
     title: 'Features/Vote/VoteDetailsCard',
 } satisfies Meta<typeof VoteDetailsCard>;
@@ -283,7 +277,7 @@ export const UnknownInstructionFallback: Story = {
 
 function cardArgs(parsed: { info: object; type: string }) {
     const ix = voteParsedInstruction(parsed);
-    return { index: 0, ix, result: { err: null }, tx: voteParsedTransaction(ix) };
+    return { node: toInstructionNode({ index: 0, ix }), parsed: ix.parsed };
 }
 
 function expectTitle(title: string) {

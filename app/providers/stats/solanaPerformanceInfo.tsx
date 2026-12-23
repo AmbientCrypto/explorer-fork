@@ -58,15 +58,13 @@ export function performanceInfoReducer(state: PerformanceInfo, action: Performan
                 return state;
             }
 
-            const short = action.data
-                .filter(sample => {
-                    return sample.numTransactions !== BigInt(0);
-                })
-                .map(sample => {
-                    return Number(sample.numTransactions) / sample.samplePeriodSecs;
-                });
+            // Empty samples stay in place, so each bar keeps its own minute on a quiet cluster.
+            const short = action.data.map(sample => {
+                return Number(sample.numTransactions) / sample.samplePeriodSecs;
+            });
 
-            const avgTps = short[0] || null;
+            // `??`, not `||`: an idle minute is a reading of 0 TPS, and null would hold the card on loading.
+            const avgTps = short[0] ?? null;
             const medium = downsampleByFactor(short, 4);
             const long = downsampleByFactor(medium, 3);
 
@@ -120,18 +118,14 @@ export function performanceInfoReducer(state: PerformanceInfo, action: Performan
 }
 
 function downsampleByFactor(series: number[], factor: number) {
-    return series.reduce((result: number[], num: number, i: number) => {
-        const downsampledIndex = Math.floor(i / factor);
-        if (result.length < downsampledIndex + 1) {
-            result.push(0);
-        }
-        const mean = result[downsampledIndex];
-        const differential = (num - mean) / ((i % factor) + 1);
-        result[downsampledIndex] = mean + differential;
-        return result;
-    }, []);
+    return Array.from({ length: Math.ceil(series.length / factor) }, (_, downsampledIndex) =>
+        series
+            .slice(downsampledIndex * factor, (downsampledIndex + 1) * factor)
+            .reduce((mean, num, i) => mean + (num - mean) / (i + 1), 0),
+    );
 }
 
+// Two decimals, so a cluster under 1 TPS does not flatten to a row of zero bars.
 function round(series: number[]) {
-    return series.map(n => Math.round(n));
+    return series.map(n => Math.round(n * 100) / 100);
 }

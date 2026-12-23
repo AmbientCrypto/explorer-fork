@@ -1,35 +1,24 @@
 'use client';
 
-import { useCluster } from '@providers/cluster';
-import { ParsedTransactionWithMeta } from '@solana/web3.js';
+import type { TransactionWithMeta } from '@entities/transaction-data';
 import Link from 'next/link';
 import { FileText } from 'react-feather';
-import useSWR from 'swr';
 
 import { Button } from '@/app/components/shared/ui/button';
 import { receiptAnalytics } from '@/app/shared/lib/analytics';
 
 import { isReceiptEnabled } from '../env';
-import { extractReceiptData } from '../model/create-receipt';
+import { useReceiptResult } from '../model/use-receipt-result';
 
 interface ViewReceiptButtonProps {
     signature: string;
     receiptPath: string;
-    transactionWithMeta: ParsedTransactionWithMeta | null | undefined;
+    transactionWithMeta: TransactionWithMeta | null | undefined;
 }
 
 // FIXME: missing Storybook story — gated on NEXT_PUBLIC_RECEIPT_ENABLED + needs a populated transactionWithMeta to render.
 export function ViewReceiptButton({ signature, receiptPath, transactionWithMeta }: ViewReceiptButtonProps) {
-    const { cluster } = useCluster();
-
-    const { data: receiptResult } = useSWR(
-        isReceiptEnabled && transactionWithMeta ? ['receipt', signature, cluster] : null,
-        () => {
-            if (!transactionWithMeta) return undefined;
-            return extractReceiptData(transactionWithMeta, cluster);
-        },
-        { revalidateOnFocus: false },
-    );
+    const { data: receiptResult } = useReceiptResult(signature, transactionWithMeta);
 
     if (!isReceiptEnabled || receiptResult?.kind !== 'ok') {
         return null;

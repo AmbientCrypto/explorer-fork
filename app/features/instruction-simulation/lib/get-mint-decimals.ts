@@ -1,15 +1,15 @@
 import { isTokenProgramId } from '@providers/accounts/tokens';
-import { MintLayout } from '@solana/spl-token';
 import type { AccountInfo, ParsedAccountData, PublicKey, SimulatedTransactionAccountInfo } from '@solana/web3.js';
-import { getMintSize, getTokenSize } from '@solana-program/token';
+import { getMintDecoder, getMintSize, getTokenSize } from '@solana-program/token';
 
-import { fromBase64, toBuffer } from '@/app/shared/lib/bytes';
-import { isTokenProgram } from '@/app/shared/model/token-program';
+import { fromBase64 } from '@/app/shared/lib/bytes';
+import { isTokenProgramAddress } from '@/app/shared/model/token-program';
 
 import { ACCOUNT_TYPE_MINT } from './token-layout';
 
 const MINT_SIZE = getMintSize();
 const TOKEN_ACCOUNT_SIZE = getTokenSize();
+const mintDecoder = getMintDecoder();
 import { toParsedData } from './token-program';
 import type { MintDecimalsMap } from './types';
 
@@ -21,10 +21,8 @@ export function getMintDecimals(
 ): MintDecimalsMap {
     const mintToDecimals: MintDecimalsMap = {};
 
-    for (let index = 0; index < accountKeys.length; index++) {
-        const key = accountKeys[index];
-
-        const preEntry = decimalsFromPreAccount(key, parsedAccountsPre[index]);
+    for (const [index, key] of accountKeys.entries()) {
+        const preEntry = decimalsFromPreAccount(key, parsedAccountsPre.at(index));
         if (preEntry) mintToDecimals[preEntry.mint] = preEntry.decimals;
 
         const postEntry = decimalsFromPostAccount(key, accountDatasPost.at(index));
@@ -64,13 +62,12 @@ function decimalsFromPostAccount(
     const dataBase64 = accountInfo?.data[0];
     const owner = accountInfo?.owner;
 
-    if (!owner || !dataBase64 || !isTokenProgram(owner)) return undefined;
+    if (!owner || !dataBase64 || !isTokenProgramAddress(owner)) return undefined;
 
     const bytes = fromBase64(dataBase64);
     if (!isMintBuffer(bytes)) return undefined;
 
-    // MintLayout.decode uses @solana/buffer-layout which requires Buffer
-    const mint = MintLayout.decode(toBuffer(bytes.subarray(0, MINT_SIZE)));
+    const mint = mintDecoder.decode(bytes.subarray(0, MINT_SIZE));
     return { decimals: mint.decimals, mint: key.toBase58() };
 }
 
@@ -86,5 +83,5 @@ function isMintBuffer(bytes: Uint8Array): boolean {
     if (bytes.length < MINT_SIZE) return false;
     if (bytes.length === TOKEN_ACCOUNT_SIZE) return false;
     // Token-2022: discriminator at offset 165 distinguishes mints from token accounts
-    return bytes[TOKEN_ACCOUNT_SIZE] === ACCOUNT_TYPE_MINT;
+    return bytes.at(TOKEN_ACCOUNT_SIZE) === ACCOUNT_TYPE_MINT;
 }

@@ -1,20 +1,30 @@
 'use client';
 
 import { shouldUseDirectRpc } from '@entities/cluster/@x/idl';
+import { useMemo } from 'react';
 import useSWRImmutable from 'swr/immutable';
 
-import { type Cluster } from '@/app/utils/cluster';
+import type { Cluster } from '@/app/utils/cluster';
 
 import { fetchProgramIdls } from '../api/fetch-program-idls';
 import { resolveProgramIdlsClient } from '../api/load-resolve-program-idls';
-import { type ProgramIdlPair } from '../api/types';
+import { getOnChainIdls, type SourcedIdl } from './sourced-idl';
 
-export type ProgramIdls = ProgramIdlPair & { isLoading: boolean };
+export type ProgramIdls = {
+    /** `undefined` while the on-chain IDLs load. */
+    idls: readonly SourcedIdl[] | undefined;
+    /** Stays set while SWR retries, so `idls` can be `undefined` or `[]` with it. */
+    error?: unknown;
+    /**
+     * The https URL a PMP IDL is hosted at, when the program stores its IDL off-chain. The Explorer
+     * doesn't fetch it; display it as text only, since the program's owner chose it.
+     */
+    externalIdlUrl?: string | undefined;
+};
 
 /**
- * Resolves both IDLs a program exposes (Anchor PDA, PMP `idl` seed). Shared by the IDL card, the
- * Anchor tx-decoder (`useAnchorProgram`), and the program-name label (`useProgramMetadataIdl`) so all
- * three read one cached resolution and never surface divergent IDLs for a program.
+ * Resolves both IDLs a program exposes (PMP `idl` seed, Anchor PDA). `idls` holds them in PMP-first
+ * order. The callers share one cached resolution per program and cluster.
  *
  * Known public clusters use a single server route (`/api/idl-latest`) backed by `@solana/idl`, which
  * surfaces native-program IDLs via the fndn fallback authority. Custom / localhost clusters can't use
@@ -34,7 +44,11 @@ export function useProgramIdls(
 ): ProgramIdls {
     const isCustom = shouldUseDirectRpc(cluster, url);
 
-    const { data: serverIdls, isLoading: serverLoading } = useSWRImmutable(
+    const {
+        data: serverIdls,
+        error: serverError,
+        isLoading: serverLoading,
+    } = useSWRImmutable(
         !isCustom && (['program-idls', programId, cluster] as const),
         () => fetchProgramIdls(programId, cluster),
         // fetchProgramIdls throws on failure (rather than caching an empty result), so cap the
@@ -45,7 +59,11 @@ export function useProgramIdls(
     // Custom / local clusters: resolve client-side against the user's RPC. Keyed off `url` so a
     // different endpoint re-resolves; the key is `false` for known clusters so this never runs there
     // (no double-fetch, and the heavy `@solana/idl` chunk only loads when this branch is taken).
-    const { data: customIdls, isLoading: customLoading } = useSWRImmutable(
+    const {
+        data: customIdls,
+        error: customError,
+        isLoading: customLoading,
+    } = useSWRImmutable(
         isCustom && (['program-idls-custom', programId, url] as const),
         () => resolveProgramIdlsClient({ programId, url }),
         // resolveProgramIdlsClient re-throws when nothing resolved and a source errored, so cap the
@@ -53,21 +71,14 @@ export function useProgramIdls(
         { errorRetryCount: 3, suspense },
     );
 
-    if (isCustom) {
-        return {
-            anchorIdl: customIdls?.anchorIdl,
-            anchorIdlAddress: customIdls?.anchorIdlAddress,
-            isLoading: customLoading,
-            programMetadataIdl: customIdls?.programMetadataIdl,
-            programMetadataIdlAddress: customIdls?.programMetadataIdlAddress,
-        };
-    }
+    const onChainIdls = isCustom ? customIdls : serverIdls;
+    const isOnChainLoading = isCustom ? customLoading : serverLoading;
+    const error: unknown = isCustom ? customError : serverError;
 
-    return {
-        anchorIdl: serverIdls?.anchorIdl,
-        anchorIdlAddress: serverIdls?.anchorIdlAddress,
-        isLoading: serverLoading,
-        programMetadataIdl: serverIdls?.programMetadataIdl,
-        programMetadataIdlAddress: serverIdls?.programMetadataIdlAddress,
-    };
+    const idls = useMemo(() => {
+        if (isOnChainLoading) return undefined;
+        return onChainIdls ? getOnChainIdls(onChainIdls) : [];
+    }, [isOnChainLoading, onChainIdls]);
+
+    return { error, externalIdlUrl: onChainIdls?.programMetadataIdlUrl, idls };
 }

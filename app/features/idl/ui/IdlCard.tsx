@@ -3,6 +3,15 @@ import { LoadingCard } from '@components/common/LoadingCard';
 import { AddressLink } from '@components/shared/address';
 import { Badge } from '@components/shared/ui/badge';
 import { Button, buttonVariants } from '@components/shared/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@components/shared/ui/dialog';
 import { ExternalLink } from '@components/shared/ui/external-link';
 import {
     buildProgramName,
@@ -10,11 +19,10 @@ import {
     getIdlProgramVersion,
     IdlVariant,
     isIdlProgramIdMismatch,
-    type SupportedIdl,
     useProgramIdls,
 } from '@entities/idl';
 import { useCluster } from '@providers/cluster';
-import { type Address } from '@solana/kit';
+import type { Address } from '@solana/kit';
 import { useState } from 'react';
 import { AlertCircle, AlertTriangle, ExternalLink as ExternalLinkIcon } from 'react-feather';
 
@@ -30,12 +38,9 @@ import { IdlSection } from './IdlSection';
 export function IdlCard({ programId }: { programId: string }) {
     const { url, cluster } = useCluster();
     const network = clusterSlug(cluster);
-    const { anchorIdl, anchorIdlAddress, programMetadataIdl, programMetadataIdlAddress, isLoading } = useProgramIdls(
-        programId,
-        url,
-        cluster,
-    );
+    const { idls, externalIdlUrl } = useProgramIdls(programId, url, cluster);
     const [searchStr, setSearchStr] = useState<string>('');
+    const [isOrquestraDialogOpen, setIsOrquestraDialogOpen] = useState(false);
 
     // Link to the standalone IDL explorer (idl.solana.com) — the full history view across every IDL
     // source for this program; this card surfaces only the single latest IDL.
@@ -54,22 +59,76 @@ export function IdlCard({ programId }: { programId: string }) {
         </ExternalLink>
     );
 
-    // Single IDL view: show the program-metadata (PMP) IDL, falling back to the Anchor source only
-    // when no PMP IDL exists.
-    const idl: SupportedIdl | undefined = programMetadataIdl ?? anchorIdl;
-    const isFallback = !programMetadataIdl && Boolean(anchorIdl);
+    // Orquestra exposes this program's IDL as MCP tooling and an API; its project page is
+    // cluster-agnostic, so the link is offered regardless of the selected cluster. Like the Castaway
+    // "Generate SDK" flow, it goes through a leaving-the-Explorer interstitial that shows the
+    // destination URL before opening it.
+    const orquestraUrl = `https://orquestra.dev/project/${programId}`;
+    const orquestraLink = (
+        <Button
+            ui="dashkit"
+            variant="white"
+            size="sm"
+            className="whitespace-nowrap"
+            onClick={() => setIsOrquestraDialogOpen(true)}
+        >
+            MCP &amp; API
+            <ExternalLinkIcon className="ml-1.5 align-text-top" size={13} />
+        </Button>
+    );
 
-    if (!idl) {
-        if (isLoading) {
-            return <LoadingCard message="Loading program IDL" />;
-        }
+    const headerLinks = (
+        <div className="flex flex-wrap items-center gap-2">
+            {idlHistoryLink}
+            {orquestraLink}
+            <Dialog open={isOrquestraDialogOpen} onOpenChange={setIsOrquestraDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                            <AlertCircle className="text-destructive" size={16} />
+                            Leaving Solana Explorer
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-2 pl-6">
+                        <DialogDescription>You are now leaving Explorer and going to Orquestra.</DialogDescription>
+                        <DialogDescription className="break-all font-mono text-xs">{orquestraUrl}</DialogDescription>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline" size="sm">
+                                Cancel
+                            </Button>
+                        </DialogClose>
+                        <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => {
+                                window.open(orquestraUrl, '_blank', 'noopener,noreferrer');
+                                setIsOrquestraDialogOpen(false);
+                            }}
+                        >
+                            Continue
+                            <ExternalLinkIcon size={12} />
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+
+    if (!idls) {
+        return <LoadingCard message="Loading program IDL" />;
+    }
+
+    const selected = idls.at(0);
+    if (!selected) {
         return (
             <Card ui="dashkit">
                 <CardHeader ui="dashkit">
                     <CardTitle as="h4" ui="dashkit">
                         Program IDL
                     </CardTitle>
-                    {idlHistoryLink}
+                    {headerLinks}
                 </CardHeader>
                 <CardBody ui="dashkit">
                     <div className="mb-6 flex items-center gap-2 text-destructive">
@@ -79,6 +138,16 @@ export function IdlCard({ programId }: { programId: string }) {
                             instructions below.
                         </span>
                     </div>
+
+                    {externalIdlUrl && (
+                        <div className="mb-6 space-y-1 text-sm">
+                            <p>
+                                This program points to an IDL hosted outside the chain. Explorer doesn&apos;t load IDLs
+                                from external URLs; store the IDL on-chain to show it here.
+                            </p>
+                            <p className="break-all font-mono text-xs text-neutral-400">{externalIdlUrl}</p>
+                        </div>
+                    )}
 
                     <div className="space-y-6">
                         <IdlInstructionSection
@@ -96,14 +165,10 @@ export function IdlCard({ programId }: { programId: string }) {
                                 className="whitespace-nowrap"
                                 asChild
                             >
-                                <a
-                                    href="https://github.com/solana-program/program-metadata?tab=readme-ov-file#commands"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
+                                <ExternalLink href="https://github.com/solana-program/program-metadata?tab=readme-ov-file#commands">
                                     Full documentation
                                     <ExternalLinkIcon className="ml-1.5 align-text-top" size={13} />
-                                </a>
+                                </ExternalLink>
                             </Button>
                         </div>
                     </div>
@@ -112,6 +177,8 @@ export function IdlCard({ programId }: { programId: string }) {
         );
     }
 
+    const { idl, source } = selected;
+    const isFallback = source === IdlVariant.Anchor;
     const isMismatch = isIdlProgramIdMismatch(idl, programId);
     // Single badge: the IDL standard with its version(s) — `Codama (version 1.5.1)` /
     // `Anchor 0.30.1 (version 0.1.0)` / `Anchor (legacy)`. The program's own semver lives in the info
@@ -143,7 +210,7 @@ export function IdlCard({ programId }: { programId: string }) {
 
     // Metadata shown directly under the badge: the storage account the displayed IDL was read from,
     // which source it came from, and the program's own version (distinct from the badge's spec label).
-    const idlAddress = isFallback ? anchorIdlAddress : programMetadataIdlAddress;
+    const { idlAddress } = selected;
     const idlSourceLabel = isFallback ? 'Anchor' : 'PMP';
     const programVersion = getIdlProgramVersion(idl);
     // Codama / modern Anchor names only; legacy Anchor top-level name is intentionally not shown.
@@ -184,7 +251,7 @@ export function IdlCard({ programId }: { programId: string }) {
                 <CardTitle as="h4" ui="dashkit">
                     Program IDL
                 </CardTitle>
-                {idlHistoryLink}
+                {headerLinks}
             </CardHeader>
             <CardBody ui="dashkit">
                 {isMismatch ? (
@@ -197,7 +264,7 @@ export function IdlCard({ programId }: { programId: string }) {
                         badge={badge}
                         info={info}
                         idl={idl}
-                        idlSource={isFallback ? IdlVariant.Anchor : IdlVariant.ProgramMetadata}
+                        idlSource={source}
                         network={network}
                         programId={programId}
                         searchStr={searchStr}

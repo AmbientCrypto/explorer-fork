@@ -3,6 +3,7 @@
     "version": "0.0.0",
     "private": true,
     "type": "module",
+    "sideEffects": false,
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
@@ -19,23 +20,22 @@
         "dist"
     ],
     "scripts": {
+        "prebuild": "rm -rf dist",
         "build": "tsc",
-        "test": "vitest run",
+        "test": "pnpm run typecheck && vitest run",
+        "test:changed": "git diff --cached --name-only --diff-filter=ACMR -z --relative -- . | xargs -0 -r vitest related --run",
         "test:watch": "vitest",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "@project-serum/serum": "0.13.61",
-        "bn.js": "5.2.1",
         "superstruct": "0.15.3"
     },
     "devDependencies": {
-        "@types/bn.js": "5.1.0",
+        "@explorer/configs": "workspace:*",
         "typescript": "catalog:tooling",
         "vitest": "catalog:vitest"
     },
     "peerDependencies": {
-        "@solana/kit": "^6.5.0",
-        "@solana/web3.js": "^1.98.0"
+        "@solana/kit": "^8.6.0"
     }
 }

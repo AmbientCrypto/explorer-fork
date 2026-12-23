@@ -2,32 +2,30 @@
 
 import { ErrorCard } from '@components/common/ErrorCard';
 import { LoadingCard } from '@components/common/LoadingCard';
-import { SignatureContext } from '@components/instruction/SignatureContext';
 import { buildExplorerLink, useExplorerLink } from '@entities/cluster';
 import { FetchStatus } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
 import { useFetchTransactionStatus, useTransactionDetails, useTransactionStatus } from '@providers/transactions';
 import { useFetchTransactionDetails } from '@providers/transactions/parsed';
-import { NATIVE_MINT } from '@solana/spl-token';
-import { TransactionSignature } from '@solana/web3.js';
+import type { TransactionSignature } from '@solana/web3.js';
 import { Cluster, clusterName, ClusterStatus } from '@utils/cluster';
 import { useClusterPath } from '@utils/url';
 import { useRouter } from 'next/navigation';
-import React, { useCallback, useEffect } from 'react';
-import useSWR from 'swr';
+import { useCallback, useEffect } from 'react';
 
+import { formatUsdValue, PriceStatus, USD_FALLBACK, useTokenPrice } from '@/app/entities/token-price';
 import { getReceiptAmount, getReceiptMint } from '@/app/entities/token-receipt';
-import { getProxiedUri } from '@/app/features/metadata';
 import { receiptAnalytics } from '@/app/shared/lib/analytics';
 import { Logger } from '@/app/shared/lib/logger';
+import { getProxiedUri } from '@/app/shared/lib/metadata-proxy';
 import { AutoRefresh, useAutoRefreshInterval, type WithAutoRefreshProp } from '@/app/shared/lib/use-auto-refresh';
+import { NATIVE_MINT_ADDRESS } from '@/app/shared/model/token-program';
 
 import { generateReceiptCsv } from './lib/generate-receipt-csv';
 import { generateReceiptPdf, loadPdfDeps } from './lib/generate-receipt-pdf';
-import { formatUsdValue, USD_FALLBACK } from './lib/parse-usd';
 import { usePrimaryDomain } from './lib/use-primary-domain';
-import { extractReceiptData, type ReceiptUnavailabilityReason } from './model/create-receipt';
-import { PriceStatus, useTokenPrice } from './model/use-price';
+import type { ReceiptUnavailabilityReason } from './model/receipt-data';
+import { useReceiptResult } from './model/use-receipt-result';
 import type { FormattedReceipt } from './types';
 import { NoReceipt } from './ui/BaseReceipt';
 import { ReceiptView } from './ui/ReceiptView';
@@ -41,18 +39,11 @@ export function Receipt({ signature, autoRefresh }: ReceiptProps & WithAutoRefre
     const fetchDetails = useFetchTransactionDetails();
     const status = useTransactionStatus(signature);
     const details = useTransactionDetails(signature);
-    const { status: clusterStatus, cluster } = useCluster();
+    const { status: clusterStatus } = useCluster();
     const transactionPath = useClusterPath({ pathname: `/tx/${signature}` });
 
     const tx = details?.data?.transactionWithMeta;
-    const { data: receiptResult, isLoading: isReceiptLoading } = useSWR(
-        tx ? ['receipt', signature, cluster] : null,
-        () => {
-            if (!tx) return undefined;
-            return extractReceiptData(tx, cluster);
-        },
-        { revalidateOnFocus: false },
-    );
+    const { data: receiptResult, isLoading: isReceiptLoading } = useReceiptResult(signature, tx);
     const receipt = receiptResult?.kind === 'ok' ? receiptResult.receipt : undefined;
 
     useEffect(() => {
@@ -121,7 +112,7 @@ export function Receipt({ signature, autoRefresh }: ReceiptProps & WithAutoRefre
     return <ReceiptContent receipt={receipt} signature={signature} status={status} transactionPath={transactionPath} />;
 }
 
-function messageForReason(reason: ReceiptUnavailabilityReason | undefined): string | undefined {
+export function messageForReason(reason: ReceiptUnavailabilityReason | undefined): string | undefined {
     switch (reason) {
         case 'mixed-mint':
             return 'Receipts are only available when all token transfers in a transaction use the same mint. This transaction transfers multiple different tokens.';
@@ -148,10 +139,11 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
         receiptAnalytics.trackViewed(signature, receiptType);
     }, [signature, receiptType]);
 
-    const { cluster, customUrl } = useCluster();
+    // The selection goes in whole. It is memoised, so this callback stays stable while it does.
+    const { cluster, selection } = useCluster();
     const makeAddressHref = useCallback(
-        (address: string) => buildExplorerLink(cluster, customUrl, `/address/${address}`),
-        [cluster, customUrl],
+        (address: string) => buildExplorerLink(selection, `/address/${address}`),
+        [selection],
     );
 
     const senderDomain = usePrimaryDomain(receipt.sender.address);
@@ -162,7 +154,7 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
     const tokenLink = useExplorerLink(receiptMint ? `/address/${receiptMint}` : '');
     const logoURI = receipt.logoURI ? getProxiedUri(receipt.logoURI) : undefined;
 
-    const priceResult = useTokenPrice(receiptMint ?? NATIVE_MINT.toBase58());
+    const priceResult = useTokenPrice(receiptMint ?? NATIVE_MINT_ADDRESS);
     const isPriceLoading = priceResult?.status === PriceStatus.Loading;
     const amount = getReceiptAmount(receipt);
     const usdValue = priceResult?.price != null ? formatUsdValue(amount, priceResult.price, USD_FALLBACK) : undefined;
@@ -189,7 +181,7 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
                 signature,
                 transactionUrl,
                 usdUnavailableNote:
-                    cluster === Cluster.MainnetBeta ? undefined : 'USD conversion is only available on Mainnet Beta',
+                    cluster === Cluster.Mainnet ? undefined : 'USD conversion is only available on Mainnet',
                 usdValue,
             });
         } catch (error) {
@@ -202,31 +194,29 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
     }, [receipt, signature, transactionPath, usdValue, cluster]);
 
     return (
-        <SignatureContext.Provider value={signature}>
-            <ReceiptView
-                data={{
-                    ...receipt,
-                    confirmationStatus: status.data?.info?.confirmationStatus,
-                    logoURI,
-                    receiver: { ...receipt.receiver, domain: receiverDomain },
-                    receiverHref: receiverLink.link,
-                    sender: { ...receipt.sender, domain: senderDomain },
-                    senderHref: senderLink.link,
-                    tokenHref: tokenLink.link,
-                    transfers: receipt.transfers?.map(t => ({
-                        amount: t.amount,
-                        receiver: t.receiver,
-                        receiverHref: makeAddressHref(t.receiver.address),
-                        sender: t.sender,
-                        senderHref: makeAddressHref(t.sender.address),
-                    })),
-                }}
-                downloadCsv={downloadCsv}
-                downloadPdf={downloadPdf}
-                isPriceLoading={isPriceLoading}
-                signature={signature}
-                transactionPath={transactionPath}
-            />
-        </SignatureContext.Provider>
+        <ReceiptView
+            data={{
+                ...receipt,
+                confirmationStatus: status.data?.info?.confirmationStatus,
+                logoURI,
+                receiver: { ...receipt.receiver, domain: receiverDomain },
+                receiverHref: receiverLink.link,
+                sender: { ...receipt.sender, domain: senderDomain },
+                senderHref: senderLink.link,
+                tokenHref: tokenLink.link,
+                transfers: receipt.transfers?.map(t => ({
+                    amount: t.amount,
+                    receiver: t.receiver,
+                    receiverHref: makeAddressHref(t.receiver.address),
+                    sender: t.sender,
+                    senderHref: makeAddressHref(t.sender.address),
+                })),
+            }}
+            downloadCsv={downloadCsv}
+            downloadPdf={downloadPdf}
+            isPriceLoading={isPriceLoading}
+            signature={signature}
+            transactionPath={transactionPath}
+        />
     );
 }

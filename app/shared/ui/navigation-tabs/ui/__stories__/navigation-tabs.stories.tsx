@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook-config/types';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
-import { type NavigationTab } from '@/app/shared/ui/navigation-tabs/model/types';
+import type { NavigationTab } from '@/app/shared/ui/navigation-tabs/model/types';
 import { BaseNavigationTabs } from '@/app/shared/ui/navigation-tabs/ui/BaseNavigationTabs';
 import { NavigationTabLink } from '@/app/shared/ui/navigation-tabs/ui/NavigationTabLink';
 
@@ -118,6 +118,30 @@ export const WithChildren: Story = {
     ),
 };
 
+export const SingleTab: Story = {
+    args: {
+        activeValue: '',
+        tabs: [{ path: '', title: 'Only Tab' }],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        // One tab needs no navigation, so the tab bar is suppressed entirely.
+        expect(canvas.queryByRole('tablist', { hidden: true })).toBeNull();
+        expect(canvas.queryByText('Only Tab')).toBeNull();
+    },
+};
+
+export const NoTabs: Story = {
+    args: {
+        activeValue: '',
+        tabs: [],
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        expect(canvas.queryByRole('tablist', { hidden: true })).toBeNull();
+    },
+};
+
 export const WithOnTabClick: Story = {
     args: {
         activeValue: '',
@@ -128,8 +152,10 @@ export const WithOnTabClick: Story = {
         const canvas = within(canvasElement);
         const tablist = canvas.getByRole('tablist', { hidden: true });
         const tabs = within(tablist).getAllByRole('tab', { hidden: true });
+        const secondTab = tabs[1];
+        if (!secondTab) throw new Error('Missing second tab');
 
-        await userEvent.click(tabs[1]);
+        await userEvent.click(secondTab);
 
         expect(args.onTabClick).toHaveBeenCalledOnce();
         expect(args.onTabClick).toHaveBeenCalledWith('rewards', expect.any(Object));

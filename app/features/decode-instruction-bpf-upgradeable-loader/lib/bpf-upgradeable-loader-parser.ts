@@ -8,7 +8,7 @@ import {
     UpgradeInfo,
     WriteInfo,
 } from '@components/instruction/bpf-upgradeable-loader/types';
-import type { ParserProgramLabel } from '@entities/instruction-parser';
+import { isParsedInstructionProgram, type ParserProgramLabel } from '@explorer/parsers';
 import { type ParsedInstruction, PublicKey } from '@solana/web3.js';
 import { create } from 'superstruct';
 
@@ -61,12 +61,12 @@ export function parseBpfUpgradeableLoaderInstruction(ix: KitInstruction): BpfUpg
 
         // Account at position `i`, or undefined when the instruction supplied fewer keys.
         const acc = (i: number): PublicKey | undefined => {
-            const meta = ix.accounts[i];
+            const meta = ix.accounts.at(i);
             return meta ? new PublicKey(meta.address) : undefined;
         };
         // Required account: throws (→ caught → undefined parse) when missing.
         const req = (i: number): PublicKey => {
-            const meta = ix.accounts[i];
+            const meta = ix.accounts.at(i);
             if (!meta) throw new Error(`missing account at index ${i}`);
             return new PublicKey(meta.address);
         };
@@ -127,7 +127,7 @@ export function parseBpfUpgradeableLoaderInstruction(ix: KitInstruction): BpfUpg
                 return {
                     info: {
                         additionalBytes: view.getUint32(4, true),
-                        // ExtendProgramInfo types payerAccount as nullable; the card renders `null` as "None".
+                        // ExtendProgramInfo types payerAccount as nullable; the card renders `null` as "(none)".
                         // eslint-disable-next-line unicorn/no-null -- matches the RPC-parsed shape's nullable field
                         payerAccount: acc(3) ?? null,
                         programAccount: req(1),
@@ -151,7 +151,7 @@ export function parseBpfUpgradeableLoaderInstruction(ix: KitInstruction): BpfUpg
  * so the dispatcher passes RPC's value through unchanged.
  */
 export function parseBpfUpgradeableLoaderRpcInstruction(ix: ParsedInstruction): BpfUpgradeableLoaderParsed | undefined {
-    if (ix.program !== BPF_UPGRADEABLE_LOADER_PROGRAM_LABEL) return undefined;
+    if (!isParsedInstructionProgram(ix, BPF_UPGRADEABLE_LOADER_PROGRAM_LABEL)) return undefined;
     try {
         switch (ix.parsed.type) {
             case 'initializeBuffer':

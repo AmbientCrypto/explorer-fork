@@ -1,7 +1,15 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { createContext, ReactNode, RefCallback, useCallback, useContext, useEffect, useRef } from 'react';
+import React, {
+    createContext,
+    type ReactNode,
+    type RefCallback,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+} from 'react';
 
 import { Logger } from '@/app/shared/lib/logger';
 
@@ -26,9 +34,7 @@ export const ScrollAnchorProvider =
               const pathname = usePathname();
               const searchParams = useSearchParams();
               const queryString = searchParams.toString();
-              const registeredScrollTargets = useRef<{
-                  [fragment: URLFragment]: WeakRef<HTMLElement>[] | undefined;
-              }>({});
+              const registeredScrollTargets = useRef(new Map<URLFragment, WeakRef<HTMLElement>[]>());
               const scrollEnabled = useRef<boolean>(false);
               const maybeScroll = useCallback(() => {
                   if (scrollEnabled.current === false) {
@@ -37,7 +43,7 @@ export const ScrollAnchorProvider =
                   const targetsByFragment = registeredScrollTargets.current;
                   // eslint-disable-next-line no-restricted-syntax -- strip leading hash from URL fragment
                   const fragment = window.location.hash.replace(/^#/, '');
-                  const targets = targetsByFragment[fragment];
+                  const targets = targetsByFragment.get(fragment);
                   if (!targets) {
                       return;
                   }
@@ -55,7 +61,8 @@ export const ScrollAnchorProvider =
                   (fragment: string, element: HTMLElement) => {
                       element.setAttribute('id', fragment);
                       const targetsByFragment = registeredScrollTargets.current;
-                      const targets = (targetsByFragment[fragment] = targetsByFragment[fragment] || []);
+                      const targets = targetsByFragment.get(fragment) ?? [];
+                      targetsByFragment.set(fragment, targets);
                       targets.unshift(new WeakRef(element));
                       maybeScroll();
                   },

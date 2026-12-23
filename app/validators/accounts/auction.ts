@@ -1,4 +1,4 @@
-import { any, enums, Infer, type } from 'superstruct';
+import { any, enums, type Infer, type } from 'superstruct';
 
 export const AUCTION_PROGRAM_ID = 'Auction111111111111111111111111111111111111';
 

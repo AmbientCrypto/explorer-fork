@@ -6,115 +6,118 @@ import { ErrorCard } from '@components/common/ErrorCard';
 import { SolBalance } from '@components/common/SolBalance';
 import { Button } from '@components/shared/ui/button';
 import { cn } from '@components/shared/utils';
-import { AccountInfo, useAccountsInfo } from '@entities/account';
-import { useCluster } from '@providers/cluster';
+import { useAccountSizes } from '@entities/account';
+import type { TransactionAccount, TypedSignature } from '@explorer/parsers/transaction';
 import { useTransactionDetails } from '@providers/transactions';
-import type { ParsedMessage, ParsedMessageAccount } from '@solana/web3.js';
-import { SignatureProps } from '@utils/index';
+import { useRawTransactionDetails } from '@providers/transactions/raw';
+import { invariant } from '@shared/lib/invariant';
+import type { SignatureProps } from '@utils/index';
 import { BigNumber } from 'bignumber.js';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'react-feather';
 
 import { useBreakpoint } from '@/app/shared/lib/use-breakpoint';
+import { toKitAddress } from '@/app/shared/lib/web3js-compat';
+import { DataListCard, DataListRow } from '@/app/shared/ui/DataListCard';
+import { ROW_PADDING } from '@/app/shared/ui/spacing';
 
+import { toTransactionAccount } from '../lib/transaction-account';
 import { AccountBadges } from './AccountBadges';
-import { AccountDetailSlideover } from './AccountDetailSlideover';
+import { AccountDetailDrawer } from './AccountDetailDrawer';
 import { AccountExpandedContent } from './AccountExpandedContent';
-import { CollapsibleSection } from './CollapsibleSection';
+import { SignerSignatureDetails } from './SignerSignatureDetails';
 
 type TransactionAccountRowProps = {
-    account: ParsedMessageAccount;
-    accountInfo?: AccountInfo;
-    accountInfoLoading: boolean;
+    account: TransactionAccount;
     index: number;
-    message: ParsedMessage;
+    isDesktop: boolean;
+    isProgram: boolean;
     post: number;
     pre: number;
+    typedSignature: TypedSignature | undefined;
 };
 
-function TransactionAccountRow({
+// Mounted expanded content re-renders on every accounts provider update, so a row mounts it on first
+// open.
+type DetailsState = 'closed' | 'open' | 'unmounted';
+
+const TransactionAccountRow = React.memo(function TransactionAccountRow({
     account,
-    accountInfo,
-    accountInfoLoading,
     index,
-    message,
+    isDesktop,
+    isProgram,
     post,
     pre,
+    typedSignature,
 }: TransactionAccountRowProps) {
-    const [expanded, setExpanded] = useState(false);
-    const [slideoverOpen, setSlideoverOpen] = useState(false);
-    const { isLandscape, isLg } = useBreakpoint();
-    const isDesktop = isLg || isLandscape;
+    const [expandedState, setExpandedState] = useState<DetailsState>('unmounted');
+    const expanded = expandedState === 'open';
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    // Mount the mobile drawer only once the row is first tapped — otherwise every account row mounts a
+    // closed drawer up front.
+    const [drawerMounted, setDrawerMounted] = useState(false);
 
-    const pubkey = account.pubkey;
-    const key = pubkey.toBase58();
+    // If the viewport crosses to desktop while the drawer is open, close it gracefully (Radix runs its
+    // exit animation + scroll-lock/focus teardown) instead of the render gate unmounting it abruptly.
+    useEffect(() => {
+        if (isDesktop) setDrawerOpen(false);
+    }, [isDesktop]);
+
+    const { address } = account;
     const delta = new BigNumber(post).minus(new BigNumber(pre));
 
-    const hasBadges =
-        index === 0 ||
-        account.signer ||
-        account.writable ||
-        message.instructions.some(ix => ix.programId.equals(pubkey)) ||
-        account.source === 'lookupTable';
+    const toggleExpanded = () => setExpandedState(state => (state === 'open' ? 'closed' : 'open'));
 
     const handleRowClick = () => {
         if (isDesktop) {
-            setExpanded(v => !v);
+            toggleExpanded();
         } else {
-            setSlideoverOpen(true);
+            setDrawerMounted(true);
+            setDrawerOpen(true);
         }
     };
 
     return (
         <>
-            <div className="border-1 border-b border-white/10 [border-bottom-style:solid] last:border-b-0">
-                {/* Main row */}
+            <DataListRow>
                 <div
-                    className={cn(
-                        'min-h-9 px-3 py-2.5 md:px-4',
-                        'grid items-start gap-x-0 gap-y-0.5 whitespace-nowrap text-sm md:gap-y-0 lg:gap-x-5 landscape:gap-x-5',
-                        'grid-cols-[minmax(auto,1.75rem)_minmax(100px,auto)_1fr] sm:grid-cols-[minmax(auto,1.75rem)_1fr_auto] lg:grid-cols-[minmax(auto,1.25rem)_1fr_minmax(auto,170px)_minmax(auto,180px)_1.5rem] landscape:grid-cols-[minmax(auto,1.25rem)_1fr_minmax(auto,170px)_minmax(auto,180px)_1.5rem]',
-                        "[grid-template-areas:'number_address_delta'_'number_address_balance'_'number_address_size'] lg:[grid-template-areas:'number_address_delta_balance_expand'] landscape:[grid-template-areas:'number_address_delta_balance_expand']",
-                        'cursor-pointer',
-                    )}
+                    className={cn('flex min-h-9 cursor-pointer items-start gap-3 text-sm', ROW_PADDING)}
                     onClick={handleRowClick}
                 >
-                    <div className="mr-2 text-outer-space-300 [grid-area:number] lg:mr-0">{index + 1}</div>
-                    <div className="[grid-area:address]">
-                        <div className="flex items-center justify-between gap-1 lg:justify-normal landscape:justify-normal">
-                            <div className="min-w-0 flex-1" onClick={e => isDesktop && e.stopPropagation()}>
-                                <Address
-                                    className={!isDesktop ? 'text-[#33a382]' : ''}
-                                    pubkey={pubkey}
-                                    link={isDesktop}
-                                    fetchTokenLabelInfo
-                                    noNicknameEditing={!isDesktop}
-                                    noCopy={!isDesktop}
-                                />
-                            </div>
+                    <div className="shrink-0 text-outer-space-300">{index + 1}</div>
+                    <div className="min-w-0 flex-1">
+                        <div className="min-w-0" onClick={e => isDesktop && e.stopPropagation()}>
+                            <Address
+                                className={!isDesktop ? 'text-[#33a382]' : ''}
+                                address={address}
+                                link={isDesktop}
+                                fetchTokenLabelInfo
+                                noNicknameEditing={!isDesktop}
+                                noCopy={!isDesktop}
+                            />
                         </div>
-                        {hasBadges && (
-                            <span className="mt-1 inline-flex flex-wrap gap-1">
-                                <AccountBadges index={index} message={message} pubkey={pubkey} account={account} />
-                            </span>
-                        )}
+                        <span className="mb-0.5 mt-1 inline-flex flex-wrap gap-1 empty:hidden">
+                            <AccountBadges
+                                index={index}
+                                account={account}
+                                isProgram={isProgram}
+                                signatureScheme={typedSignature?.scheme}
+                            />
+                        </span>
                     </div>
-                    <div className="justify-self-end [grid-area:delta]">
+                    <div className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap text-right">
                         <BalanceDelta delta={delta} isSol />
-                    </div>
-                    <div className="justify-self-end [grid-area:balance]">
                         <SolBalance lamports={post} />
                     </div>
 
-                    {/* Desktop: expand button */}
-                    <div className="hidden items-center justify-center [grid-area:expand] lg:flex landscape:flex">
+                    <div className="hidden shrink-0 items-center lg:flex landscape:flex">
                         <Button
                             aria-expanded={expanded}
                             aria-label={expanded ? 'Collapse account details' : 'Expand account details'}
-                            className="!h-5 w-6"
+                            className="!h-5 !w-5 [&_svg]:size-4"
                             onClick={e => {
                                 e.stopPropagation();
-                                setExpanded(v => !v);
+                                toggleExpanded();
                             }}
                             size="icon"
                             variant="ghost"
@@ -123,14 +126,14 @@ function TransactionAccountRow({
                                 size={16}
                                 className={cn(
                                     'text-outer-space-300 transition-transform duration-200 ease-in-out',
-                                    expanded ? 'rotate-0' : 'rotate-90',
+                                    expanded ? 'rotate-180' : 'rotate-0',
                                 )}
                             />
                         </Button>
                     </div>
                 </div>
 
-                {/* Desktop: animated expanded content */}
+                {/* Desktop-only animated reveal; the shared flat layout stacks the KeyValue detail rows. */}
                 <div
                     className={cn(
                         'hidden lg:grid landscape:grid',
@@ -139,45 +142,62 @@ function TransactionAccountRow({
                     )}
                 >
                     <div className="min-h-0 overflow-hidden">
-                        <AccountExpandedContent
-                            accountInfo={accountInfo}
-                            accountInfoLoading={accountInfoLoading}
-                            address={key}
-                            enabled={expanded}
-                        />
+                        {expandedState !== 'unmounted' && (
+                            <>
+                                {typedSignature && <SignerSignatureDetails typedSignature={typedSignature} />}
+                                <AccountExpandedContent flat address={address} enabled={expanded} />
+                            </>
+                        )}
                     </div>
                 </div>
-            </div>
+            </DataListRow>
 
-            {/* Mobile: slideover */}
-            <AccountDetailSlideover
-                account={account}
-                accountInfo={accountInfo}
-                accountInfoLoading={accountInfoLoading}
-                index={index}
-                message={message}
-                onOpenChange={setSlideoverOpen}
-                open={slideoverOpen}
-            />
+            {drawerMounted && (
+                <AccountDetailDrawer
+                    account={account}
+                    index={index}
+                    isProgram={isProgram}
+                    onOpenChange={setDrawerOpen}
+                    open={drawerOpen}
+                    typedSignature={typedSignature}
+                />
+            )}
         </>
     );
-}
+});
 
 export function AccountsCard({ signature }: SignatureProps) {
     const details = useTransactionDetails(signature);
-    const { url } = useCluster();
+    // Cache read only: the jsonParsed details carry no signature scheme, the raw wire signatures do.
+    // Only v2 signers can use a scheme other than Ed25519, so older versions show no scheme.
+    const parsedRawTransaction = useRawTransactionDetails(signature)?.data?.raw?.parsedTransaction;
+    const typedSignatures = parsedRawTransaction?.version === 2 ? parsedRawTransaction.signatures : undefined;
+    // One breakpoint subscription for the whole card — rows read `isDesktop` as a prop instead of each
+    // registering its own matchMedia listeners.
+    const { isLandscape, isLg } = useBreakpoint();
+    const isDesktop = isLg || isLandscape;
 
     const transactionWithMeta = details?.data?.transactionWithMeta;
     const message = transactionWithMeta?.transaction.message;
     const meta = transactionWithMeta?.meta;
 
-    const pubkeys = useMemo(() => message?.accountKeys.map(a => a.pubkey) ?? [], [message?.accountKeys]);
+    const { accounts, programAddresses } = useMemo(
+        () => ({
+            accounts: message?.accountKeys.map(toTransactionAccount) ?? [],
+            programAddresses: new Set(message?.instructions.map(({ programId }) => toKitAddress(programId))),
+        }),
+        [message],
+    );
+    const addresses = useMemo(() => accounts.map(({ address }) => address), [accounts]);
 
-    const { accounts, error, loading } = useAccountsInfo(pubkeys, url);
+    const sizes = useAccountSizes(addresses);
 
     const totalAccountSize = useMemo(
-        () => Array.from(accounts.values()).reduce((acc, account) => acc + account.size, 0),
-        [accounts],
+        () =>
+            addresses.every(address => sizes.has(address))
+                ? Array.from(sizes.values()).reduce((total, size) => total + size, 0)
+                : undefined,
+        [addresses, sizes],
     );
 
     if (!transactionWithMeta) {
@@ -188,51 +208,42 @@ export function AccountsCard({ signature }: SignatureProps) {
         return <ErrorCard text="Transaction metadata is missing" />;
     }
 
-    if (error) {
-        return <ErrorCard text="Failed to fetch accounts info" />;
-    }
-
-    const accountRows = message.accountKeys.map((account, index) => {
-        const pubkeyStr = account.pubkey.toBase58();
+    const accountRows = accounts.map((account, index) => {
+        const post = meta.postBalances.at(index);
+        const pre = meta.preBalances.at(index);
+        invariant(post !== undefined && pre !== undefined, `balance index ${index} out of range`);
         return (
             <TransactionAccountRow
-                key={pubkeyStr}
+                key={account.address}
                 account={account}
-                accountInfo={accounts.get(pubkeyStr)}
-                accountInfoLoading={loading}
                 index={index}
-                message={message}
-                post={meta.postBalances[index]}
-                pre={meta.preBalances[index]}
+                isDesktop={isDesktop}
+                isProgram={programAddresses.has(account.address)}
+                post={post}
+                pre={pre}
+                // Wire signatures sit in signer order, so `signatures[i]` belongs to `accountKeys[i]`.
+                typedSignature={account.signer ? typedSignatures?.at(index) : undefined}
             />
         );
     });
 
-    return (
-        <CollapsibleSection id="accounts" title="Accounts &amp; SOL balance">
-            <div
-                className={cn(
-                    'hidden px-3 py-1.5 md:px-4 lg:grid landscape:grid',
-                    'grid-cols-[minmax(auto,1.25rem)_1fr_minmax(auto,170px)_minmax(auto,180px)_2rem] gap-5 text-xs uppercase text-outer-space-300',
-                    'border-1 border-b border-white/10 [border-bottom-style:solid]',
-                )}
-            >
-                <div>#</div>
-                <div>Address</div>
-                <div className="text-right">Change (SOL)</div>
-                <div className="text-right">Post Balance (SOL)</div>
-                <div />
-            </div>
-            {accountRows}
-            {!loading && totalAccountSize > 0 && (
-                <div className="ml-7 flex items-baseline gap-2 px-3 py-2 text-sm text-outer-space-300 md:px-4 lg:ml-10">
-                    <div className="flex flex-col">
-                        <span className="text-sm uppercase leading-none">Total Account Size:</span>
-                        <span className="text-[10px] leading-none">reflects current state</span>
-                    </div>
+    const footer = totalAccountSize !== undefined && totalAccountSize > 0 && (
+        <div className={cn('text-sm text-outer-space-300', ROW_PADDING)}>
+            <div className="flex flex-col">
+                <div className="flex items-baseline gap-2">
+                    <span>Total Account Size:</span>
                     <span className="text-white">{totalAccountSize.toLocaleString('en-US')} bytes</span>
                 </div>
-            )}
-        </CollapsibleSection>
+                <span className="text-xs">
+                    Current data. This data may have been different at the time of the transaction.
+                </span>
+            </div>
+        </div>
+    );
+
+    return (
+        <DataListCard id="accounts" title="Accounts &amp; SOL balance" className="mb-6" footer={footer}>
+            {accountRows}
+        </DataListCard>
     );
 }

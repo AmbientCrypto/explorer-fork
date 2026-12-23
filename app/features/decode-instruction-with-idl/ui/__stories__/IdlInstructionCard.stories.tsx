@@ -1,20 +1,18 @@
+import { gen } from '@__fixtures__/gen';
+import { makeInstruction } from '@__fixtures__/instruction';
 // Repo's stored PMP Codama IDL mock (not kept in sync with the published IDL) — drives the real decode path.
 import pmpIdl from '@entities/idl/mocks/codama/codama-1.0.0-ProgM6JCCvbYkfKqJYHePx4xxSUSqJp7rh8Lyv7nk7S.json';
+import { toRawInstructionNode } from '@entities/instruction-card';
 import { address } from '@solana/kit';
-import { PublicKey, TransactionInstruction } from '@solana/web3.js';
+import { PublicKey } from '@solana/web3.js';
 import {
     getAllocateInstructionDataEncoder,
     getSetAuthorityInstructionDataEncoder,
     PROGRAM_METADATA_PROGRAM_ADDRESS,
 } from '@solana-program/program-metadata';
-import {
-    nextjsParameters,
-    withCluster,
-    withMockTransactions,
-    withScrollAnchor,
-    withTokenInfoBatch,
-} from '@storybook-config/decorators';
+import { instructionCardDecorators } from '@storybook-config/decorators';
 import type { Meta, StoryObj } from '@storybook-config/types';
+import { expect, within } from 'storybook/test';
 
 import { decodeInstructionWithIdl } from '../../lib/decode-instruction-with-idl';
 import { IdlInstructionCard } from '../IdlInstructionCard';
@@ -24,22 +22,14 @@ const url = 'https://api.devnet.solana.com';
 
 // Account names are resolved from the IDL by position, so any keys work — only the count and the
 // (real) instruction data matter for decoding.
-function makeIx(data: Buffer, accountCount: number): TransactionInstruction {
-    return new TransactionInstruction({
-        data,
-        keys: Array.from({ length: accountCount }, () => ({
-            isSigner: false,
-            isWritable: false,
-            pubkey: PublicKey.unique(),
-        })),
-        programId: PROGRAM_ID,
-    });
+function makeIx(data: Buffer, accountCount: number) {
+    const keys = Array.from({ length: accountCount }, (_, index) => gen.publicKey(index));
+    return makeInstruction({ data, keys, programId: PROGRAM_ID });
 }
 
 const meta = {
     component: IdlInstructionCard,
-    decorators: [withCluster, withScrollAnchor, withTokenInfoBatch, withMockTransactions],
-    parameters: nextjsParameters,
+    decorators: instructionCardDecorators,
     tags: ['autodocs', 'test'],
     // TODO(decode-instruction-with-idl): rename to a feature-scoped title once the Storybook tree migration off
     // the Dashkit layout lands; kept stable here to avoid churning the tree mid-move.
@@ -55,10 +45,11 @@ const allocateIx = makeIx(Buffer.from(getAllocateInstructionDataEncoder().encode
 export const Allocate: Story = {
     args: {
         decoded: decodeInstructionWithIdl(allocateIx, pmpIdl, url),
-        index: 0,
-        ix: allocateIx,
-        result: { err: null },
-        signature: '',
+        node: toRawInstructionNode({ index: 0, ix: allocateIx }),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('ProgramMetadata: Allocate')).toBeInTheDocument();
     },
 };
 
@@ -69,9 +60,6 @@ const setAuthorityIx = makeIx(
 export const SetAuthority: Story = {
     args: {
         decoded: decodeInstructionWithIdl(setAuthorityIx, pmpIdl, url),
-        index: 0,
-        ix: setAuthorityIx,
-        result: { err: null },
-        signature: '',
+        node: toRawInstructionNode({ index: 0, ix: setAuthorityIx }),
     },
 };

@@ -1,9 +1,9 @@
 import { EXPLORER_BASE_URL as baseUrl } from '@utils/env';
 
-import { Cluster, clusterSlug } from '../lib/cluster';
+import { Cluster, type ClusterSelection, clusterSlug } from '../lib/cluster';
 import { useCluster } from './use-cluster';
 
-export function buildExplorerLink(cluster: Cluster, customUrl: string | undefined, path: string): string {
+export function buildExplorerLink(selection: ClusterSelection, path: string): string {
     let url: string;
     if (!baseUrl.endsWith('/') && !path.startsWith('/')) {
         url = path === '' ? baseUrl : `${baseUrl}/${path}`;
@@ -12,17 +12,18 @@ export function buildExplorerLink(cluster: Cluster, customUrl: string | undefine
     }
 
     const params = new URLSearchParams();
-    switch (cluster) {
+    switch (selection.cluster) {
         case Cluster.Testnet:
         case Cluster.Devnet:
-        case Cluster.Simd296:
-            params.append('cluster', clusterSlug(cluster));
+        case Cluster.Edgenet:
+            params.append('cluster', clusterSlug(selection.cluster));
             break;
         case Cluster.Custom:
-            params.append('cluster', clusterSlug(cluster));
-            if (customUrl) params.append('customUrl', customUrl);
+            params.append('cluster', clusterSlug(selection.cluster));
+            // Unconditional: a Custom selection always carries an endpoint.
+            params.append('customUrl', selection.endpoint.href);
             break;
-        case Cluster.MainnetBeta:
+        case Cluster.Mainnet:
         default:
             // Mainnet doesn't need cluster parameter
             break;
@@ -41,6 +42,6 @@ export function buildExplorerLink(cluster: Cluster, customUrl: string | undefine
 }
 
 export function useExplorerLink(path: string) {
-    const { cluster, customUrl } = useCluster();
-    return { link: buildExplorerLink(cluster, customUrl, path) };
+    const { selection } = useCluster();
+    return { link: buildExplorerLink(selection, path) };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useWallet } from '@solana/wallet-adapter-react';
+import { MAX_PARSED_TRANSACTION_VERSION } from '@explorer/parsers/transaction';
 import {
     type Connection,
     type Finality,
@@ -10,23 +10,23 @@ import {
 } from '@solana/web3.js';
 import { useCallback, useState } from 'react';
 
-import { useCluster } from '@/app/providers/cluster';
+import { useWallet } from '@/app/providers/wallet/use-wallet';
 import { Logger } from '@/app/shared/lib/logger';
 
 import type { BaseIdl } from '../unified-program';
 import { formatTransactionError } from './format-transaction-error';
-import { toResultLogs } from './parse-result-logs';
 import { serializeTransactionMessage, toBase64TransactionMessage } from './serialize-transaction-message';
+import { toResultLogs } from './to-result-logs';
 import type { ExecutionOptions, InstructionExecutionResult } from './types';
 
 export function useExecuteTransaction(opts: {
     connection: Connection;
     commitment: Finality;
-    idlErrors?: BaseIdl['errors'];
-    onSuccess?: (signature: string) => void;
+    idlErrors?: BaseIdl['errors'] | undefined;
+    onSuccess?: ((signature: string) => void) | undefined;
     // signature is present for broadcast failures.
     // undefined for pre-broadcast failures (build/sign).
-    onError?: (error: string, signature?: string) => void;
+    onError?: ((error: string, signature?: string) => void) | undefined;
 }) {
     const { connection, commitment, idlErrors, onSuccess, onError } = opts;
     const { connected, publicKey, signTransaction } = useWallet();
@@ -71,7 +71,7 @@ export function useExecuteTransaction(opts: {
                 );
                 const published = await connection.getTransaction(signature, {
                     commitment,
-                    maxSupportedTransactionVersion: 0,
+                    maxSupportedTransactionVersion: MAX_PARSED_TRANSACTION_VERSION,
                 });
                 const finalLogs = published?.meta?.logMessages ?? [];
 
@@ -114,10 +114,9 @@ function useExecutionState({
     onSuccess,
     onError,
 }: {
-    onSuccess?: (signature: string) => void;
-    onError?: (error: string, signature?: string) => void;
+    onSuccess?: ((signature: string) => void) | undefined;
+    onError?: ((error: string, signature?: string) => void) | undefined;
 }) {
-    const { cluster } = useCluster();
     const [isExecuting, setIsExecuting] = useState(false);
     const [lastResult, setLastResult] = useState<InstructionExecutionResult>();
 
@@ -135,7 +134,7 @@ function useExecutionState({
         setLastResult({
             finishedAt: new Date(),
             kind: 'execution',
-            logs: toResultLogs(logs, undefined, cluster),
+            logs: toResultLogs(logs, undefined),
             signature,
             status: 'success',
         });
@@ -162,7 +161,7 @@ function useExecutionState({
         setLastResult({
             finishedAt: new Date(),
             kind: 'execution',
-            logs: toResultLogs(logs, txError, cluster),
+            logs: toResultLogs(logs, txError),
             message,
             phase: 'broadcast_failed',
             serializedTxMessage: toBase64TransactionMessage(transaction),
@@ -185,7 +184,7 @@ function useExecutionState({
             finishedAt: new Date(),
             kind: 'execution',
             // No structured on-chain TransactionError before broadcast, so logs are not annotated.
-            logs: toResultLogs(logs, undefined, cluster),
+            logs: toResultLogs(logs, undefined),
             message,
             phase: 'pre_broadcast_failed',
             serializedTxMessage: serializeTransactionMessage(transaction),

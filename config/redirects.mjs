@@ -6,7 +6,7 @@ const SUPPLY_ALIASES = ['accounts', 'accounts/top', 'supply'];
  * Build the permanent (HTTP 308) redirect table consumed by `next.config.mjs`.
  * Extracted so it can be unit-tested without loading the Sentry/BotID wrappers.
  *
- * @returns {Array<{ source: string; destination: string; permanent: true }>}
+ * @returns {Array<{ source: string; destination: string; permanent: boolean }>}
  */
 export function buildRedirects() {
     return [
@@ -33,6 +33,19 @@ export function buildRedirects() {
             destination: '/address/:address',
             permanent: true,
             source: '/address/:address/history',
+        },
+        {
+            destination: '/address/:address',
+            permanent: true,
+            source: '/address/:address/instructions',
+        },
+        // Renamed-tab redirect: a program may have several IDLs, so the Anchor-specific tab became `/idl`.
+        // Here rather than in the page, because a page's `redirect()` drops the query and would strand an
+        // incoming devnet link on mainnet.
+        {
+            destination: '/address/:address/idl',
+            permanent: true,
+            source: '/address/:address/anchor-program',
         },
         // Removed-page redirect: keep as 308 while external links/crawlers update, then drop.
         {

@@ -1,10 +1,6 @@
-import { UnknownDetailsCard } from '@components/instruction/UnknownDetailsCard';
-import type { ParsedInstruction, ParsedTransaction, SignatureResult } from '@solana/web3.js';
+import { type InstructionNode, UnknownDetailsCard } from '@entities/instruction-card';
 import { ParsedInfo } from '@validators/index';
-import { type ReactNode } from 'react';
 import { create } from 'superstruct';
-
-import { Logger } from '@/app/shared/lib/logger';
 
 import {
     AuctionCreditsUpdateInfo,
@@ -23,131 +19,119 @@ import {
     WithdrawInfo,
 } from '../../lib/instruction-types';
 import { AuctionCreditsUpdateDetailsCard } from './AuctionCreditsUpdateDetailsCard';
-import { AuthorizeDetailsCard } from './AuthorizeDetailsCard';
-import { AuthorizeWithSeedDetailsCard } from './AuthorizeWithSeedDetailsCard';
+import { AuthorizeCheckedDetailsCard, AuthorizeDetailsCard } from './AuthorizeDetailsCard';
+import { AuthorizeCheckedWithSeedDetailsCard, AuthorizeWithSeedDetailsCard } from './AuthorizeWithSeedDetailsCard';
 import { DepositDelegatorRewardsDetailsCard } from './DepositDelegatorRewardsDetailsCard';
 import { InitializeDetailsCard } from './InitializeDetailsCard';
 import { InitializeV2DetailsCard } from './InitializeV2DetailsCard';
-import { LegacyVoteDetailsCard } from './LegacyVoteDetailsCard';
-import { TowerSyncDetailsCard } from './TowerSyncDetailsCard';
+import { LegacyVoteDetailsCard, LegacyVoteSwitchDetailsCard } from './LegacyVoteDetailsCard';
+import { TowerSyncDetailsCard, TowerSyncSwitchDetailsCard } from './TowerSyncDetailsCard';
 import { UpdateCommissionBpsDetailsCard } from './UpdateCommissionBpsDetailsCard';
 import { UpdateCommissionCollectorDetailsCard } from './UpdateCommissionCollectorDetailsCard';
 import { UpdateCommissionDetailsCard } from './UpdateCommissionDetailsCard';
 import { UpdateValidatorIdentityDetailsCard } from './UpdateValidatorIdentityDetailsCard';
-import { UpdateVoteStateDetailsCard } from './UpdateVoteStateDetailsCard';
+import {
+    CompactUpdateVoteStateDetailsCard,
+    CompactUpdateVoteStateSwitchDetailsCard,
+    UpdateVoteStateDetailsCard,
+    UpdateVoteStateSwitchDetailsCard,
+} from './UpdateVoteStateDetailsCard';
 import { WithdrawDetailsCard } from './WithdrawDetailsCard';
 
 type DetailsProps = {
-    tx: ParsedTransaction;
-    ix: ParsedInstruction;
-    result: SignatureResult;
-    index: number;
-    innerCards?: ReactNode[];
-    childIndex?: number;
+    node: InstructionNode;
+    parsed: unknown;
 };
 
-export function VoteDetailsCard(props: DetailsProps) {
-    // TODO: Replace this try/catch + Logger with a React error boundary one level up
-    // (see the matching note in StakeDetailsCard).
-    try {
-        const parsed = create(props.ix.parsed, ParsedInfo);
+export function VoteDetailsCard({ node, parsed }: DetailsProps) {
+    const parsedInfo = create(parsed, ParsedInfo);
 
-        switch (parsed.type) {
-            case 'initialize': {
-                const info = create(parsed.info, InitializeInfo);
-                return <InitializeDetailsCard info={info} {...props} />;
-            }
-            case 'initializeV2': {
-                const info = create(parsed.info, InitializeV2Info);
-                return <InitializeV2DetailsCard info={info} {...props} />;
-            }
-            case 'authorize': {
-                const info = create(parsed.info, AuthorizeInfo);
-                return <AuthorizeDetailsCard info={info} title="Vote: Authorize" {...props} />;
-            }
-            case 'authorizeChecked': {
-                const info = create(parsed.info, AuthorizeInfo);
-                return <AuthorizeDetailsCard info={info} title="Vote: Authorize Checked" {...props} />;
-            }
-            case 'authorizeWithSeed': {
-                const info = create(parsed.info, AuthorizeWithSeedInfo);
-                return <AuthorizeWithSeedDetailsCard info={info} title="Vote: Authorize With Seed" {...props} />;
-            }
-            case 'authorizeCheckedWithSeed': {
-                const info = create(parsed.info, AuthorizeWithSeedInfo);
-                return (
-                    <AuthorizeWithSeedDetailsCard info={info} title="Vote: Authorize Checked With Seed" {...props} />
-                );
-            }
-            case 'vote': {
-                const info = create(parsed.info, VoteInfo);
-                return <LegacyVoteDetailsCard info={info} title="Vote: Vote" {...props} />;
-            }
-            case 'voteSwitch': {
-                const info = create(parsed.info, VoteInfo);
-                return <LegacyVoteDetailsCard info={info} title="Vote: Vote Switch" {...props} />;
-            }
-            case 'updatevotestate': {
-                const info = create(parsed.info, UpdateVoteStateInfo);
-                return <UpdateVoteStateDetailsCard info={info} title="Vote: Update Vote State" {...props} />;
-            }
-            case 'updatevotestateswitch': {
-                const info = create(parsed.info, UpdateVoteStateInfo);
-                return <UpdateVoteStateDetailsCard info={info} title="Vote: Update Vote State Switch" {...props} />;
-            }
-            case 'compactupdatevotestate': {
-                const info = create(parsed.info, UpdateVoteStateInfo);
-                return <UpdateVoteStateDetailsCard info={info} title="Vote: Compact Update Vote State" {...props} />;
-            }
-            case 'compactupdatevotestateswitch': {
-                const info = create(parsed.info, UpdateVoteStateInfo);
-                return (
-                    <UpdateVoteStateDetailsCard info={info} title="Vote: Compact Update Vote State Switch" {...props} />
-                );
-            }
-            case 'towersync': {
-                const info = create(parsed.info, TowerSyncInfo);
-                return <TowerSyncDetailsCard info={info} title="Vote: Tower Sync" {...props} />;
-            }
-            case 'towersyncswitch': {
-                const info = create(parsed.info, TowerSyncInfo);
-                return <TowerSyncDetailsCard info={info} title="Vote: Tower Sync Switch" {...props} />;
-            }
-            case 'auctioncreditsupdate': {
-                const info = create(parsed.info, AuctionCreditsUpdateInfo);
-                return <AuctionCreditsUpdateDetailsCard info={info} {...props} />;
-            }
-            case 'withdraw': {
-                const info = create(parsed.info, WithdrawInfo);
-                return <WithdrawDetailsCard info={info} {...props} />;
-            }
-            case 'updateValidatorIdentity': {
-                const info = create(parsed.info, UpdateValidatorIdentityInfo);
-                return <UpdateValidatorIdentityDetailsCard info={info} {...props} />;
-            }
-            case 'updateCommission': {
-                const info = create(parsed.info, UpdateCommissionInfo);
-                return <UpdateCommissionDetailsCard info={info} {...props} />;
-            }
-            case 'updateCommissionBps': {
-                const info = create(parsed.info, UpdateCommissionBpsInfo);
-                return <UpdateCommissionBpsDetailsCard info={info} {...props} />;
-            }
-            case 'updateCommissionCollector': {
-                const info = create(parsed.info, UpdateCommissionCollectorInfo);
-                return <UpdateCommissionCollectorDetailsCard info={info} {...props} />;
-            }
-            case 'depositDelegatorRewards': {
-                const info = create(parsed.info, DepositDelegatorRewardsInfo);
-                return <DepositDelegatorRewardsDetailsCard info={info} {...props} />;
-            }
-            default:
-                return <UnknownDetailsCard {...props} />;
+    switch (parsedInfo.type) {
+        case 'initialize': {
+            const info = create(parsedInfo.info, InitializeInfo);
+            return <InitializeDetailsCard info={info} node={node} />;
         }
-    } catch (error) {
-        Logger.error(error, {
-            signature: props.tx.signatures[0],
-        });
-        return <UnknownDetailsCard {...props} />;
+        case 'initializeV2': {
+            const info = create(parsedInfo.info, InitializeV2Info);
+            return <InitializeV2DetailsCard info={info} node={node} />;
+        }
+        case 'authorize': {
+            const info = create(parsedInfo.info, AuthorizeInfo);
+            return <AuthorizeDetailsCard info={info} node={node} />;
+        }
+        case 'authorizeChecked': {
+            const info = create(parsedInfo.info, AuthorizeInfo);
+            return <AuthorizeCheckedDetailsCard info={info} node={node} />;
+        }
+        case 'authorizeWithSeed': {
+            const info = create(parsedInfo.info, AuthorizeWithSeedInfo);
+            return <AuthorizeWithSeedDetailsCard info={info} node={node} />;
+        }
+        case 'authorizeCheckedWithSeed': {
+            const info = create(parsedInfo.info, AuthorizeWithSeedInfo);
+            return <AuthorizeCheckedWithSeedDetailsCard info={info} node={node} />;
+        }
+        case 'vote': {
+            const info = create(parsedInfo.info, VoteInfo);
+            return <LegacyVoteDetailsCard info={info} node={node} />;
+        }
+        case 'voteSwitch': {
+            const info = create(parsedInfo.info, VoteInfo);
+            return <LegacyVoteSwitchDetailsCard info={info} node={node} />;
+        }
+        case 'updatevotestate': {
+            const info = create(parsedInfo.info, UpdateVoteStateInfo);
+            return <UpdateVoteStateDetailsCard info={info} node={node} />;
+        }
+        case 'updatevotestateswitch': {
+            const info = create(parsedInfo.info, UpdateVoteStateInfo);
+            return <UpdateVoteStateSwitchDetailsCard info={info} node={node} />;
+        }
+        case 'compactupdatevotestate': {
+            const info = create(parsedInfo.info, UpdateVoteStateInfo);
+            return <CompactUpdateVoteStateDetailsCard info={info} node={node} />;
+        }
+        case 'compactupdatevotestateswitch': {
+            const info = create(parsedInfo.info, UpdateVoteStateInfo);
+            return <CompactUpdateVoteStateSwitchDetailsCard info={info} node={node} />;
+        }
+        case 'towersync': {
+            const info = create(parsedInfo.info, TowerSyncInfo);
+            return <TowerSyncDetailsCard info={info} node={node} />;
+        }
+        case 'towersyncswitch': {
+            const info = create(parsedInfo.info, TowerSyncInfo);
+            return <TowerSyncSwitchDetailsCard info={info} node={node} />;
+        }
+        case 'auctioncreditsupdate': {
+            const info = create(parsedInfo.info, AuctionCreditsUpdateInfo);
+            return <AuctionCreditsUpdateDetailsCard info={info} node={node} />;
+        }
+        case 'withdraw': {
+            const info = create(parsedInfo.info, WithdrawInfo);
+            return <WithdrawDetailsCard info={info} node={node} />;
+        }
+        case 'updateValidatorIdentity': {
+            const info = create(parsedInfo.info, UpdateValidatorIdentityInfo);
+            return <UpdateValidatorIdentityDetailsCard info={info} node={node} />;
+        }
+        case 'updateCommission': {
+            const info = create(parsedInfo.info, UpdateCommissionInfo);
+            return <UpdateCommissionDetailsCard info={info} node={node} />;
+        }
+        case 'updateCommissionBps': {
+            const info = create(parsedInfo.info, UpdateCommissionBpsInfo);
+            return <UpdateCommissionBpsDetailsCard info={info} node={node} />;
+        }
+        case 'updateCommissionCollector': {
+            const info = create(parsedInfo.info, UpdateCommissionCollectorInfo);
+            return <UpdateCommissionCollectorDetailsCard info={info} node={node} />;
+        }
+        case 'depositDelegatorRewards': {
+            const info = create(parsedInfo.info, DepositDelegatorRewardsInfo);
+            return <DepositDelegatorRewardsDetailsCard info={info} node={node} />;
+        }
+        default:
+            return <UnknownDetailsCard node={node} />;
     }
 }

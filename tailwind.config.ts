@@ -53,7 +53,6 @@ export const dkColors = {
     'rainbow-5': '#1dd79b',
     'popover-bg': '#1A1A1A',
     'popover-border': 'rgba(255,255,255,0.1)',
-    'card-outline-dark': '#111',
     'input-placeholder-dark': '#ccc',
 };
 
@@ -114,6 +113,8 @@ const config: Config = {
                 // TODO: replace hex with OKLCH.
                 dark: {
                     accent: '#1dd79b',
+                    // Hover shade for accent-colored interactive text, matching the global `a:hover` (styles.css).
+                    'accent-hover': '#2b8a6e',
                     background: '#141816',
                     border: '#282d2b',
                     foreground: '#e5ebe9',
@@ -132,6 +133,7 @@ const config: Config = {
                     600: 'oklch(46.048% 0.0207 163.91)',
                     700: 'oklch(38.258% 0.0166 166.31)',
                     800: 'oklch(30.098% 0.01205 160.58)',
+                    850: 'oklch(25.7% 0.0096 162)', // navbar background — midpoint between 800 and 900
                     900: 'oklch(21.275% 0.00721 164.22)',
                     950: 'oklch(14.676% 0.004 164.84)',
                 },
@@ -146,6 +148,7 @@ const config: Config = {
                     600: 'oklch(49.437% 0.02229 184.23)',
                     700: 'oklch(41.81% 0.01838 180.95)',
                     800: 'oklch(33.501% 0.01351 189.14)',
+                    850: 'oklch(29.238% 0.01121 186.82)',
                     900: 'oklch(24.975% 0.0089 184.49)',
                     950: 'oklch(18.651% 0.00656 178.83)',
                 },
@@ -201,17 +204,37 @@ const config: Config = {
                     from: { opacity: '0' },
                     to: { opacity: '1' },
                 },
+                // Bottom-sheet drawer: slide up on open, down on close.
+                'drawer-in': {
+                    from: { transform: 'translateY(100%)' },
+                    to: { transform: 'translateY(0)' },
+                },
+                'drawer-out': {
+                    from: { transform: 'translateY(0)' },
+                    to: { transform: 'translateY(100%)' },
+                },
+                // One-shot green blink over a copy tile the moment the copy lands.
+                'copy-flash': {
+                    '0%': { backgroundColor: 'rgba(29, 215, 155, 0.45)', borderColor: '#1dd79b' },
+                    '100%': { backgroundColor: 'transparent', borderColor: 'transparent' },
+                },
             },
             animation: {
+                'copy-flash': 'copy-flash 0.6s ease-out',
+                'drawer-in': 'drawer-in 0.15s ease-out',
+                'drawer-out': 'drawer-out 0.125s ease-in forwards',
                 'dropdown-menu': 'dropdown-menu 0.15s',
             },
         },
 
         screens: {
-            'max-sm': getScreenDim('sm', -1),
-            'max-md': getScreenDim('md', -1),
+            // Tailwind reads a string screen as min-width, so a max-width screen needs the object form.
+            'max-sm': { max: getScreenDim('sm', 0) },
+            'max-md': { max: getScreenDim('md', 0) },
             xxs: getScreenDim('xxs'),
-            xs: getScreenDim('xs'),
+            // Flat (no +1): the navbar's rest insets below sm are arithmetic for a 375px row, and a pixel
+            // up would drop an iPhone at 375 to the 320 numbers. Also keeps CSS in step with useBreakpoint.
+            xs: getScreenDim('xs', 0),
             sm: getScreenDim('sm'),
             md: getScreenDim('md'),
             lg: getScreenDim('lg'),

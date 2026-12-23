@@ -1,11 +1,19 @@
 'use client';
 
+import { getOwn } from '@shared/lib/object';
 import { type ReactNode, useEffect, useState } from 'react';
 import { CheckCircle, Copy, Loader, XCircle } from 'react-feather';
 
 import { type CopyState, useCopyToClipboard } from '@/app/shared/lib/useCopyToClipboard';
 
-export function Copyable({ text, children }: { text: string | null; children?: ReactNode }) {
+type CopyableProps = {
+    text: string | null;
+    children?: ReactNode;
+};
+
+// Inline copy affordance: a small glyph that sits next to `children`. For a standalone labeled copy
+// button (e.g. drawer footer actions) use `CopyButton` instead.
+export function Copyable({ text, children }: CopyableProps) {
     const [clipboardState, copy] = useCopyToClipboard(1000);
     const [loading, setLoading] = useState(false);
 
@@ -38,7 +46,7 @@ export function Copyable({ text, children }: { text: string | null; children?: R
     };
 
     function CopyIcon() {
-        return copyStrategy[state] || null;
+        return getOwn(copyStrategy, state) || null;
     }
 
     let textColor = '';

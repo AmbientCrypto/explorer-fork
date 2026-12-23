@@ -3,7 +3,7 @@
 import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
 import React from 'react';
 
-import { type NavigationTab } from '@/app/shared/ui/navigation-tabs/model/types';
+import type { NavigationTab } from '@/app/shared/ui/navigation-tabs/model/types';
 
 import { BaseNavigationTabs } from './BaseNavigationTabs';
 
@@ -11,10 +11,12 @@ type NavigationTabsProps = {
     buildHref: (path: string) => string;
     children?: React.ReactNode;
     className?: string;
+    /** Pin the tab bar to the top with a shadow on stuck (see BaseNavigationTabs `sticky`). */
+    sticky?: boolean;
     tabs: NavigationTab[];
 };
 
-export function NavigationTabs({ buildHref, tabs, children, className }: NavigationTabsProps) {
+export function NavigationTabs({ buildHref, tabs, children, className, sticky }: NavigationTabsProps) {
     const segment = useSelectedLayoutSegment();
     const activeValue = segment ?? '';
     const router = useRouter();
@@ -33,6 +35,7 @@ export function NavigationTabs({ buildHref, tabs, children, className }: Navigat
             onSelectChange={onSelectChange}
             buildHref={buildHref}
             className={className}
+            sticky={sticky}
         >
             {children}
         </BaseNavigationTabs>

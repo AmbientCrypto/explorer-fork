@@ -1,12 +1,18 @@
+import { getOwn } from '@shared/lib/object';
 import { PublicKey } from '@solana/web3.js';
 import { NextResponse } from 'next/server';
 import { is, number, type } from 'superstruct';
 
-import { NO_STORE_HEADERS } from '@/app/shared/lib/http-utils';
+import { isRetryableFetchError } from '@/app/shared/lib/errors';
+import { isTransientStatus } from '@/app/shared/lib/http-status';
+import {
+    CACHE_HEADERS,
+    ERROR_CACHE_HEADERS,
+    fetchUpstream,
+    isTimeoutError,
+    NO_STORE_HEADERS,
+} from '@/app/shared/lib/http-utils';
 import { Logger } from '@/app/shared/lib/logger';
-
-import { CACHE_HEADERS, ERROR_CACHE_HEADERS } from '../../config';
-import { fetchUpstream, isTimeoutError } from '../../upstream';
 
 const RugCheckResponseSchema = type({
     score_normalised: number(),
@@ -55,6 +61,11 @@ export async function GET(_request: Request, props: Params) {
 
             if (response.status === 429) {
                 Logger.warn('[api:rugcheck] Rate limit exceeded', { sentry: true });
+            } else if (isTransientStatus(response.status)) {
+                Logger.warn(`[api:rugcheck] Upstream returned ${response.status}`, {
+                    sentry: true,
+                    sentryExtras: { mintAddress },
+                });
             } else {
                 Logger.panic(new Error(`Rugcheck API error: ${response.status}`));
             }
@@ -67,6 +78,7 @@ export async function GET(_request: Request, props: Params) {
         const data = await response.json();
 
         if (!is(data, RugCheckResponseSchema)) {
+            Logger.warn('[api:rugcheck] Invalid response schema', { sentry: true, sentryExtras: { mintAddress } });
             return NextResponse.json(
                 { error: 'Invalid response from rugcheck API' },
                 { headers: NO_STORE_HEADERS, status: 502 },
@@ -76,10 +88,17 @@ export async function GET(_request: Request, props: Params) {
         return NextResponse.json({ score: data.score_normalised }, { headers: CACHE_HEADERS });
     } catch (error) {
         if (isTimeoutError(error)) {
-            Logger.warn('[api:rugcheck] Upstream request timed out', { mintAddress, sentry: true });
+            Logger.warn('[api:rugcheck] Upstream request timed out', { sentry: true, sentryExtras: { mintAddress } });
             return NextResponse.json(
                 { error: 'Upstream request timed out' },
                 { headers: ERROR_CACHE_HEADERS, status: 504 },
+            );
+        }
+        if (isRetryableFetchError(error)) {
+            Logger.warn('[api:rugcheck] Upstream connection failed', { sentry: true, sentryExtras: { mintAddress } });
+            return NextResponse.json(
+                { error: 'Upstream connection failed' },
+                { headers: ERROR_CACHE_HEADERS, status: 502 },
             );
         }
         Logger.panic(error instanceof Error ? error : new Error('Failed to fetch rugcheck data'));
@@ -104,7 +123,7 @@ async function getNoDataStatus(response: Response): Promise<NoDataStatusCode | u
     if (response.status === 404) return 404;
     if (response.status !== 400) return undefined;
     const error = await getErrorMessage(response);
-    if (error) return RUGCHECK_NO_DATA_ERRORS[error];
+    if (error) return getOwn(RUGCHECK_NO_DATA_ERRORS, error);
     return undefined;
 }
 

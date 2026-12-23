@@ -47,7 +47,7 @@ export function BaseReceipt({
 
     return (
         <div className="w-full max-w-lg">
-            <div className="bg-outer-space-900">
+            <div className="border border-b-0 border-solid border-outer-space-800 bg-outer-space-900">
                 <Header date={date} />
                 <TransactionSection network={network} confirmationStatus={confirmationStatus} />
                 <TransfersTable transfers={transferRows} fee={fee} logoURI={logoURI} tokenHref={tokenHref} />
@@ -67,7 +67,7 @@ export function Header({
     date,
     title = 'Solana Receipt',
 }: {
-    date?: FormattedExtendedReceipt['date'];
+    date?: FormattedExtendedReceipt['date'] | undefined;
     title?: string;
 }) {
     return (
@@ -112,8 +112,8 @@ function TransfersTable({
 }: {
     transfers: TransferRow[];
     fee: FormattedExtendedReceipt['fee'];
-    logoURI?: string;
-    tokenHref?: string;
+    logoURI?: string | undefined;
+    tokenHref?: string | undefined;
 }) {
     return (
         <div>
@@ -161,8 +161,8 @@ function TransferRowItem({
 }: {
     index: number;
     row: TransferRow;
-    logoURI?: string;
-    tokenHref?: string;
+    logoURI?: string | undefined;
+    tokenHref?: string | undefined;
 }) {
     const { sender, receiver, amount, senderHref, receiverHref } = row;
     const senderDisplay = sender.domain ?? sender.truncated;
@@ -185,25 +185,31 @@ function TransferRowItem({
                                         alt="Token logo"
                                         height="16"
                                         width="16"
-                                        className="flex-shrink-0"
+                                        className="flex-shrink-0 rounded-full"
                                     />
                                 </a>
                             ) : (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={logoURI} alt="Token logo" height="16" width="16" className="flex-shrink-0" />
+                                <img
+                                    src={logoURI}
+                                    alt="Token logo"
+                                    height="16"
+                                    width="16"
+                                    className="flex-shrink-0 rounded-full"
+                                />
                             ))}
                         {amount.formatted} <span className="text-gray-400">{amount.unit}</span>
                     </span>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                    {amount.unit === 'SOL' ? `${amount.raw} lamports` : `${amount.raw} ${amount.unit}`}
+                    {amount.baseUnits} {amount.unit === 'SOL' ? 'lamports' : 'base units'}
                 </TooltipContent>
             </Tooltip>
         </div>
     );
 }
 
-function AddressCell({ address, display, href }: { address: string; display: string; href?: string }) {
+function AddressCell({ address, display, href }: { address: string; display: string; href?: string | undefined }) {
     return (
         <Tooltip>
             <TooltipTrigger asChild>
@@ -241,10 +247,10 @@ export function NoReceipt({
     message,
 }: {
     transactionPath: string;
-    timestamp?: number | null;
+    timestamp?: number | null | undefined;
     onViewTxClick?: () => void;
     onRedirect?: () => void;
-    message?: string;
+    message?: string | undefined;
 }) {
     const date = timestamp ? { timestamp: timestamp * 1000, utc: new Date(timestamp * 1000).toISOString() } : undefined;
     const [countdown, setCountdown] = useState(REDIRECT_COUNTDOWN);
@@ -264,7 +270,7 @@ export function NoReceipt({
             <BlurredCircle />
 
             <div className="w-full max-w-lg">
-                <div className="min-h-96 bg-outer-space-900">
+                <div className="min-h-96 border border-b-0 border-solid border-outer-space-800 bg-outer-space-900">
                     <Header date={date} title="No Receipt" />
                     <div className="p-6 text-sm text-gray-400">
                         <p className="m-0">
@@ -277,7 +283,7 @@ export function NoReceipt({
             </div>
 
             <Button size="sm" className="me-2" asChild>
-                <Link href={transactionPath} onClick={onViewTxClick}>
+                <Link href={transactionPath} {...(onViewTxClick && { onClick: onViewTxClick })}>
                     View transaction in Explorer
                 </Link>
             </Button>
@@ -286,7 +292,13 @@ export function NoReceipt({
 }
 
 export function Zigzag() {
-    return <div className="zigzag bg-outer-space-900 pb-6" />;
+    return (
+        // A border can't follow the masked zigzag edge, so a 1.4px drop-shadow traces it as the card's
+        // bottom outline; border-x carries the straight sides up to meet the section above.
+        <div className="[filter:drop-shadow(0_1.4px_0_theme(colors.outer-space.800))]">
+            <div className="zigzag border-x border-solid border-outer-space-800 bg-outer-space-900 pb-6" />
+        </div>
+    );
 }
 
 export function BlurredCircle() {

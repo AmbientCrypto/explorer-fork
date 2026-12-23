@@ -1,8 +1,3 @@
-import type { Meta, StoryObj } from '@storybook-config/types';
-import { expect, within } from 'storybook/test';
-
-import type { TransferRow } from '../../types';
-import { BaseReceipt, NoReceipt as NoReceiptComponent } from '../BaseReceipt';
 import {
     defaultReceipt,
     forBaseReceipt,
@@ -13,7 +8,12 @@ import {
     receiptTokenTransfer,
     receiptWithDomains,
     receiptWithMemo,
-} from './receipt-fixtures';
+} from '@features/receipt/__fixtures__/receipts';
+import type { Meta, StoryObj } from '@storybook-config/types';
+import { expect, within } from 'storybook/test';
+
+import type { TransferRow } from '../../types';
+import { BaseReceipt, NoReceipt as NoReceiptComponent } from '../BaseReceipt';
 
 const meta: Meta<typeof BaseReceipt> = {
     argTypes: {
@@ -59,19 +59,30 @@ export const WithDomainNames: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        expect(canvas.getByText('alex.sol')).toBeInTheDocument();
-        expect(canvas.getByText('bob.sol')).toBeInTheDocument();
+        expect(canvas.getByText('alex.sns')).toBeInTheDocument();
+        expect(canvas.getByText('bob.sns')).toBeInTheDocument();
     },
 };
 
-export const TokenTransfer: Story = {
+export const TokenTransfer = {
     args: {
         data: forBaseReceipt(receiptTokenTransfer, { tokenHref: 'https://example.com/token' }),
     },
+    play: async ({ canvasElement }) => {
+        const logo = within(canvasElement).getByAltText<HTMLImageElement>('Token logo');
+        expect(parseFloat(getComputedStyle(logo).borderRadius)).toBeGreaterThanOrEqual(logo.width / 2);
+    },
+} satisfies Story;
+
+export const TokenTransferWithoutTokenLink: Story = {
+    args: {
+        data: forBaseReceipt(receiptTokenTransfer),
+    },
+    play: TokenTransfer.play,
 };
 
 const multiTransferRows: TransferRow[] = Array.from({ length: 7 }, (_, i) => ({
-    amount: { formatted: '0.00203928', raw: 203928, unit: 'SOL' },
+    amount: { baseUnits: '203928', formatted: '0.00203928', raw: 203928, unit: 'SOL' },
     receiver: {
         address: '3mMgoF7M6k2xYkNmS4mQv6m4RqB9QeW1jH5AaEpPxYr',
         truncated: '3mMg...oF7M',

@@ -14,6 +14,8 @@ const CACHE_HEADERS = {
 
 // Resolve IDLs with a few retries. The RPC itself is reliable, but resolving a large IDL through the
 // server runtime occasionally premature-closes the response body; a fresh client per attempt clears it.
+// That is why this constructs its own client rather than taking the shared one from `getRpc` — reusing
+// the cached client would retry through the transport that just failed.
 async function resolveProgramIdlsWithRetry(
     url: string,
     programId: Address,
@@ -69,7 +71,7 @@ export async function GET(request: Request) {
     const context = { cluster: clusterProp, programAddress };
 
     try {
-        const { anchorIdl, anchorIdlAddress, programMetadataIdl, programMetadataIdlAddress } =
+        const { anchorIdl, anchorIdlAddress, programMetadataIdl, programMetadataIdlAddress, programMetadataIdlUrl } =
             await resolveProgramIdlsWithRetry(url, programId);
 
         const idls = {
@@ -77,6 +79,7 @@ export async function GET(request: Request) {
             anchorAddress: anchorIdlAddress,
             programMetadata: programMetadataIdl,
             programMetadataAddress: programMetadataIdlAddress,
+            programMetadataUrl: programMetadataIdlUrl,
         };
         return NextResponse.json({ idls }, { headers: CACHE_HEADERS, status: 200 });
     } catch (error) {

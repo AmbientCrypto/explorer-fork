@@ -1,6 +1,8 @@
 import { RewardsCard } from '@components/account/RewardsCard';
-import getReadableTitleFromAddress, { AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
-import { Metadata } from 'next/types';
+import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
+import type { Metadata } from 'next/types';
+
+import { AddressTabContent } from '@/app/address/[address]/AddressTabContent';
 
 type Props = Readonly<{
     params: Promise<{
@@ -19,5 +21,9 @@ export async function generateMetadata(props: AddressPageMetadataProps): Promise
 export default async function BlockRewardsPage(props: Props) {
     const { address } = await props.params;
 
-    return <RewardsCard address={address} />;
+    return (
+        <AddressTabContent>
+            <RewardsCard address={address} />
+        </AddressTabContent>
+    );
 }

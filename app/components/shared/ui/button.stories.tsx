@@ -5,6 +5,8 @@ import { ArrowRight, Check, ChevronDown, Download, ExternalLink, RefreshCw, X } 
 import { expect, within } from 'storybook/test';
 
 import { Button, buttonVariants } from './button';
+import { IconButton } from './icon-button';
+import { TileButton } from './tile-button';
 
 type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>['size']>;
 type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
@@ -18,12 +20,22 @@ const twVariantOptions = [
     'ghost',
     'link',
     'outline',
+    'quiet',
     'secondary',
 ] as const satisfies readonly ButtonVariant[];
 
 type TwVariant = (typeof twVariantOptions)[number];
 
-const sizeOptions = ['default', 'sm', 'lg', 'icon', 'compact'] as const satisfies readonly ButtonSize[];
+const sizeOptions = [
+    'default',
+    'sm',
+    'lg',
+    'icon',
+    'icon-sm',
+    'compact',
+    'tile',
+    'toolbar',
+] as const satisfies readonly ButtonSize[];
 
 // Dashkit migration shim — emits raw Bootstrap `.btn` + `.btn-<variant>` classes via `ui="dashkit"`.
 // Stays until consumers migrate to the OKLCH-flavored `ui="tw"` surface.
@@ -48,6 +60,7 @@ const twVariantIcons: Record<TwVariant, typeof Check | typeof X | typeof Downloa
     ghost: ArrowRight,
     link: ArrowRight,
     outline: Download,
+    quiet: Download,
     secondary: Check,
 };
 
@@ -94,11 +107,30 @@ export const AllVariants: Story = {
 export const AllSizes: Story = {
     render: () => (
         <div className="flex items-center gap-4">
-            {sizeOptions.map(size => (
-                <Button key={size} size={size}>
-                    {size === 'icon' ? <Check /> : `Size ${size}`}
-                </Button>
-            ))}
+            {sizeOptions.map(size => {
+                if (size === 'icon') {
+                    return <IconButton key={size} aria-label="Confirm" icon={<Check />} />;
+                }
+                if (size === 'icon-sm') {
+                    return (
+                        <Button key={size} size={size} aria-label="Confirm">
+                            <Check />
+                        </Button>
+                    );
+                }
+                if (size === 'tile') {
+                    return (
+                        <TileButton key={size} icon={<Check />}>
+                            Tile
+                        </TileButton>
+                    );
+                }
+                return (
+                    <Button key={size} size={size}>
+                        Size {size}
+                    </Button>
+                );
+            })}
         </div>
     ),
 };
@@ -120,6 +152,7 @@ export const WithIcons: Story = {
             ghost: { icon: ArrowRight, label: 'Continue', position: 'right' },
             link: { icon: ArrowRight, label: 'Continue', position: 'right' },
             outline: { icon: Download, label: 'Download', position: 'right' },
+            quiet: { icon: Download, label: 'Download' },
             secondary: { icon: Check, label: 'Success' },
         };
 
@@ -157,11 +190,7 @@ export const IconOnly: Story = {
         <div className="flex flex-wrap gap-4">
             {twVariantOptions.map(variant => {
                 const Icon = twVariantIcons[variant];
-                return (
-                    <Button key={variant} size="icon" variant={variant}>
-                        <Icon />
-                    </Button>
-                );
+                return <IconButton key={variant} aria-label={variant} variant={variant} icon={<Icon />} />;
             })}
         </div>
     ),
@@ -173,8 +202,12 @@ export const VariantsBySize: Story = {
             compact: 'Compact',
             default: 'Default',
             icon: 'Icon',
+            'icon-sm': 'Icon small',
+            inline: 'Inline',
             lg: 'Large',
             sm: 'Small',
+            tile: 'Tile',
+            toolbar: 'Toolbar',
         };
 
         return (
@@ -185,9 +218,33 @@ export const VariantsBySize: Story = {
                         <div className="flex flex-wrap gap-4">
                             {twVariantOptions.map(variant => {
                                 const Icon = twVariantIcons[variant];
+                                if (size === 'icon') {
+                                    return (
+                                        <IconButton
+                                            key={variant}
+                                            aria-label={variant}
+                                            variant={variant}
+                                            icon={<Icon />}
+                                        />
+                                    );
+                                }
+                                if (size === 'icon-sm') {
+                                    return (
+                                        <Button key={variant} size={size} variant={variant} aria-label={variant}>
+                                            <Icon />
+                                        </Button>
+                                    );
+                                }
+                                if (size === 'tile') {
+                                    return (
+                                        <TileButton key={variant} variant={variant} icon={<Icon />}>
+                                            {variant}
+                                        </TileButton>
+                                    );
+                                }
                                 return (
                                     <Button key={variant} size={size} variant={variant}>
-                                        {size === 'icon' ? <Icon /> : variant}
+                                        {variant}
                                     </Button>
                                 );
                             })}
@@ -283,7 +340,7 @@ export const DashkitWithIcons: Story = {
 };
 
 // Mirrors the legacy `btn-group-toggle` pattern used for view-mode toggles in card headers
-// (e.g. ProgramLogSection / ProgramEventsCard "Raw"). `active` toggles the pressed state on `btn-black`.
+// (e.g. the ProgramLogSection "Raw"). `active` toggles the pressed state on `btn-black`.
 function DashkitToggleDemo() {
     const [showRaw, setShowRaw] = useState(false);
     return (
@@ -347,6 +404,25 @@ export const DashkitSolidWarningDanger: Story = {
                     {variant}
                 </Button>
             ))}
+        </div>
+    ),
+};
+
+export const DashkitDashed: Story = {
+    name: 'Dashkit / Dashed',
+    play: async ({ canvasElement }) => {
+        for (const button of within(canvasElement).getAllByRole('button')) {
+            await expect(button.className).toContain('border-dashed');
+        }
+    },
+    render: () => (
+        <div className="flex flex-wrap gap-4">
+            <Button ui="dashkit" variant="white" size="sm" dashed>
+                white
+            </Button>
+            <Button ui="dashkit" variant="black" size="sm" active dashed>
+                black active
+            </Button>
         </div>
     ),
 };

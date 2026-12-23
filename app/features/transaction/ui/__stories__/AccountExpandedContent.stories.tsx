@@ -1,12 +1,19 @@
+/* eslint-disable no-restricted-syntax -- storybook play functions use RegExp for pattern matching */
+import { gen } from '@__fixtures__/gen';
+import { makeAccount } from '@entities/account/__fixtures__/account';
 import { PublicKey, SystemProgram } from '@solana/web3.js';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { nextjsParameters, withClusterAccountsAndTokenInfo } from '@storybook-config/decorators';
+import { withAccountsState, withClusterAndAccounts } from '@storybook-config/decorators';
 import { expect, within } from 'storybook/test';
+
+import { FetchStatus } from '@/app/providers/cache';
+import { MAINNET_BETA_URL } from '@/app/utils/cluster';
 
 import { AccountExpandedContent } from '../AccountExpandedContent';
 
 const SYSTEM_PROGRAM_ADDRESS = SystemProgram.programId.toBase58();
 const UNKNOWN_ADDRESS = new PublicKey('So11111111111111111111111111111111111111112').toBase58();
+const SIZED_ADDRESS = gen.address(1);
 
 const meta: Meta<typeof AccountExpandedContent> = {
     args: {
@@ -14,10 +21,7 @@ const meta: Meta<typeof AccountExpandedContent> = {
         enabled: true,
     },
     component: AccountExpandedContent,
-    decorators: [withClusterAccountsAndTokenInfo],
-    parameters: {
-        ...nextjsParameters,
-    },
+    decorators: [withClusterAndAccounts],
     tags: ['autodocs', 'test'],
     title: 'Features/Transaction/AccountExpandedContent',
 };
@@ -76,15 +80,48 @@ export const FlatLayout: Story = {
     },
 };
 
-export const WithAccountInfo: Story = {
+export const WithAccountSize: Story = {
     args: {
-        accountInfo: { data: new Uint8Array(0), size: 1024 },
-        address: SYSTEM_PROGRAM_ADDRESS,
+        address: SIZED_ADDRESS,
         enabled: true,
     },
+    decorators: [
+        withAccountsState({
+            entries: {
+                [SIZED_ADDRESS]: {
+                    data: makeAccount({ pubkey: new PublicKey(SIZED_ADDRESS), space: 1024 }),
+                    status: FetchStatus.Fetched,
+                },
+            },
+            url: MAINNET_BETA_URL,
+        }),
+    ],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         expect(canvas.getByText('Assigned Program Id')).toBeInTheDocument();
         expect(canvas.getByText('1,024 byte(s)')).toBeInTheDocument();
+    },
+};
+
+export const EmptyAccount: Story = {
+    args: {
+        address: SIZED_ADDRESS,
+        enabled: true,
+    },
+    decorators: [
+        withAccountsState({
+            entries: {
+                [SIZED_ADDRESS]: {
+                    data: makeAccount({ pubkey: new PublicKey(SIZED_ADDRESS), space: 0 }),
+                    status: FetchStatus.Fetched,
+                },
+            },
+            url: MAINNET_BETA_URL,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        expect(canvas.getByText('0 byte(s)')).toBeInTheDocument();
+        expect(canvas.queryByRole('button', { name: /byte\(s\)/ })).not.toBeInTheDocument();
     },
 };

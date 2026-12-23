@@ -1,18 +1,20 @@
+import { getOwn } from '@shared/lib/object';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
-import { cn } from '@/app/components/shared/utils';
+import { cnPrefixed } from '@/app/components/shared/utils';
 
 // `ui` picks the visual lineage. Default is "tw" since most consumers already use Tailwind — pass ui="dashkit" explicitly when migrating Bootstrap `.card*` callsites; the "dashkit" branch + dk-* tokens get deleted once migration completes.
 type UI = 'dashkit' | 'tw';
 
 const cardVariants = cva(['relative flex min-w-0 flex-col break-words'], {
     compoundVariants: [
+        { class: 'mb-6', marginBottom: 'default', ui: 'dashkit' },
         { class: 'px-6 py-2.5', ui: 'tw', variant: 'default' },
         { class: 'px-3 py-2', ui: 'tw', variant: 'narrow' },
         { class: '', ui: 'tw', variant: 'tight' },
     ],
-    defaultVariants: { flex: 'default', ui: 'tw', variant: 'default' },
+    defaultVariants: { flex: 'default', marginBottom: 'default', ui: 'tw', variant: 'default' },
     variants: {
         flex: {
             default: '',
@@ -20,12 +22,12 @@ const cardVariants = cva(['relative flex min-w-0 flex-col break-words'], {
         },
         // Override the implicit margin-bottom that `ui="dashkit"` ships with.
         marginBottom: {
+            default: '',
             none: 'mb-0',
             sm: 'mb-2',
         },
         ui: {
-            dashkit:
-                'mb-6 rounded-lg border border-solid border-dk-card-outline-dark bg-dk-gray-800-dark shadow-dk-card',
+            dashkit: 'rounded-lg border border-solid border-outer-space-800 bg-dk-gray-800-dark shadow-dk-card',
             tw: 'rounded-xl border border-solid border-heavy-metal-950 bg-heavy-metal-800 text-neutral-200',
         },
         // Card-level padding; only meaningful when ui="tw" (matches the legacy OKLCH Card's `variant` prop).
@@ -42,17 +44,26 @@ export interface BaseCardProps extends React.HTMLAttributes<HTMLDivElement>, Var
 
 const BaseCard = React.forwardRef<HTMLDivElement, BaseCardProps>(
     ({ className, flex, marginBottom, ui, variant, ...props }, ref) => (
-        <div ref={ref} className={cn(cardVariants({ flex, marginBottom, ui, variant }), className)} {...props} />
+        <div
+            ref={ref}
+            className={cnPrefixed(cardVariants({ flex, marginBottom, ui, variant }), className)}
+            {...props}
+        />
     ),
 );
 BaseCard.displayName = 'BaseCard';
 
+// Density is a variant because `cnPrefixed` does not remove `px-dk-4` when a class name sets `p-*`.
 const headerVariants = cva([], {
-    defaultVariants: { ui: 'tw' },
+    compoundVariants: [
+        { class: 'h-[60px] items-center px-dk-4 py-3', density: 'default', ui: 'dashkit' },
+        { class: 'items-baseline p-3', density: 'compact', ui: 'dashkit' },
+    ],
+    defaultVariants: { density: 'default', ui: 'tw' },
     variants: {
+        density: { compact: '', default: '' },
         ui: {
-            dashkit:
-                'flex h-[60px] items-center border-0 border-b border-solid border-dark-border px-dk-4 py-3 [&>:first-child]:flex-1',
+            dashkit: 'flex border-0 border-b border-solid border-dark-border [&>:first-child]:flex-1',
             tw: 'flex flex-col space-y-1.5 p-6',
         },
     },
@@ -62,9 +73,13 @@ interface UIPropOverride {
     ui?: UI;
 }
 
-const BaseCardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & UIPropOverride>(
-    ({ className, ui, ...props }, ref) => (
-        <div ref={ref} className={cn(headerVariants({ ui: ui }), className)} {...props} />
+type BaseCardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
+    UIPropOverride &
+    Pick<VariantProps<typeof headerVariants>, 'density'>;
+
+const BaseCardHeader = React.forwardRef<HTMLDivElement, BaseCardHeaderProps>(
+    ({ className, density, ui, ...props }, ref) => (
+        <div ref={ref} className={cnPrefixed(headerVariants({ density, ui }), className)} {...props} />
     ),
 );
 BaseCardHeader.displayName = 'BaseCardHeader';
@@ -81,7 +96,7 @@ const bodyVariants = cva([], {
 
 const BaseCardBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & UIPropOverride>(
     ({ className, ui, ...props }, ref) => (
-        <div ref={ref} className={cn(bodyVariants({ ui: ui }), className)} {...props} />
+        <div ref={ref} className={cnPrefixed(bodyVariants({ ui }), className)} {...props} />
     ),
 );
 BaseCardBody.displayName = 'BaseCardBody';
@@ -98,7 +113,7 @@ const footerVariants = cva([], {
 
 const BaseCardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & UIPropOverride>(
     ({ className, ui, ...props }, ref) => (
-        <div ref={ref} className={cn(footerVariants({ ui: ui }), className)} {...props} />
+        <div ref={ref} className={cnPrefixed(footerVariants({ ui }), className)} {...props} />
     ),
 );
 BaseCardFooter.displayName = 'BaseCardFooter';
@@ -141,8 +156,11 @@ interface BaseCardTitleProps extends React.HTMLAttributes<HTMLElement>, UIPropOv
 const BaseCardTitle = React.forwardRef<HTMLElement, BaseCardTitleProps>(
     ({ as = 'div', className, ui, ...props }, ref) => {
         const Element = as as React.ElementType;
-        const sizeClass = ui === 'dashkit' ? dashkitTitleSizeByAs[as] : '';
-        return <Element ref={ref} className={cn(titleVariants({ ui: ui }), sizeClass, className)} {...props} />;
+        // TODO: fold `sizeClass` into `titleVariants` as an `as` variant (a compound variant keyed on
+        // `ui: 'dashkit'` + `as`) so the dashkit size token is part of the CVA config instead of a
+        // separate class passed alongside it.
+        const sizeClass = ui === 'dashkit' ? getOwn(dashkitTitleSizeByAs, as) : '';
+        return <Element ref={ref} className={cnPrefixed(titleVariants({ ui }), sizeClass, className)} {...props} />;
     },
 );
 BaseCardTitle.displayName = 'BaseCardTitle';
@@ -150,7 +168,7 @@ BaseCardTitle.displayName = 'BaseCardTitle';
 // OKLCH-only sub-component; no dashkit equivalent so it renders the same in both UIs.
 const BaseCardDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
     ({ className, ...props }, ref) => (
-        <div ref={ref} className={cn('text-sm text-neutral-500', className)} {...props} />
+        <div ref={ref} className={cnPrefixed('text-sm text-neutral-500', className)} {...props} />
     ),
 );
 BaseCardDescription.displayName = 'BaseCardDescription';

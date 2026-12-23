@@ -1,33 +1,18 @@
-import { PublicKey, VersionedMessage } from '@solana/web3.js';
-import base58 from 'bs58';
+import { getBase58Encoder } from '@solana/kit';
+import { PublicKey } from '@solana/web3.js';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
-import { AlertCircle } from 'react-feather';
 
-import { Button } from '@/app/components/shared/ui/button';
 import { Logger } from '@/app/shared/lib/logger';
-import { MIN_MESSAGE_LENGTH, parseTransactionBytes } from '@/app/shared/lib/parse-transaction-bytes';
-import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '@/app/shared/ui/Card';
-import { FormControl } from '@/app/shared/ui/FormControl';
-import { TabsContent, TabsList, TabsTrigger } from '@/app/shared/ui/Tabs';
+import { MIN_MESSAGE_LENGTH } from '@/app/shared/lib/parse-transaction-bytes';
 
-import type { InspectorData } from './InspectorPage';
+import { BaseInspectorInput } from './BaseInspectorInput';
+import { decodeInspectorInput, type InspectorData } from './inspector-data';
+import { InspectorInstructions } from './InspectorInstructions';
+
+const BASE58_ENCODER = getBase58Encoder();
 
 export { MIN_MESSAGE_LENGTH };
-
-function getTransactionDataFromUserSuppliedBytes(bytes: Uint8Array): {
-    message: VersionedMessage;
-    rawMessage: Uint8Array;
-    signatures?: (string | undefined)[];
-} {
-    const { messageBytes, signatures } = parseTransactionBytes(bytes);
-    const message = VersionedMessage.deserialize(messageBytes);
-    return {
-        message,
-        rawMessage: messageBytes,
-        ...(signatures ? { signatures } : undefined),
-    };
-}
 
 function parseAccountAddresses(input: string): string[] {
     // Split by commas, newlines, or spaces and filter out empty strings
@@ -40,115 +25,24 @@ function parseAccountAddresses(input: string): string[] {
     );
 }
 
-type TabData = {
-    id: string;
-    label: string;
-    content: React.ReactNode;
-};
-
-function TabInstructions() {
-    const [activeTab, setActiveTab] = React.useState('cli');
-
-    const tabs: TabData[] = [
-        {
-            content: (
-                <div className="p-3">
-                    Use <code>--dump-transaction-message</code> flag
-                </div>
-            ),
-            id: 'cli',
-            label: 'CLI',
-        },
-        {
-            content: (
-                <div className="p-3">
-                    Add <code>base64</code> crate dependency and{' '}
-                    <code>println!(&quot;{}&quot;, base64::encode(&transaction.message_data()));</code>
-                </div>
-            ),
-            id: 'rust',
-            label: 'Rust',
-        },
-        {
-            content: (
-                <div className="p-3">
-                    <div className="mb-3">
-                        <div className="mb-1.5 underline">@solana/web3.js &lt; 2.0.0</div>
-                        <div className="mb-1.5">
-                            <div className="mb-[3px]">Legacy Transaction:</div>
-                            <code>console.log(tx.serializeMessage().toString(&quot;base64&quot;));</code>
-                        </div>
-                        <div>
-                            <div className="mb-[3px]">Versioned Transaction:</div>
-                            <code>console.log(Buffer.from(tx.serialize()).toString(&quot;base64&quot;));</code>
-                        </div>
-                    </div>
-                    <div>
-                        <div className="mb-1.5 underline">@solana/web3.js &gt;= 2.0.0</div>
-                        <div>
-                            <div className="mb-[3px]">Legacy Transaction:</div>
-                            <code>console.log(getBase64EncodedWireTransaction(tx));</code>
-                        </div>
-                    </div>
-                </div>
-            ),
-            id: 'ts',
-            label: 'TypeScript',
-        },
-        {
-            content: (
-                <div className="p-3">
-                    Add <code>vault_transaction</code> from{' '}
-                    <code>https://app.squads.so/squads/&lt;squad_id&gt;/transactions/&lt;vault_transaction&gt;</code>
-                </div>
-            ),
-            id: 'squads',
-            label: 'Squads',
-        },
-    ];
-
-    return (
-        <div>
-            <TabsList>
-                {tabs.map(tab => (
-                    <TabsTrigger
-                        key={tab.id}
-                        active={activeTab === tab.id}
-                        // master used `me-3 nav-link` (no nav-item margins): 0.75rem trailing gap only
-                        className="ml-0 mr-3"
-                        onClick={() => setActiveTab(tab.id)}
-                    >
-                        {tab.label}
-                    </TabsTrigger>
-                ))}
-            </TabsList>
-            <div>
-                {tabs.map(tab => (
-                    <TabsContent key={tab.id} active={activeTab === tab.id}>
-                        {tab.content}
-                    </TabsContent>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 export function RawInput({
     value,
     setTransactionData,
 }: {
-    value?: string;
+    value?: string | undefined;
     setTransactionData: (param: InspectorData | undefined) => void;
 }) {
     const rawInput = React.useRef<HTMLTextAreaElement>(null);
     const [error, setError] = React.useState<string>();
     const [rows, setRows] = React.useState(3);
+    const [hasValue, setHasValue] = React.useState(false);
     const currentPathname = usePathname();
     const currentSearchParams = useSearchParams();
     const router = useRouter();
 
     const onInput = React.useCallback(() => {
         const input = rawInput.current?.value;
+        setHasValue(Boolean(input));
         if (!input) {
             setError(undefined);
             return;
@@ -174,16 +68,17 @@ export function RawInput({
         // First try to parse as an account address
         try {
             const accounts = parseAccountAddresses(input);
-            if (accounts.length > 0) {
+            const account = accounts[0];
+            if (account !== undefined) {
                 if (accounts.length > 1) {
                     setError('Please provide only one account address');
                     return;
                 }
 
                 // Necessary to validate the account address
-                new PublicKey(accounts[0]);
+                new PublicKey(account);
 
-                setTransactionData({ account: accounts[0] });
+                setTransactionData({ account });
                 setError(undefined);
                 return;
             }
@@ -193,7 +88,7 @@ export function RawInput({
 
         try {
             // Try base58 decode, use result as Uint8Array
-            buffer = new Uint8Array(base58.decode(input));
+            buffer = new Uint8Array(BASE58_ENCODER.encode(input));
         } catch (_err) {
             // If base58 fails, try base64
             try {
@@ -209,7 +104,7 @@ export function RawInput({
             if (buffer.length < MIN_MESSAGE_LENGTH) {
                 throw new Error('Input is not long enough to be a valid transaction message.');
             }
-            const transactionData = getTransactionDataFromUserSuppliedBytes(buffer);
+            const transactionData = decodeInspectorInput(buffer);
             setTransactionData(transactionData);
             setError(undefined);
         } catch (err) {
@@ -220,6 +115,7 @@ export function RawInput({
     const clearInput = React.useCallback(() => {
         if (rawInput.current) {
             rawInput.current.value = '';
+            setHasValue(false);
             setError(undefined);
             setTransactionData(undefined);
         }
@@ -235,6 +131,10 @@ export function RawInput({
     }, [currentSearchParams, router, currentPathname, setTransactionData]);
 
     React.useEffect(() => {
+        rawInput.current?.focus({ preventScroll: true });
+    }, []);
+
+    React.useEffect(() => {
         const input = rawInput.current;
         if (input && value) {
             input.value = value;
@@ -244,40 +144,20 @@ export function RawInput({
 
     const placeholder = 'Paste a raw base58/base64 encoded transaction message or Squads vault transaction account';
     return (
-        <Card ui="dashkit">
-            <CardHeader ui="dashkit">
-                <div className="flex items-center justify-between">
-                    <CardTitle as="h3" ui="dashkit">
-                        Inspector Input
-                    </CardTitle>
-                    <Button ui="dashkit" variant="white" size="sm" onClick={clearInput} type="button">
-                        Clear
-                    </Button>
-                </div>
-            </CardHeader>
-            <CardBody ui="dashkit">
-                <FormControl variant="flush-auto" className="font-mono">
-                    <textarea
-                        rows={rows}
-                        onInput={onInput}
-                        ref={rawInput}
-                        placeholder={placeholder}
-                        name="tx-inspector-input"
-                    />
-                </FormControl>
-                <div className="flex items-center">
-                    {error && (
-                        <>
-                            <AlertCircle className="mr-1.5 text-dk-warning-on-dark" size={14} aria-hidden />
-                            <span className="text-dk-warning-on-dark">{error}</span>
-                        </>
-                    )}
-                </div>
-            </CardBody>
-            <CardFooter ui="dashkit">
-                <h3>Instructions</h3>
-                <TabInstructions />
-            </CardFooter>
-        </Card>
+        <>
+            <BaseInspectorInput
+                ref={rawInput}
+                rows={rows}
+                onInput={onInput}
+                onClear={clearInput}
+                hasValue={hasValue}
+                error={error}
+                placeholder={placeholder}
+                name="tx-inspector-input"
+            />
+            <section className="flex flex-col pb-9">
+                <InspectorInstructions />
+            </section>
+        </>
     );
 }

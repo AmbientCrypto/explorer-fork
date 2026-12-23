@@ -1,17 +1,7 @@
-import { EVerificationSource, VerificationSource } from '../../lib/types';
+import { EVerificationSource, type VerificationSource } from '../../lib/types';
 import { ERiskLevel } from '../../model/use-rugcheck';
-import { TokenVerificationResult } from '../../model/use-verification-sources';
 
 const MOCK_ADDRESS = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-
-export const mockBlupryntSource = (overrides?: Partial<VerificationSource>): VerificationSource => ({
-    applyUrl: 'https://verified.bluprynt.com/assets/new',
-    isVerificationFound: true,
-    name: EVerificationSource.Bluprynt,
-    url: `https://verified.bluprynt.com/verified-assets/${MOCK_ADDRESS}/solana`,
-    verified: true,
-    ...overrides,
-});
 
 export const mockCoinGeckoSource = (overrides?: Partial<VerificationSource>): VerificationSource => ({
     applyUrl:
@@ -32,15 +22,6 @@ export const mockJupiterSource = (overrides?: Partial<VerificationSource>): Veri
     ...overrides,
 });
 
-export const mockSolflareSource = (overrides?: Partial<VerificationSource>): VerificationSource => ({
-    applyUrl: 'https://help.solflare.com/en/articles/9260147-i-cannot-find-a-token-in-solflare',
-    isVerificationFound: true,
-    name: EVerificationSource.Solflare,
-    url: `https://www.solflare.com/prices/${MOCK_ADDRESS}`,
-    verified: true,
-    ...overrides,
-});
-
 export const mockRugCheckSource = (overrides?: Partial<VerificationSource>): VerificationSource => ({
     applyUrl: 'https://rugcheck.xyz/auth?redirectTo=%2Fauth',
     isVerificationFound: true,
@@ -53,34 +34,26 @@ export const mockRugCheckSource = (overrides?: Partial<VerificationSource>): Ver
 });
 
 export const mockAllVerifiedSources = (): VerificationSource[] => [
-    mockBlupryntSource(),
     mockCoinGeckoSource(),
     mockJupiterSource(),
-    mockSolflareSource(),
     mockRugCheckSource(),
 ];
 
 export const mockPartiallyVerifiedSources = (): VerificationSource[] => [
-    mockBlupryntSource({ isVerificationFound: false, verified: false }),
     mockCoinGeckoSource(),
     mockJupiterSource(),
-    mockSolflareSource({ isVerificationFound: false, verified: false }),
     mockRugCheckSource({ level: ERiskLevel.Warning, score: 45 }),
 ];
 
 export const mockNotVerifiedSources = (): VerificationSource[] => [
-    mockBlupryntSource({ isVerificationFound: false, verified: false }),
     mockCoinGeckoSource({ isVerificationFound: false, verified: false }),
     mockJupiterSource({ isVerificationFound: false, verified: false }),
-    mockSolflareSource({ isVerificationFound: false, verified: false }),
     mockRugCheckSource({ isVerificationFound: false, level: undefined, score: undefined, verified: false }),
 ];
 
 export const mockRateLimitedSources = (): VerificationSource[] => [
-    mockBlupryntSource(),
     mockCoinGeckoSource({ isRateLimited: true, isVerificationFound: false, verified: false }),
     mockJupiterSource({ isRateLimited: true, isVerificationFound: false, verified: false }),
-    mockSolflareSource(),
     mockRugCheckSource({
         isRateLimited: true,
         isVerificationFound: false,
@@ -91,23 +64,7 @@ export const mockRateLimitedSources = (): VerificationSource[] => [
 ];
 
 export const mockDangerousTokenSources = (): VerificationSource[] => [
-    mockBlupryntSource({ isVerificationFound: false, verified: false }),
     mockCoinGeckoSource({ isVerificationFound: false, verified: false }),
     mockJupiterSource({ isVerificationFound: false, verified: false }),
-    mockSolflareSource({ isVerificationFound: false, verified: false }),
     mockRugCheckSource({ level: ERiskLevel.Danger, score: 85, verified: false }),
 ];
-
-// Helper to create TokenVerificationResult
-export const createMockVerificationResult = (sources: VerificationSource[]): TokenVerificationResult => {
-    const rateLimitedSources = sources.filter(s => s.isRateLimited);
-    const sourcesToApply = sources.filter(s => !s.verified && !s.isVerificationFound && !s.isRateLimited);
-    const verificationFoundSources = sources.filter(s => s.isVerificationFound);
-
-    return {
-        rateLimitedSources,
-        sources,
-        sourcesToApply,
-        verificationFoundSources,
-    };
-};

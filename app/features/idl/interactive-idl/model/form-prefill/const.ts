@@ -1,5 +1,6 @@
-import { NATIVE_MINT } from '@solana/spl-token';
 import { PROGRAM_NAMES } from '@utils/programs';
+
+import { NATIVE_MINT_ADDRESS } from '@/app/shared/model/token-program';
 
 import { generateNameVariations } from './providers/utils/generate-name-variations';
 
@@ -13,11 +14,11 @@ import { generateNameVariations } from './providers/utils/generate-name-variatio
  * 2. Add an array of name patterns that should match this program
  * 3. Patterns are matched case-insensitively and support common naming conventions
  */
-const SYSTEM = ['system', 'program'];
-const ASSOCIATED_TOKEN = ['associated', 'token', 'program'];
-const ATA = ['ata', 'program'];
-const TOKEN = ['token', 'program'];
-const WSOL = ['wsol', 'mint'];
+const SYSTEM: [string, string] = ['system', 'program'];
+const ASSOCIATED_TOKEN: [string, string, string] = ['associated', 'token', 'program'];
+const ATA: [string, string] = ['ata', 'program'];
+const TOKEN: [string, string] = ['token', 'program'];
+const WSOL: [string, string] = ['wsol', 'mint'];
 const AUTHORITY = ['authority'];
 
 export const WALLET_ACCOUNT_PATTERNS: readonly string[] = generateNameVariations(AUTHORITY, []);
@@ -33,7 +34,7 @@ export const KNOWN_PROGRAM_PATTERNS: Partial<Record<PROGRAM_NAMES, readonly stri
 
 // Known addresses for non-program accounts (e.g., well-known mints)
 export const KNOWN_ACCOUNT_PATTERNS: Record<string, readonly string[]> = {
-    [NATIVE_MINT.toBase58()]: generateNameVariations(WSOL, [WSOL[1]]),
+    [NATIVE_MINT_ADDRESS]: generateNameVariations(WSOL, [WSOL[1]]),
 };
 
 // Collect all known patterns for exclusion checks

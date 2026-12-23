@@ -1,10 +1,11 @@
+import { invariant } from '@shared/lib/invariant';
 import {
-    AccountMeta,
-    MessageAddressTableLookup,
-    MessageCompiledInstruction,
-    PublicKey,
+    type AccountMeta,
+    type MessageAddressTableLookup,
+    type MessageCompiledInstruction,
+    type PublicKey,
     TransactionInstruction,
-    VersionedMessage,
+    type VersionedMessage,
 } from '@solana/web3.js';
 
 import { toBuffer } from '@/app/shared/lib/bytes';
@@ -19,18 +20,21 @@ function findLookupAddressByIndex(
     let lookup: PublicKey;
     // dynamic means that lookups are taken based not on staticAccountKeys
     let dynamicLookups:
-        | { isStatic: true; lookups: undefined }
-        | { isStatic: false; lookups: LookupsForAccountKeyIndex };
+        { isStatic: true; lookups: undefined } | { isStatic: false; lookups: LookupsForAccountKeyIndex };
 
     if (accountIndex >= message.staticAccountKeys.length) {
         const lookupIndex = accountIndex - message.staticAccountKeys.length;
-        lookup = lookupsForAccountKeyIndex[lookupIndex].lookupTableKey;
+        const lookups = lookupsForAccountKeyIndex.at(lookupIndex);
+        invariant(lookups, `lookup index ${lookupIndex} out of range`);
+        lookup = lookups.lookupTableKey;
         dynamicLookups = {
             isStatic: false,
-            lookups: lookupsForAccountKeyIndex[lookupIndex],
+            lookups,
         };
     } else {
-        lookup = message.staticAccountKeys[accountIndex];
+        const staticKey = message.staticAccountKeys.at(accountIndex);
+        invariant(staticKey, `account key index ${accountIndex} out of range`);
+        lookup = staticKey;
         dynamicLookups = {
             isStatic: true,
             lookups: undefined,
@@ -106,7 +110,7 @@ export function intoTransactionInstructionFromVersionedMessage(
     } else {
         // This is only needed for Squads vault transactions, in normal messages, outer program IDs cannot be in addressTableLookups
         const lookupIndex = compiledInstruction.programIdIndex - originalMessage.staticAccountKeys.length;
-        programId = addressTableLookups[lookupIndex].accountKey;
+        programId = addressTableLookups.at(lookupIndex)?.accountKey;
     }
     if (!programId) throw new Error('Program ID not found');
 

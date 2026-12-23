@@ -1,5 +1,7 @@
-import getReadableTitleFromAddress, { AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
-import { Metadata } from 'next/types';
+import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
+import type { Metadata } from 'next/types';
+
+import { AddressTabContent } from '@/app/address/[address]/AddressTabContent';
 
 import CompressionPageClient from './page-client';
 
@@ -19,5 +21,9 @@ export async function generateMetadata(props: AddressPageMetadataProps): Promise
 
 export default async function CompressionPage(props: Props) {
     const params = await props.params;
-    return <CompressionPageClient params={params} />;
+    return (
+        <AddressTabContent>
+            <CompressionPageClient params={params} />
+        </AddressTabContent>
+    );
 }

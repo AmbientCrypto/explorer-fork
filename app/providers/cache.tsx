@@ -1,3 +1,4 @@
+import { getOwn } from '@shared/lib/object';
 import React from 'react';
 
 export enum FetchStatus {
@@ -8,8 +9,12 @@ export enum FetchStatus {
 
 export type CacheEntry<T> = {
     status: FetchStatus;
-    data?: T;
+    data?: T | undefined;
 };
+
+export function isFetchingWithoutData<T>(entry: CacheEntry<T>): boolean {
+    return entry.status === FetchStatus.Fetching && entry.data === undefined;
+}
 
 export type State<T> = {
     entries: {
@@ -28,12 +33,14 @@ export type Update<T> = {
     url: string;
     key: string | number;
     status: FetchStatus;
-    data?: T;
+    data?: T | undefined;
 };
 
 export type Clear = {
     type: ActionType.Clear;
     url: string;
+    // When provided, clears only this entry; otherwise clears the whole cache.
+    key?: string | number;
 };
 
 export type Action<T> = Update<T> | Clear;
@@ -74,6 +81,13 @@ export function useCustomReducer<T, U>(url: string, reconciler: Reconciler<T, U>
 
 export function reducer<T, U>(state: State<T>, action: Action<U>, reconciler: Reconciler<T, U>): State<T> {
     if (action.type === ActionType.Clear) {
+        // Per-key clear: drop just one entry, leaving sibling addresses intact.
+        if (action.key !== undefined) {
+            if (action.url !== state.url) return state;
+            const entries = { ...state.entries };
+            delete entries[action.key];
+            return { ...state, entries };
+        }
         return { entries: {}, url: action.url };
     } else if (action.url !== state.url) {
         return state;
@@ -82,7 +96,7 @@ export function reducer<T, U>(state: State<T>, action: Action<U>, reconciler: Re
     switch (action.type) {
         case ActionType.Update: {
             const key = action.key;
-            const entry = state.entries[key];
+            const entry = getOwn(state.entries, key);
             const entries = {
                 ...state.entries,
                 [key]: {

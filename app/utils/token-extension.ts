@@ -1,12 +1,12 @@
-import { ParsedTokenExtension } from '@/app/components/account/types';
-import { TokenExtensionType } from '@/app/validators/accounts/token-extension';
+import type { ParsedTokenExtension } from '@/app/components/account/types';
+import type { TokenExtension } from '@/app/validators/accounts/token-extension';
 
 function populateSolanaDevelopersLink(component: string) {
     return `https://solana.com/developers/guides/token-extensions/${component}`;
 }
 
 export function populatePartialParsedTokenExtension(
-    extension: TokenExtensionType,
+    extension: TokenExtension['extension'],
 ): Omit<ParsedTokenExtension, 'parsed' | 'extension'> {
     function populateExternalLinks(url: string) {
         return [{ label: 'Docs', url }];
@@ -59,7 +59,7 @@ export function populatePartialParsedTokenExtension(
             return {
                 description,
                 externalLinks: populateExternalLinks(populateSolanaDevelopersLink('required-memo')),
-                name: 'Required Memo',
+                name: 'Memo Transfer',
                 status: 'active',
                 tooltip: description,
             };
@@ -67,14 +67,14 @@ export function populatePartialParsedTokenExtension(
         case 'nonTransferable': {
             return {
                 externalLinks: populateExternalLinks(populateSolanaDevelopersLink('non-transferable-token')),
-                name: 'Non-Transferable Token',
+                name: 'Non-Transferable',
                 status: 'active',
             };
         }
         case 'nonTransferableAccount': {
             return {
                 externalLinks: populateExternalLinks(populateSolanaDevelopersLink('non-transferable-token')),
-                name: 'Non-Transferable Token Account',
+                name: 'Non-Transferable Account',
                 status: 'active',
             };
         }
@@ -113,7 +113,7 @@ export function populatePartialParsedTokenExtension(
             return {
                 description: "This is only set to 'transferring' inside the transferHook CPI",
                 externalLinks: populateExternalLinks(populateSolanaDevelopersLink('transfer-hook')),
-                name: 'Transfer Hook Account Info',
+                name: 'Transfer Hook Account',
                 status: 'active',
             };
         }
@@ -146,7 +146,7 @@ export function populatePartialParsedTokenExtension(
             return {
                 description,
                 externalLinks: populateExternalLinks('https://spl.solana.com/confidential-token/quickstart'),
-                name: 'Confidential Transfer Token Info',
+                name: 'Confidential Transfer Account',
                 status: 'active',
                 tooltip: description,
             };
@@ -171,7 +171,20 @@ export function populatePartialParsedTokenExtension(
             return {
                 description,
                 externalLinks: populateExternalLinks('https://spl.solana.com/confidential-token/quickstart'),
-                name: 'Confidential Transfer',
+                name: 'Confidential Transfer Mint',
+                status: 'active',
+                tooltip: description,
+            };
+        }
+        case 'confidentialMintBurn': {
+            const description =
+                'Keeps the mint supply confidential by minting and burning directly against confidential balances';
+            return {
+                description,
+                externalLinks: populateExternalLinks(
+                    'https://www.solana-program.com/docs/confidential-balances/mint-burn',
+                ),
+                name: 'Confidential Mint and Burn',
                 status: 'active',
                 tooltip: description,
             };
@@ -181,7 +194,7 @@ export function populatePartialParsedTokenExtension(
             return {
                 description,
                 externalLinks: populateExternalLinks(populateSolanaDevelopersLink('interest-bearing-token')),
-                name: 'Interest Bearing Token Configuration',
+                name: 'Interest Bearing Config',
                 status: 'active',
                 tooltip: description,
             };
@@ -192,7 +205,7 @@ export function populatePartialParsedTokenExtension(
             return {
                 description,
                 externalLinks: populateExternalLinks(populateSolanaDevelopersLink('transfer-fee')),
-                name: 'Transfer Fee',
+                name: 'Transfer Fee Config',
                 status: 'active',
                 tooltip: description,
             };
@@ -227,7 +240,7 @@ export function populatePartialParsedTokenExtension(
             return {
                 description,
                 externalLinks: [{ label: 'Docs', url: 'https://solana.com/docs/tokens/extensions/scaled-ui-amount' }],
-                name: 'Scaled UI Amount',
+                name: 'Scaled UI Amount Config',
                 status: 'active',
                 tooltip: description,
             };
@@ -250,7 +263,23 @@ export function populatePartialParsedTokenExtension(
                 externalLinks: [
                     { label: 'Docs', url: 'https://www.solana-program.com/docs/token-2022/extensions#pausable' },
                 ],
-                name: 'Pausable',
+                name: 'Pausable Config',
+                status: 'active',
+                tooltip: description,
+            };
+        }
+        case 'permissionedBurnConfig': {
+            const description =
+                'Restricts burning tokens to a designated burn authority instead of allowing any token holder to burn';
+            return {
+                description,
+                externalLinks: [
+                    {
+                        label: 'Docs',
+                        url: 'https://www.solana-program.com/docs/token-2022/extensions#permissioned-burn',
+                    },
+                ],
+                name: 'Permissioned Burn',
                 status: 'active',
                 tooltip: description,
             };
@@ -263,4 +292,19 @@ export function populatePartialParsedTokenExtension(
                 status: 'active',
             };
     }
+}
+
+export function getCurrentTokenScaledUiAmountMultiplier(
+    extensions: Array<TokenExtension> | undefined,
+): string | undefined {
+    const scaledUiAmountConfig = extensions?.find(extension => extension.extension === 'scaledUiAmountConfig');
+    if (!scaledUiAmountConfig) {
+        return undefined;
+    }
+    const currentTimestamp = Math.floor(Date.now() / 1000);
+    const multiplier =
+        currentTimestamp >= scaledUiAmountConfig.state.newMultiplierEffectiveTimestamp
+            ? scaledUiAmountConfig.state.newMultiplier
+            : scaledUiAmountConfig.state.multiplier;
+    return Number(multiplier) === 1 ? undefined : multiplier;
 }

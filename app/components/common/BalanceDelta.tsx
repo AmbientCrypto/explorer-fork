@@ -1,8 +1,8 @@
 import { SolBalance } from '@components/common/SolBalance';
 import { toBigNumber } from '@entities/account';
-import { BigNumber } from 'bignumber.js';
-import BN from 'bn.js';
-import React from 'react';
+import { formatUiAmount } from '@entities/token-amount';
+import type { BigNumber } from 'bignumber.js';
+import type BN from 'bn.js';
 
 import { Badge } from '@/app/components/shared/ui/badge';
 
@@ -19,20 +19,20 @@ export function BalanceDelta({ delta, isSol = false }: { delta: DeltaValue; isSo
 
     if (deltaValue.gt(0)) {
         return (
-            <Badge ui="dashkit" variant="success">
-                +{isSol ? sols : deltaValue.toString()}
+            <Badge ui="dashkit" variant="success" className="font-mono">
+                +{isSol ? sols : formatUiAmount(deltaValue)}
             </Badge>
         );
     } else if (deltaValue.lt(0)) {
         return (
-            <Badge ui="dashkit" variant="warning">
-                {isSol ? <>-{sols}</> : deltaValue.toString()}
+            <Badge ui="dashkit" variant="warning" className="font-mono">
+                -{isSol ? sols : formatUiAmount(deltaValue.abs())}
             </Badge>
         );
     }
 
     return (
-        <Badge ui="dashkit" variant="secondary" className="font-mono">
+        <Badge ui="dashkit" variant="default" className="bg-outer-space-800 font-mono text-outer-space-300">
             +0
         </Badge>
     );

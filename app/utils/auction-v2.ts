@@ -1,12 +1,13 @@
+import { getBase58Encoder } from '@solana/kit';
 import { PublicKey } from '@solana/web3.js';
 import { AUCTION_PROGRAM_ID } from '@validators/accounts/auction';
-import bs58 from 'bs58';
 
+const BASE58_ENCODER = getBase58Encoder();
 const BUNDLE_VERIFIER_PAGE_V2_SEED = new TextEncoder().encode('bundle_verifier_page_v2');
 
 export function bundleVerifierJobIdToUuid(value: string): string | undefined {
     try {
-        const bytes = bs58.decode(value);
+        const bytes = BASE58_ENCODER.encode(value);
         if (bytes.length !== 32 || bytes.subarray(16).some(byte => byte !== 0)) return;
 
         const hex = Array.from(bytes.subarray(0, 16), byte => byte.toString(16).padStart(2, '0')).join('');

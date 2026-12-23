@@ -1,6 +1,8 @@
-import { DomainsCard } from '@entities/domain';
-import getReadableTitleFromAddress, { AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
-import { Metadata } from 'next/types';
+import { DomainsCard } from '@entities/domain/server';
+import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
+import type { Metadata } from 'next/types';
+
+import { AddressTabContent } from '@/app/address/[address]/AddressTabContent';
 
 type Props = Readonly<{
     params: Promise<{
@@ -19,5 +21,9 @@ export async function generateMetadata(props: AddressPageMetadataProps): Promise
 export default async function OwnedDomainsPage(props: Props) {
     const { address } = await props.params;
 
-    return <DomainsCard address={address} />;
+    return (
+        <AddressTabContent>
+            <DomainsCard address={address} />
+        </AddressTabContent>
+    );
 }

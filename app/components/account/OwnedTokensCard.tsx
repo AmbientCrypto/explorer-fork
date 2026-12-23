@@ -4,29 +4,39 @@ import { Address } from '@components/common/Address';
 import { ErrorCard } from '@components/common/ErrorCard';
 import { LoadingCard } from '@components/common/LoadingCard';
 import { cn } from '@components/shared/utils';
+import { formatUiAmount, type TokenAmount } from '@entities/token-amount';
 import {
-    TokenInfoWithPubkey,
+    deriveScaledUiAmountMultiplier,
+    orderMintsByVerification,
+    type TokenInfo,
+    useTokenInfo,
+    useVerifiedTokenInfos,
+} from '@entities/token-info';
+import {
+    type TokenInfoWithPubkey,
     useAccountOwnedTokens,
     useFetchAccountOwnedTokens,
-    useScaledUiAmountForMint,
 } from '@providers/accounts/tokens';
 import { FetchStatus } from '@providers/cache';
+import { useCluster } from '@providers/cluster';
 import { PublicKey } from '@solana/web3.js';
 import { BigNumber } from 'bignumber.js';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'react-feather';
 
 import { Button } from '@/app/components/shared/ui/button';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from '@/app/components/shared/ui/dropdown';
 import { ProxiedImage } from '@/app/features/metadata';
-import { INITIAL_VISIBLE_COUNT, LOAD_MORE_COUNT } from '@/app/features/token-history/config';
-import { Card, CardFooter, CardHeader, CardTitle } from '@/app/shared/ui/Card';
-import { BaseTable } from '@/app/shared/ui/Table';
-import { normalizeTokenAmount } from '@/app/utils';
+import { GridTableCard, type GridTableColumn } from '@/app/shared/ui/grid-table';
 
 type Display = 'summary' | 'detail' | null;
+
+// Holdings paginate independently of Token History (which stays at 4/4 in @/app/features/token-history/config).
+// A single local declaration next to the only consumer - no shared feature module exists for holdings.
+const HOLDINGS_INITIAL_VISIBLE_COUNT = 20;
+const HOLDINGS_LOAD_MORE_COUNT = 20;
 
 const useQueryDisplay = (): Display => {
     const searchParams = useSearchParams();
@@ -38,16 +48,16 @@ const useQueryDisplay = (): Display => {
     }
 };
 
+/** `HoldingsCard` stays split out because its hooks may not sit behind the guards below. */
 export function OwnedTokensCard({ address }: { address: string }) {
     const pubkey = useMemo(() => new PublicKey(address), [address]);
     const ownedTokens = useAccountOwnedTokens(address);
     const fetchAccountTokens = useFetchAccountOwnedTokens();
     const refresh = () => fetchAccountTokens(pubkey);
-    const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE_COUNT);
     const display = useQueryDisplay();
 
     // Fetch owned tokens
-    React.useEffect(() => {
+    useEffect(() => {
         if (!ownedTokens) refresh();
     }, [address]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -68,233 +78,186 @@ export function OwnedTokensCard({ address }: { address: string }) {
         return <ErrorCard retry={refresh} retryText="Try Again" text={'No token holdings found'} />;
     }
 
-    if (tokens.length > 100) {
-        return <ErrorCard text="Token holdings are not available for accounts with over 100 token accounts" />;
+    return <HoldingsCard display={display} tokens={tokens} />;
+}
+
+function HoldingsCard({ display, tokens }: { display: Display; tokens: TokenInfoWithPubkey[] }) {
+    const { cluster, genesisHash } = useCluster();
+    const [visibleCount, setVisibleCount] = useState(HOLDINGS_INITIAL_VISIBLE_COUNT);
+
+    const holdings = useMemo(() => aggregateByMint(tokens), [tokens]);
+    const mints = useMemo(() => Array.from(holdings.keys()), [holdings]);
+
+    const { isLoading, tokenInfos: verifiedTokenInfos } = useVerifiedTokenInfos({ cluster, genesisHash, mints });
+
+    // A permutation of `mints`, so its length is the distinct mint count the footer reports.
+    const orderedMints = useMemo(
+        () => orderMintsByVerification(mints, verifiedTokenInfos),
+        [mints, verifiedTokenInfos],
+    );
+
+    // Hold the spinner rather than paint an arbitrary order that reshuffles a moment later.
+    if (isLoading) {
+        return <LoadingCard message="Loading token holdings" />;
     }
-    const showLogos = tokens.some(t => t.logoURI !== undefined);
 
-    return (
-        <Card ui="dashkit">
-            <CardHeader ui="dashkit">
-                <CardTitle as="h3" ui="dashkit">
-                    Token Holdings
-                </CardTitle>
-                <DisplayDropdown display={display} />
-            </CardHeader>
+    const isDetail = display === 'detail';
 
-            <BaseTable ui="dashkit" variant="card" nowrap>
-                <BaseTable.Head>
-                    <BaseTable.Row>
-                        {showLogos && (
-                            <BaseTable.HeaderCell className="w-px p-0 text-center text-dk-gray-700">
-                                Logo
-                            </BaseTable.HeaderCell>
-                        )}
-                        {display === 'detail' && (
-                            <BaseTable.HeaderCell className="text-dk-gray-700">Account Address</BaseTable.HeaderCell>
-                        )}
-                        <BaseTable.HeaderCell className="text-dk-gray-700">Mint Address</BaseTable.HeaderCell>
-                        <BaseTable.HeaderCell className="text-dk-gray-700">
-                            {display === 'detail' ? 'Total Balance' : 'Balance'}
-                        </BaseTable.HeaderCell>
-                    </BaseTable.Row>
-                </BaseTable.Head>
-                {display === 'detail' ? (
-                    <HoldingsDetail tokens={tokens} showLogos={showLogos} visibleCount={visibleCount} />
-                ) : (
-                    <HoldingsSummary tokens={tokens} showLogos={showLogos} visibleCount={visibleCount} />
-                )}
-            </BaseTable>
-            <TokensCardFooter
-                tokens={tokens}
-                visibleCount={visibleCount}
-                loadMore={() => setVisibleCount(c => c + LOAD_MORE_COUNT)}
-            />
-        </Card>
-    );
-}
+    const rows: TokenRowData[] = orderedMints
+        .slice(0, visibleCount)
+        .map(mintAddress => {
+            const token = holdings.get(mintAddress);
+            return token ? { mintAddress, token, verifiedTokenInfo: verifiedTokenInfos.get(mintAddress) } : null;
+        })
+        .filter((row): row is TokenRowData => row !== null);
 
-type MappedToken = {
-    amount: string;
-    decimals: number;
-    logoURI?: string;
-    name?: string;
-    pubkey?: string;
-    rawAmount: string;
-    symbol?: string;
-};
+    const columns: GridTableColumn<TokenRowData>[] = [
+        {
+            cell: { justify: 'center' },
+            cellClassName: 'p-0',
+            header: 'Logo',
+            hideOnMobile: true,
+            render: row => <TokenLogo row={row} />,
+        },
+        {
+            header: 'Mint Address',
+            mobileLabel: 'Mint',
+            mobileRender: row => (
+                <div className="flex min-w-0 items-center gap-2">
+                    <TokenLogo row={row} />
+                    <MintAddress row={row} />
+                </div>
+            ),
+            render: row => <MintAddress row={row} />,
+        },
+        {
+            header: isDetail ? 'Total Balance' : 'Balance',
+            render: row => <TokenBalance row={row} />,
+        },
+    ];
 
-function HoldingsDetail({
-    tokens,
-    showLogos,
-    visibleCount,
-}: {
-    tokens: TokenInfoWithPubkey[];
-    showLogos: boolean;
-    visibleCount: number;
-}) {
-    const mappedTokens = useMemo(() => {
-        const tokensMap = new Map<string, MappedToken>();
-
-        tokens.forEach(({ info: token, logoURI, pubkey, symbol, name }) => {
-            const mintAddress = token.mint.toBase58();
-            const existingToken = tokensMap.get(mintAddress);
-
-            const rawAmount = token.tokenAmount.amount;
-            const decimals = token.tokenAmount.decimals;
-            let amount = token.tokenAmount.uiAmountString;
-
-            if (existingToken) {
-                amount = new BigNumber(existingToken.amount).plus(token.tokenAmount.uiAmountString).toString();
-            }
-
-            tokensMap.set(mintAddress, {
-                amount,
-                decimals,
-                logoURI,
-                name,
-                pubkey: pubkey.toBase58(),
-                rawAmount,
-                symbol,
-            });
+    if (isDetail) {
+        columns.splice(1, 0, {
+            header: 'Account Address',
+            render: ({ token }) => <Address pubkey={new PublicKey(token.pubkey)} link />,
         });
+    }
 
-        return tokensMap;
-    }, [tokens]);
-
-    const visibleTokens = Array.from(mappedTokens.entries()).slice(0, visibleCount);
+    const gridTemplate = isDetail ? 'grid-cols-[auto_1fr_1fr_1fr]' : 'grid-cols-[auto_1fr_1fr]';
 
     return (
-        <tbody>
-            {visibleTokens.map(([mintAddress, token]) => (
-                <TokenRow
-                    key={mintAddress}
-                    mintAddress={mintAddress}
-                    token={token}
-                    showLogo={showLogos}
-                    showAccountAddress={true}
+        <GridTableCard
+            title="Token Holdings"
+            ariaLabel="Token holdings"
+            actions={<DisplayDropdown display={display} />}
+            gridTemplate={gridTemplate}
+            columns={columns}
+            rows={rows}
+            getRowKey={({ mintAddress }) => mintAddress}
+            mobile="stack"
+            footer={
+                <TokensCardFooter
+                    loadMore={() => setVisibleCount(count => count + HOLDINGS_LOAD_MORE_COUNT)}
+                    totalCount={orderedMints.length}
+                    visibleCount={visibleCount}
                 />
-            ))}
-        </tbody>
-    );
-}
-
-function HoldingsSummary({
-    tokens,
-    showLogos,
-    visibleCount,
-}: {
-    tokens: TokenInfoWithPubkey[];
-    showLogos: boolean;
-    visibleCount: number;
-}) {
-    const mappedTokens = useMemo(() => {
-        const tokensMap = new Map<string, MappedToken>();
-        for (const { info: token, logoURI, symbol, name } of tokens) {
-            const mintAddress = token.mint.toBase58();
-            const totalByMint = tokensMap.get(mintAddress)?.amount;
-
-            let amount = token.tokenAmount.uiAmountString;
-            if (totalByMint !== undefined) {
-                amount = new BigNumber(totalByMint).plus(token.tokenAmount.uiAmountString).toString();
             }
-
-            tokensMap.set(mintAddress, {
-                amount,
-                decimals: token.tokenAmount.decimals,
-                logoURI,
-                name,
-                rawAmount: token.tokenAmount.amount,
-                symbol,
-            });
-        }
-        return tokensMap;
-    }, [tokens]);
-
-    const visibleTokens = Array.from(mappedTokens.entries()).slice(0, visibleCount);
-
-    return (
-        <tbody>
-            {visibleTokens.map(([mintAddress, token]) => (
-                <TokenRow
-                    key={mintAddress}
-                    mintAddress={mintAddress}
-                    token={token}
-                    showLogo={showLogos}
-                    showAccountAddress={false}
-                />
-            ))}
-        </tbody>
+        />
     );
 }
 
-type TokenRowProps = {
+type TokenRowData = {
     mintAddress: string;
     token: MappedToken;
-    showLogo: boolean;
-    showAccountAddress: boolean;
+    verifiedTokenInfo: TokenInfo | undefined;
 };
 
-function TokenRow({ mintAddress, token, showLogo, showAccountAddress }: TokenRowProps) {
-    const [_, scaledUiAmountMultiplier] = useScaledUiAmountForMint(mintAddress, token.rawAmount);
+type MappedToken = {
+    pubkey: string;
+    rawAmount: TokenAmount;
+    scaledUiAmountMultiplier: string | undefined;
+    uiAmount: BigNumber;
+};
 
+function TokenLogo({ row }: { row: TokenRowData }) {
+    const tokenInfo = useRowTokenInfo(row);
     return (
-        <tr>
-            {showLogo && (
-                <td className="w-px p-0 text-center">
-                    <ProxiedImage
-                        alt="Token icon"
-                        className="h-6 w-6 rounded-full border-4 border-solid border-dk-gray-700-dark"
-                        height={16}
-                        uri={token.logoURI}
-                        width={16}
-                    />
-                </td>
-            )}
-            {showAccountAddress && token.pubkey && (
-                <td>
-                    <Address pubkey={new PublicKey(token.pubkey)} link />
-                </td>
-            )}
-            <td>
-                <Address pubkey={new PublicKey(mintAddress)} link tokenLabelInfo={token} />
-            </td>
-            <td>
-                {token.amount} {token.symbol}
-                <ScaledUiAmountMultiplierTooltip
-                    rawAmount={normalizeTokenAmount(Number(token.rawAmount), token.decimals || 0).toString()}
-                    scaledUiAmountMultiplier={scaledUiAmountMultiplier}
-                />
-            </td>
-        </tr>
+        <ProxiedImage
+            alt="Token icon"
+            className="h-6 w-6 rounded-full border-4 border-solid border-dk-gray-700-dark"
+            height={16}
+            uri={tokenInfo?.logoURI}
+            width={16}
+        />
     );
+}
+
+function MintAddress({ row }: { row: TokenRowData }) {
+    const tokenInfo = useRowTokenInfo(row);
+    return <Address pubkey={new PublicKey(row.mintAddress)} link tokenLabelInfo={tokenInfo} />;
+}
+
+function TokenBalance({ row }: { row: TokenRowData }) {
+    const { token } = row;
+    const tokenInfo = useRowTokenInfo(row);
+    return (
+        <>
+            {formatUiAmount(token.uiAmount)} {tokenInfo?.symbol}
+            <ScaledUiAmountMultiplierTooltip
+                rawAmount={token.rawAmount}
+                scaledUiAmountMultiplier={{ multiplier: token.scaledUiAmountMultiplier, status: 'known' }}
+            />
+        </>
+    );
+}
+
+function useRowTokenInfo({ mintAddress, verifiedTokenInfo }: TokenRowData): TokenInfo | undefined {
+    const { cluster, genesisHash } = useCluster();
+    const { tokenInfo } = useTokenInfo({ cluster, genesisHash, mint: verifiedTokenInfo ? undefined : mintAddress });
+    return verifiedTokenInfo ?? tokenInfo;
+}
+
+/** Insertion order is RPC order, which the verification tiering preserves within a tier. */
+function aggregateByMint(tokens: TokenInfoWithPubkey[]): Map<string, MappedToken> {
+    const byMint = new Map<string, MappedToken>();
+
+    for (const { info: token, pubkey } of tokens) {
+        const mintAddress = token.mint.toBase58();
+        const existing = byMint.get(mintAddress);
+        const { amount, decimals, uiAmountString } = token.tokenAmount;
+
+        byMint.set(mintAddress, {
+            pubkey: pubkey.toBase58(),
+            // Accumulated alongside `uiAmount` so the tooltip's pre-scaling value matches the total the row renders.
+            rawAmount: { amount: (existing?.rawAmount.amount ?? 0n) + amount, decimals },
+            // Multiplier is a per-mint ratio, so one account's raw/ui pair is enough to derive it.
+            scaledUiAmountMultiplier: deriveScaledUiAmountMultiplier(amount, decimals, uiAmountString),
+            uiAmount: existing ? existing.uiAmount.plus(uiAmountString) : new BigNumber(uiAmountString),
+        });
+    }
+
+    return byMint;
 }
 
 function TokensCardFooter({
-    tokens,
-    visibleCount,
     loadMore,
+    totalCount,
+    visibleCount,
 }: {
-    tokens: TokenInfoWithPubkey[];
-    visibleCount: number;
     loadMore: () => void;
+    totalCount: number;
+    visibleCount: number;
 }) {
-    // Count unique mints to get actual token count (not account count)
-    const totalCount = useMemo(() => {
-        const uniqueMints = new Set(tokens.map(t => t.info.mint.toBase58()));
-        return uniqueMints.size;
-    }, [tokens]);
-
     if (visibleCount >= totalCount) {
         return null;
     }
 
     return (
-        <CardFooter ui="dashkit">
+        <div className="mt-2 w-full">
             <Button ui="dashkit" variant="primary" className="w-full" onClick={loadMore}>
                 Load More ({visibleCount} of {totalCount})
             </Button>
-        </CardFooter>
+        </div>
     );
 }
 

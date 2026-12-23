@@ -1,5 +1,4 @@
 import { Badge } from '@components/shared/ui/badge';
-import React from 'react';
 
 const BIT_INDEXES = Array.from({ length: 8 }, (_, index) => 7 - index);
 

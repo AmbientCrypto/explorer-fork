@@ -5,7 +5,7 @@ import WalletIcon from '@img/icons/wallet.svg';
 import { Slot } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
 import Image from 'next/image';
-import { ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { AlertCircle, Check } from 'react-feather';
 
 import { Card } from '@/app/shared/ui/Card';
@@ -45,7 +45,7 @@ type BaseConnectWalletProps = {
     connecting?: boolean;
     onConnect?: () => void;
     onDisconnect?: () => void;
-    address?: string;
+    address?: string | undefined;
     asChild?: boolean;
     buttonState?: string;
     disabled?: boolean;
@@ -75,11 +75,9 @@ export function BaseConnectWallet({
     };
 
     const displayLabel = useMemo(() => {
-        if (buttonState === 'connecting' || buttonState === 'has-wallet') {
-            return labels?.[buttonState];
-        } else {
-            return labels?.['no-wallet'];
-        }
+        if (buttonState === 'connecting') return labels?.connecting;
+        if (buttonState === 'has-wallet') return labels?.['has-wallet'];
+        return labels?.['no-wallet'];
     }, [buttonState, labels]);
 
     const content = (

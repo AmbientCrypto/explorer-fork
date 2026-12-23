@@ -1,9 +1,9 @@
+import { toConnectableUrl } from '@entities/cluster';
 import type { ClusterState } from '@providers/cluster';
 import { PublicKey } from '@solana/web3.js';
 import { MockClusterProvider } from '@storybook-config/__mocks__/MockClusterProvider';
-import { nextjsParameters } from '@storybook-config/decorators';
 import type { Decorator, Meta, StoryObj } from '@storybook-config/types';
-import { Cluster, ClusterStatus } from '@utils/cluster';
+import { Cluster, clusterSelection, ClusterStatus, clusterUrl } from '@utils/cluster';
 import { hashProgramData } from '@utils/verified-builds';
 import { SWRConfig } from 'swr';
 
@@ -23,12 +23,22 @@ const expectedHash = hashProgramData(programData);
 
 type OsecOutcome = 'verified' | 'unverified' | 'loading' | 'error';
 
-const withMockedOsec = (outcome: OsecOutcome): Decorator =>
+// Matches any OSEC registry request (mainnet verify.osec.io + devnet verify-devnet.osec.io).
+function isOsecRequest(input: RequestInfo | URL): boolean {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    try {
+        const { hostname } = new URL(url);
+        return hostname === 'osec.io' || hostname.endsWith('.osec.io');
+    } catch {
+        return false;
+    }
+}
+
+const withMockedOsec = (outcome: OsecOutcome, state?: ClusterState): Decorator =>
     function WithMockedOsec(Story) {
         const originalFetch = window.fetch;
         window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-            const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-            if (!url.includes('verify.osec.io')) return originalFetch(input as any, init);
+            if (!isOsecRequest(input)) return originalFetch(input as any, init);
             if (outcome === 'loading') return new Promise<Response>(() => {});
             if (outcome === 'error') throw new Error('mocked OSEC failure');
             return new Response(JSON.stringify({ is_verified: outcome === 'verified', on_chain_hash: expectedHash }), {
@@ -38,21 +48,28 @@ const withMockedOsec = (outcome: OsecOutcome): Decorator =>
         }) as typeof window.fetch;
         return (
             <SWRConfig value={{ provider: () => new Map() }}>
-                <MockClusterProvider>
+                <MockClusterProvider state={state}>
                     <Story />
                 </MockClusterProvider>
             </SWRConfig>
         );
     };
 
-const devnetState: ClusterState = {
-    cluster: Cluster.Devnet,
-    customUrl: 'https://api.devnet.solana.com',
-    status: ClusterStatus.Connected,
-};
+function connectedState(cluster: Cluster): ClusterState {
+    const selection = clusterSelection(cluster);
+    return {
+        connectableUrl: toConnectableUrl(clusterUrl(selection)),
+        selection,
+        status: ClusterStatus.Connected,
+    };
+}
 
-const withDevnet: Decorator = Story => (
-    <MockClusterProvider state={devnetState}>
+const devnetState = connectedState(Cluster.Devnet);
+
+const testnetState = connectedState(Cluster.Testnet);
+
+const withUnsupportedCluster: Decorator = Story => (
+    <MockClusterProvider state={testnetState}>
         <Story />
     </MockClusterProvider>
 );
@@ -60,7 +77,6 @@ const withDevnet: Decorator = Story => (
 const meta: Meta<typeof VerifiedProgramBadge> = {
     args: { programData, pubkey },
     component: VerifiedProgramBadge,
-    parameters: nextjsParameters,
     tags: ['autodocs', 'test'],
     title: 'Components/Common/VerifiedProgramBadge',
 };
@@ -68,13 +84,19 @@ const meta: Meta<typeof VerifiedProgramBadge> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Cluster guard short-circuits before any RPC; exercises `badge bg-warning-soft rank`.
-export const NonMainnet: Story = {
-    decorators: [withDevnet],
+// Cluster guard short-circuits before any RPC on clusters without an OSEC registry
+// (here: Testnet); exercises `badge bg-warning-soft rank`.
+export const UnsupportedCluster: Story = {
+    decorators: [withUnsupportedCluster],
 };
 
 export const Verified: Story = {
     decorators: [withMockedOsec('verified')],
+};
+
+// Devnet is a supported cluster: the badge resolves against verify-devnet.osec.io.
+export const DevnetVerified: Story = {
+    decorators: [withMockedOsec('verified', devnetState)],
 };
 
 export const NotVerified: Story = {

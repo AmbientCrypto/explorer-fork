@@ -1,19 +1,24 @@
+import { invariant } from '@shared/lib/invariant';
+import { getOwn } from '@shared/lib/object';
+import { getBase58Decoder, getBase58Encoder } from '@solana/kit';
 import {
-    ParsedInstruction,
-    ParsedTransaction,
-    PartiallyDecodedInstruction,
-    Transaction,
+    type ParsedInstruction,
+    type ParsedTransaction,
+    type PartiallyDecodedInstruction,
+    type Transaction,
     TransactionInstruction,
 } from '@solana/web3.js';
-import { Cluster } from '@utils/cluster';
+import type { Cluster } from '@utils/cluster';
 import { SerumMarketRegistry } from '@utils/serumMarketRegistry';
-import bs58 from 'bs58';
 
 import { LOADER_IDS, PROGRAM_INFO_BY_ID, SPECIAL_IDS, SYSVAR_IDS } from './programs';
 
+const BASE58_ENCODER = getBase58Encoder();
+const BASE58_DECODER = getBase58Decoder();
+
 export type TokenLabelInfo = {
-    name?: string;
-    symbol?: string;
+    name?: string | undefined;
+    symbol?: string | undefined;
 };
 
 export function getProgramName(address: string, cluster: Cluster): string {
@@ -23,12 +28,24 @@ export function getProgramName(address: string, cluster: Cluster): string {
 }
 
 export function programLabel(address: string, cluster: Cluster): string | undefined {
-    const programInfo = PROGRAM_INFO_BY_ID[address];
+    const programInfo = getOwn(PROGRAM_INFO_BY_ID, address);
     if (programInfo && programInfo.deployments.includes(cluster)) {
         return programInfo.name;
     }
 
-    return LOADER_IDS[address] as string;
+    return getOwn(LOADER_IDS, address);
+}
+
+export function programLabelOrIdlName({
+    address,
+    cluster,
+    idlName,
+}: {
+    address: string;
+    cluster: Cluster;
+    idlName: string | undefined;
+}): string | undefined {
+    return programLabel(address, cluster) ?? idlName;
 }
 
 function tokenLabel_(tokenInfo?: TokenLabelInfo): string | undefined {
@@ -42,8 +59,8 @@ function tokenLabel_(tokenInfo?: TokenLabelInfo): string | undefined {
 export function addressLabel(address: string, cluster: Cluster, tokenInfo?: TokenLabelInfo): string | undefined {
     return (
         programLabel(address, cluster) ||
-        SYSVAR_IDS[address] ||
-        SPECIAL_IDS[address] ||
+        getOwn(SYSVAR_IDS, address) ||
+        getOwn(SPECIAL_IDS, address) ||
         tokenLabel_(tokenInfo) ||
         SerumMarketRegistry.get(address, cluster)
     );
@@ -72,7 +89,7 @@ export function intoTransactionInstruction(
     }
 
     return new TransactionInstruction({
-        data: bs58.decode(instruction.data),
+        data: Buffer.from(BASE58_ENCODER.encode(instruction.data)),
         keys: keys,
         programId: instruction.programId,
     });
@@ -87,13 +104,21 @@ export function intoParsedTransaction(tx: Transaction): ParsedTransaction {
                 signer: tx.signatures.some(({ publicKey }) => publicKey.equals(key)),
                 writable: message.isAccountWritable(index),
             })),
-            instructions: message.instructions.map(ix => ({
-                accounts: ix.accounts.map(index => message.accountKeys[index]),
-                data: ix.data,
-                programId: message.accountKeys[ix.programIdIndex],
-            })),
+            instructions: message.instructions.map(ix => {
+                const programId = message.accountKeys[ix.programIdIndex];
+                invariant(programId, `compiled instruction references missing program id ${ix.programIdIndex}`);
+                return {
+                    accounts: ix.accounts.map(index => {
+                        const key = message.accountKeys.at(index);
+                        invariant(key, `compiled instruction references missing account key ${index}`);
+                        return key;
+                    }),
+                    data: ix.data,
+                    programId,
+                };
+            }),
             recentBlockhash: message.recentBlockhash,
         },
-        signatures: tx.signatures.map(value => bs58.encode(value.signature as any)),
+        signatures: tx.signatures.map(value => BASE58_DECODER.decode(value.signature as Uint8Array)),
     };
 }

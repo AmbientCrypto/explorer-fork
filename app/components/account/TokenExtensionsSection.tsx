@@ -1,21 +1,22 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@components/shared/ui/accordion';
-import { SyntheticEvent, useCallback, useMemo, useState } from 'react';
-import { Code, ExternalLink } from 'react-feather';
+import { TokenExtensionRow } from '@entities/token-extension';
+import { useCallback, useMemo, useState } from 'react';
+import { Code, ExternalLink as ExternalLinkIcon } from 'react-feather';
 
 import { SolarizedJsonViewer as ReactJson } from '@/app/components/common/JsonViewer';
 import { TableCardBodyHeaded } from '@/app/components/common/TableCardBody';
 import { Badge } from '@/app/components/shared/ui/badge';
+import { ExternalLink } from '@/app/components/shared/ui/external-link';
 import {
     getAnchorId,
     useTokenExtensionNavigation,
 } from '@/app/features/token-extensions/use-token-extension-navigation';
 import { Card } from '@/app/shared/ui/Card';
 import { BaseTable } from '@/app/shared/ui/Table';
-import { TokenExtension } from '@/app/validators/accounts/token-extension';
+import type { TokenExtension } from '@/app/validators/accounts/token-extension';
 
 import { TokenExtensionBadge } from './token-extensions/TokenExtensionBadge';
-import { TokenExtensionRow } from './TokenAccountSection';
-import { ParsedTokenExtension } from './types';
+import type { ParsedTokenExtension } from './types';
 
 export function TokenExtensionsSection({
     address,
@@ -30,29 +31,25 @@ export function TokenExtensionsSection({
     parsedExtensions: ParsedTokenExtension[];
     symbol?: string;
 }) {
-    const { activeExtension: selectedExtension, setActiveExtension: setSelectedExtension } =
-        useTokenExtensionNavigation({ uriComponent: `/address/${address}` });
+    const { activeExtension: selectedExtension, navigateToExtension } = useTokenExtensionNavigation({
+        uriComponent: `/address/${address}`,
+    });
 
     const onSelect = useCallback(
         (id: string) => {
-            setSelectedExtension(id === selectedExtension ? undefined : id);
+            navigateToExtension(id);
         },
-        [selectedExtension, setSelectedExtension],
-    );
-
-    // handle accordion item click to change the selected extension
-    const handleSelect = useCallback(
-        (e: SyntheticEvent<HTMLDivElement>) => {
-            const selectedValue = e.currentTarget.dataset.value;
-            if (selectedValue === selectedExtension) {
-                setSelectedExtension(undefined);
-            }
-        },
-        [selectedExtension, setSelectedExtension],
+        [navigateToExtension],
     );
 
     return (
-        <Accordion type="single" value={selectedExtension} collapsible className="px-0">
+        <Accordion
+            type="single"
+            value={selectedExtension ?? ''}
+            collapsible
+            className="px-0"
+            onValueChange={value => navigateToExtension(value || undefined)}
+        >
             {parsedExtensions.map(ext => {
                 const extension = extensions.find(({ extension }) => {
                     return extension === ext.extension;
@@ -63,7 +60,7 @@ export function TokenExtensionsSection({
                         id={getAnchorId(ext)}
                         key={ext.extension}
                         value={ext.extension}
-                        onClick={handleSelect}
+                        style={{ scrollMarginTop: 'var(--sticky-header-height, 0px)' }}
                     >
                         {extension && (
                             <TokenExtensionAccordionItem
@@ -92,7 +89,7 @@ function TokenExtensionAccordionItem({
     extension: TokenExtension;
     onSelect: (id: string) => void;
     parsedExtension: ParsedTokenExtension;
-    symbol?: string;
+    symbol?: string | undefined;
 }) {
     const [showRaw, setShowRaw] = useState(false);
 
@@ -130,12 +127,12 @@ function TokenExtensionAccordionItem({
                         </Badge>
                     </button>
                     {parsedExtension.externalLinks.map((link, index) => (
-                        <a key={index} href={link.url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink key={index} href={link.url}>
                             <Badge variant="transparent" size="sm" as="link" className="font-normal text-white">
-                                <ExternalLink size={16} />
+                                <ExternalLinkIcon size={16} />
                                 {link.label}
                             </Badge>
-                        </a>
+                        </ExternalLink>
                     ))}
                 </div>
             </div>
@@ -143,7 +140,7 @@ function TokenExtensionAccordionItem({
                 {!showRaw ? (
                     <Card ui="dashkit" className="m-4">
                         <TableCardBodyHeaded headerComponent={tableHeaderComponent}>
-                            {TokenExtensionRow(extension, undefined, decimals, symbol, 'omit')}
+                            <TokenExtensionRow decimals={decimals} symbol={symbol} tokenExtension={extension} />
                         </TableCardBodyHeaded>
                     </Card>
                 ) : (

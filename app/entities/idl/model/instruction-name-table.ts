@@ -9,10 +9,12 @@ import {
 } from '@solana/kit';
 import { type InstructionNode, isNode, titleCase } from 'codama';
 
+import { arrayOrEmpty } from '@/app/shared/lib/array';
 import { startsWith } from '@/app/shared/lib/bytes';
 
-import { type AnchorIdl, type CodamaIdl, type SupportedIdl } from '../lib/types';
-import { getIdlStandard } from './idl-version';
+import type { AnchorIdl, CodamaIdl, SupportedIdl } from '../lib/types';
+import { formatSerdeIdl } from './formatters/format-serde-idl';
+import { getIdlStandard, getIdlVersion } from './idl-version';
 
 export type InstructionNameEntry = {
     discriminator: Uint8Array;
@@ -41,11 +43,25 @@ export type ProgramIdlNames = {
  * Build a program's IDL-derived names — display name and instruction-name resolver — from its IDLs in
  * preference order (program-metadata beats Anchor). Returns undefined when no IDL yields either.
  */
-export function buildProgramIdlNames(idls: readonly (SupportedIdl | undefined)[]): ProgramIdlNames | undefined {
-    const programName = buildProgramName(idls);
-    const resolveInstructionName = buildInstructionNameResolver(idls);
+export function buildProgramIdlNames(
+    idls: readonly (SupportedIdl | undefined)[],
+    programAddress: string,
+): ProgramIdlNames | undefined {
+    const convertedIdls = idls.map(idl => idl && convertIfLegacy(idl, programAddress));
+    const programName = buildProgramName(convertedIdls);
+    const resolveInstructionName = buildInstructionNameResolver(convertedIdls);
     if (programName === undefined && resolveInstructionName === undefined) return undefined;
     return { programName, resolveInstructionName };
+}
+
+function convertIfLegacy(idl: SupportedIdl, programAddress: string): SupportedIdl {
+    if (getIdlVersion(idl) !== 'Legacy') return idl;
+    if (arrayOrEmpty((idl as AnchorIdl).instructions).some(ix => ix.discriminator)) return idl;
+    try {
+        return formatSerdeIdl(idl, programAddress);
+    } catch {
+        return idl;
+    }
 }
 
 /**
@@ -114,7 +130,7 @@ export function matchInstructionName(table: InstructionNameTable, data: Uint8Arr
 // ---------------------------------------------------------------------------
 
 function buildAnchorTable(idl: AnchorIdl): InstructionNameEntry[] {
-    return (idl.instructions ?? []).flatMap(ix =>
+    return arrayOrEmpty(idl.instructions).flatMap(ix =>
         ix.discriminator?.length
             ? [{ discriminator: Uint8Array.from(ix.discriminator), name: titleCase(ix.name) }]
             : [],
@@ -136,7 +152,7 @@ const DISCRIMINATOR_ENCODERS: Record<string, Encoder<number | bigint>> = {
 };
 
 function buildCodamaTable(idl: CodamaIdl): InstructionNameEntry[] {
-    return (idl.program?.instructions ?? []).flatMap(ix => {
+    return arrayOrEmpty(idl.program?.instructions).flatMap(ix => {
         const discriminator = codamaDiscriminator(ix);
         return discriminator ? [{ discriminator, name: titleCase(ix.name) }] : [];
     });
@@ -149,7 +165,7 @@ function codamaDiscriminator(ix: InstructionNode): Uint8Array | undefined {
     if (!field || rest.length > 0 || !isNode(field, 'fieldDiscriminatorNode') || field.offset !== 0) {
         return undefined;
     }
-    const arg = ix.arguments.find(arg => arg.name === field.name);
+    const arg = arrayOrEmpty(ix.arguments).find(arg => arg.name === field.name);
     if (!arg || !isNode(arg.type, 'numberTypeNode') || !isNode(arg.defaultValue, 'numberValueNode')) {
         return undefined;
     }
