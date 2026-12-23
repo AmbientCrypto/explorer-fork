@@ -15,6 +15,7 @@ const URL = 'https://mock.rpc';
 const SIGNATURE = gen.signature(1);
 const FEE_PAYER = gen.address(1);
 const SYSTEM_PROGRAM = SystemProgram.programId.toBase58();
+const AUCTION_PROGRAM = 'Auction111111111111111111111111111111111111';
 
 const { fetchMock, respondWith, requestBody } = stubRpcFetch();
 
@@ -109,6 +110,54 @@ describe('fetchTransactionDetails', () => {
         controller.abort();
 
         await expect(pending).rejects.toThrow();
+    });
+
+    it('should preserve Ambient parsedProgramError through kit deserialization', async () => {
+        respondWith({
+            ...parsedTransactionResult(0),
+            meta: {
+                ...parsedTransactionResult(0).meta,
+                err: { InstructionError: [0, { Custom: 68 }] },
+                parsedProgramError: {
+                    code: 68,
+                    instructionIndex: 0,
+                    name: 'ClaimDeadlinePassed',
+                    program: 'auction',
+                    programId: AUCTION_PROGRAM,
+                },
+            },
+            transaction: {
+                message: {
+                    accountKeys: [
+                        { pubkey: FEE_PAYER, signer: true, source: 'transaction', writable: true },
+                        { pubkey: AUCTION_PROGRAM, signer: false, source: 'transaction', writable: false },
+                    ],
+                    instructions: [
+                        {
+                            parsed: {
+                                info: { bundle_escrow: gen.address(2) },
+                                type: 'claim_verifier_reward',
+                            },
+                            program: 'auction',
+                            programId: AUCTION_PROGRAM,
+                        },
+                    ],
+                    recentBlockhash: gen.blockhash(),
+                },
+                signatures: [SIGNATURE],
+            },
+        });
+
+        const result = await fetchTransactionDetails(URL, SIGNATURE);
+
+        expect(result?.meta?.err).toEqual({ InstructionError: [0, { Custom: 68 }] });
+        expect(result?.meta?.parsedProgramError).toEqual({
+            code: 68,
+            instructionIndex: 0,
+            name: 'ClaimDeadlinePassed',
+            program: 'auction',
+            programId: AUCTION_PROGRAM,
+        });
     });
 
     it('should reject when the RPC call fails, so the provider can report the failure', async () => {

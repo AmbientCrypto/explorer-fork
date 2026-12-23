@@ -1,12 +1,7 @@
 import { Badge } from '@components/shared/ui/badge';
+import type { ParsedProgramError } from '@entities/transaction-data';
 
-export type ParsedProgramError = {
-    program: string;
-    programId: string;
-    instructionIndex: number;
-    code: number;
-    name: string;
-};
+export type { ParsedProgramError };
 
 export function AuctionProgramErrorRow({ error }: { error?: ParsedProgramError }) {
     if (error?.program !== 'auction') {

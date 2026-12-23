@@ -23,4 +23,4 @@ export { isResolvedLookupTable, rowAddresses } from './lib/row-addresses';
 export { trustedInnerInstructions } from './lib/trusted-inner-instructions';
 export { applyNameSourcesToSummaries } from './lib/name-sources';
 export type { InstructionSummary, NamedInstruction } from './lib/types';
-export type { RawTransaction, TransactionWithMeta } from './model/types';
+export type { ParsedProgramError, RawTransaction, TransactionWithMeta } from './model/types';

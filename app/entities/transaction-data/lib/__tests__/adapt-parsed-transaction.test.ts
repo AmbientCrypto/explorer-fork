@@ -7,6 +7,7 @@ import { adaptParsedTransaction, type RpcParsedTransaction } from '../adapt-pars
 const FEE_PAYER = gen.address(1);
 const RECIPIENT = gen.address(2);
 const SYSTEM_PROGRAM = SystemProgram.programId.toBase58();
+const AUCTION_PROGRAM = 'Auction111111111111111111111111111111111111';
 const MINT = gen.address(3);
 const BLOCKHASH = gen.blockhash();
 
@@ -131,11 +132,106 @@ describe('adaptParsedTransaction', () => {
     // The receipt model validates the parsed instructions against superstruct `number()` schemas.
     it('should leave no bigint in the adapted transaction outside the token amounts', () => {
         const result = adaptParsedTransaction(
-            createResponse({ meta: createMeta({ err: { InstructionError: [1n, { Custom: 6001n }] } }) }),
+            createResponse({
+                meta: createMeta({
+                    err: { InstructionError: [1n, { Custom: 6001n }] },
+                    parsedProgramError: {
+                        code: 68n,
+                        instructionIndex: 0n,
+                        name: 'ClaimDeadlinePassed',
+                        program: 'auction',
+                        programId: AUCTION_PROGRAM,
+                    },
+                }),
+            }),
         );
         const meta = { ...result.meta, postTokenBalances: undefined, preTokenBalances: undefined };
 
         expect(findBigIntPath({ ...result, meta })).toBeUndefined();
+    });
+
+    it('should preserve parsedProgramError and normalize numeric code and instructionIndex', () => {
+        const bigintResult = adaptParsedTransaction(
+            createResponse({
+                meta: createMeta({
+                    err: { InstructionError: [0n, { Custom: 68n }] },
+                    parsedProgramError: {
+                        code: 68n,
+                        instructionIndex: 0n,
+                        message: 'Claim window expired',
+                        name: 'ClaimDeadlinePassed',
+                        program: 'auction',
+                        programId: AUCTION_PROGRAM,
+                    },
+                }),
+            }),
+        );
+
+        expect(bigintResult.meta?.parsedProgramError).toEqual({
+            code: 68,
+            instructionIndex: 0,
+            message: 'Claim window expired',
+            name: 'ClaimDeadlinePassed',
+            program: 'auction',
+            programId: AUCTION_PROGRAM,
+        });
+
+        const numberResult = adaptParsedTransaction(
+            createResponse({
+                meta: createMeta({
+                    parsedProgramError: {
+                        code: 0,
+                        instructionIndex: 2,
+                        name: 'InvalidInstruction',
+                        program: 'auction',
+                        programId: AUCTION_PROGRAM,
+                    },
+                }),
+            }),
+        );
+
+        expect(numberResult.meta?.parsedProgramError).toEqual({
+            code: 0,
+            instructionIndex: 2,
+            name: 'InvalidInstruction',
+            program: 'auction',
+            programId: AUCTION_PROGRAM,
+        });
+    });
+
+    it.each([
+        ['null', null],
+        ['array', []],
+        ['missing name', { code: 68, instructionIndex: 0, program: 'auction', programId: AUCTION_PROGRAM }],
+        ['empty program', { code: 68, instructionIndex: 0, name: 'Err', program: '', programId: AUCTION_PROGRAM }],
+        [
+            'negative code',
+            { code: -1, instructionIndex: 0, name: 'Err', program: 'auction', programId: AUCTION_PROGRAM },
+        ],
+        [
+            'NaN instructionIndex',
+            { code: 68, instructionIndex: Number.NaN, name: 'Err', program: 'auction', programId: AUCTION_PROGRAM },
+        ],
+        [
+            'oversized bigint code',
+            {
+                code: BigInt(Number.MAX_SAFE_INTEGER) + 1n,
+                instructionIndex: 0n,
+                name: 'Err',
+                program: 'auction',
+                programId: AUCTION_PROGRAM,
+            },
+        ],
+    ])('should ignore malformed parsedProgramError (%s)', (_label, malformed) => {
+        const result = adaptParsedTransaction(
+            createResponse({
+                meta: createMeta({
+                    parsedProgramError: malformed as RpcMeta['parsedProgramError'],
+                }),
+            }),
+        );
+
+        expect(result.meta?.parsedProgramError).toBeUndefined();
     });
 
     it('should convert instruction error indices and codes so the error formatters can do arithmetic', () => {
