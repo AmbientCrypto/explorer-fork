@@ -1,10 +1,15 @@
-import type { ConfirmedSignatureInfo } from '@solana/web3.js';
+import { boolean, create, number, optional, string, type } from 'superstruct';
 
 export const AUCTION_SIGNATURE_LIMIT = 1000;
 
 const HOUR_SECONDS = 60 * 60;
 const DAY_SECONDS = 24 * HOUR_SECONDS;
 const ERROR_PREVIEW_LENGTH = 120;
+
+export type AuctionSignatureInfo = {
+    blockTime?: bigint | number | null | undefined;
+    err: unknown;
+};
 
 export type AuctionActivitySummary = {
     failedSampled: number;
@@ -23,8 +28,29 @@ export type WindowCount = {
     count: number;
 };
 
+const WindowCountSchema = type({
+    complete: boolean(),
+    count: number(),
+});
+
+const AuctionActivitySummarySchema = type({
+    failedSampled: number(),
+    latestBlockTime: optional(number()),
+    oldestBlockTime: optional(number()),
+    sampleCapped: boolean(),
+    sampleWindowLabel: string(),
+    sampled: number(),
+    timedSampled: number(),
+    txs1h: WindowCountSchema,
+    txs24h: WindowCountSchema,
+});
+
+export function parseAuctionActivitySummary(body: unknown): AuctionActivitySummary {
+    return create(body, AuctionActivitySummarySchema);
+}
+
 export function summarizeAuctionActivity(
-    signatures: ConfirmedSignatureInfo[],
+    signatures: ReadonlyArray<AuctionSignatureInfo>,
     now: number,
     limit = AUCTION_SIGNATURE_LIMIT,
 ): AuctionActivitySummary {
@@ -43,16 +69,18 @@ export function summarizeAuctionActivity(
             continue;
         }
 
+        const blockTime = typeof signature.blockTime === 'bigint' ? Number(signature.blockTime) : signature.blockTime;
+
         timedSampled++;
-        latestBlockTime = Math.max(latestBlockTime ?? 0, signature.blockTime);
-        oldestBlockTime = Math.min(oldestBlockTime ?? signature.blockTime, signature.blockTime);
+        latestBlockTime = Math.max(latestBlockTime ?? 0, blockTime);
+        oldestBlockTime = Math.min(oldestBlockTime ?? blockTime, blockTime);
         if (signature.err) {
             failedSampled++;
         }
-        if (signature.blockTime >= hourAgo) {
+        if (blockTime >= hourAgo) {
             txs1h++;
         }
-        if (signature.blockTime >= dayAgo) {
+        if (blockTime >= dayAgo) {
             txs24h++;
         }
     }

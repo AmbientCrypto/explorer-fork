@@ -2,7 +2,7 @@
 
 | Type | Route | Size | First Load JS |
 |------|-------|------|---------------|
-| Static | `/` | 190 kB | 510 kB |
+| Static | `/` | 100 kB | 410 kB |
 | Static | `/_not-found` | 0 B | 320 kB |
 | Dynamic | `/address/[address]` | 490 kB | 800 kB |
 | Dynamic | `/address/[address]/account-data` | 500 kB | 810 kB |
@@ -30,6 +30,7 @@
 | Dynamic | `/address/[address]/verified-build` | 460 kB | 770 kB |
 | Dynamic | `/address/[address]/vote-history` | 450 kB | 770 kB |
 | Dynamic | `/api/ans-domains/[address]` | — | — |
+| Dynamic | `/api/auction-activity` | — | — |
 | Dynamic | `/api/domain-info/[domain]` | — | — |
 | Dynamic | `/api/geo-location` | — | — |
 | Dynamic | `/api/idl-latest` | — | — |

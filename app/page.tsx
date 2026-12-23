@@ -1,5 +1,6 @@
 'use client';
 
+import { AuctionProgramActivityCard } from '@components/AuctionProgramActivityCard';
 import { Epoch } from '@components/common/Epoch';
 import { Slot } from '@components/common/Slot';
 import { LiveTransactionStatsCard, STATS_LABEL_WIDTH } from '@components/LiveTransactionStatsCard';
@@ -17,8 +18,6 @@ import {
 } from '@providers/stats/solanaClusterStats';
 import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
-import { Connection, PublicKey } from '@solana/web3.js';
-import { ClusterStatus } from '@utils/cluster';
 import { abbreviatedNumber, lamportsToSol, slotsToHumanString } from '@utils/index';
 import { percentage } from '@utils/math';
 import { useClusterPath } from '@utils/url';
@@ -29,15 +28,6 @@ import React from 'react';
 import { Timestamp } from '@/app/components/shared/ui/timestamp';
 import { KeyValue, TextValue } from '@/app/shared/ui/key-value';
 import { PageContainer } from '@/app/shared/ui/page-container/PageContainer';
-import type { AuctionActivitySummary } from '@/app/utils/auction-activity';
-import {
-    AUCTION_SIGNATURE_LIMIT,
-    formatFailedSampled,
-    formatSampledCount,
-    formatWindowCount,
-    shortenAuctionActivityError,
-    summarizeAuctionActivity,
-} from '@/app/utils/auction-activity';
 
 export default function Page() {
     return (
@@ -79,11 +69,6 @@ function StatsMessage({ retry, children }: { retry?: () => void; children: React
         </div>
     );
 }
-
-type AuctionActivityStats =
-    | { status: 'idle' | 'loading' }
-    | (AuctionActivitySummary & { status: 'ready' })
-    | { message: string; status: 'error' };
 
 function HomeStatsCards() {
     return (
@@ -142,103 +127,6 @@ function SupplyCard() {
                     {circulatingPercentage}% <span className="text-outer-space-300">is circulating</span>
                 </div>
             </div>
-        </CollapsibleSection>
-    );
-}
-
-function AuctionProgramActivityCard() {
-    const { connectableUrl, status } = useCluster();
-    const auctionProgramPath = useClusterPath({ pathname: `/address/${AUCTION_PROGRAM_ID}` });
-    const [stats, setStats] = React.useState<AuctionActivityStats>({ status: 'idle' });
-
-    React.useEffect(() => {
-        if (status !== ClusterStatus.Connected || !connectableUrl) {
-            return;
-        }
-
-        let cancelled = false;
-        setStats({ status: 'loading' });
-
-        new Connection(connectableUrl, 'confirmed')
-            .getSignaturesForAddress(new PublicKey(AUCTION_PROGRAM_ID), { limit: AUCTION_SIGNATURE_LIMIT })
-            .then(signatures => {
-                if (cancelled) {
-                    return;
-                }
-
-                setStats({
-                    ...summarizeAuctionActivity(signatures, Math.floor(Date.now() / 1000), AUCTION_SIGNATURE_LIMIT),
-                    status: 'ready',
-                });
-            })
-            .catch(error => {
-                if (cancelled) {
-                    return;
-                }
-
-                setStats({
-                    message: shortenAuctionActivityError(
-                        error instanceof Error ? error.message : 'Unable to load auction activity',
-                    ),
-                    status: 'error',
-                });
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [connectableUrl, status]);
-
-    return (
-        <CollapsibleSection title="Auction Program Activity" collapsible={false} fill>
-            <div className="flex flex-col gap-2 px-3 py-4">
-                {stats.status === 'ready' ? (
-                    <>
-                        <div className="text-3xl leading-none">
-                            {formatSampledCount(stats)}{' '}
-                            <span className="text-base text-outer-space-300">recent sampled txs</span>
-                        </div>
-                        <div className="text-sm">
-                            <span className="text-outer-space-300">Sample window</span> {stats.sampleWindowLabel}
-                        </div>
-                    </>
-                ) : (
-                    <LoadingStatsCard
-                        title={stats.status === 'error' ? 'Auction activity unavailable' : 'Loading auction activity'}
-                    />
-                )}
-            </div>
-            <KeyValue label="Program" labelWidth={STATS_LABEL_WIDTH}>
-                <Link className="link font-mono" href={auctionProgramPath}>
-                    Auction
-                </Link>
-            </KeyValue>
-            {stats.status === 'ready' && (
-                <>
-                    <KeyValue label="Sample size" labelWidth={STATS_LABEL_WIDTH}>
-                        <TextValue>{formatSampledCount(stats)}</TextValue>
-                    </KeyValue>
-                    <KeyValue label="Last hour" labelWidth={STATS_LABEL_WIDTH}>
-                        <TextValue>{formatWindowCount(stats.txs1h)}</TextValue>
-                    </KeyValue>
-                    <KeyValue label="Last 24h" labelWidth={STATS_LABEL_WIDTH}>
-                        <TextValue>{formatWindowCount(stats.txs24h)}</TextValue>
-                    </KeyValue>
-                    <KeyValue label="Failed sampled txs" labelWidth={STATS_LABEL_WIDTH}>
-                        <TextValue>{formatFailedSampled(stats)}</TextValue>
-                    </KeyValue>
-                    {stats.latestBlockTime !== undefined && (
-                        <KeyValue label="Latest activity" labelWidth={STATS_LABEL_WIDTH}>
-                            <Timestamp unixTimestamp={stats.latestBlockTime} />
-                        </KeyValue>
-                    )}
-                </>
-            )}
-            {stats.status === 'error' && (
-                <KeyValue label="Status" labelWidth={STATS_LABEL_WIDTH}>
-                    <TextValue mono={false}>{stats.message}</TextValue>
-                </KeyValue>
-            )}
         </CollapsibleSection>
     );
 }
