@@ -59,7 +59,7 @@ export const TotalRewardReady: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        expect(canvas.getByText('Total Reward (SOL)')).toBeInTheDocument();
+        expect(canvas.getByText('Total Reward (AMB)')).toBeInTheDocument();
         expect(canvas.getByText('0.004200824 AMB')).toBeInTheDocument();
     },
 };

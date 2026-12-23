@@ -40,7 +40,7 @@ export const WithExtendedInfo: Story = {
         await expect(canvas.getByText('Program')).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'System Program' })).toBeInTheDocument();
         await expect(canvas.getByText(/Owned by BPF Loader 2/)).toBeInTheDocument();
-        await expect(canvas.getByText(/Balance is 5\.542247638 SOL/)).toBeInTheDocument();
+        await expect(canvas.getByText(/Balance is 5\.542247638 AMB/)).toBeInTheDocument();
         await expect(canvas.getByText(/Size is 36 byte\(s\)/)).toBeInTheDocument();
     },
 };
@@ -68,7 +68,7 @@ export const TokenProgramExtended: Story = {
         await expect(canvas.getByText('Program')).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Token Program' })).toBeInTheDocument();
         await expect(canvas.getByText(/Owned by BPF Loader 2/)).toBeInTheDocument();
-        await expect(canvas.getByText(/Balance is 5\.542247638 SOL/)).toBeInTheDocument();
+        await expect(canvas.getByText(/Balance is 5\.542247638 AMB/)).toBeInTheDocument();
         await expect(canvas.getByText(/Size is 36 byte\(s\)/)).toBeInTheDocument();
     },
 };

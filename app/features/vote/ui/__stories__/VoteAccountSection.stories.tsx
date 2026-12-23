@@ -30,7 +30,7 @@ export const PreV4: Story = {
         expect(canvas.getByText('5%')).toBeInTheDocument();
         // SIMD-0185 rows only render when the node emits vote state v4
         expect(canvas.queryByText('Inflation Rewards Commission')).not.toBeInTheDocument();
-        expect(canvas.queryByText('Pending Delegator Rewards (SOL)')).not.toBeInTheDocument();
+        expect(canvas.queryByText('Pending Delegator Rewards (AMB)')).not.toBeInTheDocument();
     },
 };
 
@@ -44,7 +44,7 @@ export const V4: Story = {
         expect(canvas.getByText('Inflation Rewards Commission')).toBeInTheDocument();
         expect(canvas.getByText('Block Revenue Commission')).toBeInTheDocument();
         expect(canvas.getByText('100%')).toBeInTheDocument();
-        expect(canvas.getByText('Pending Delegator Rewards (SOL)')).toBeInTheDocument();
+        expect(canvas.getByText('Pending Delegator Rewards (AMB)')).toBeInTheDocument();
     },
 };
 
