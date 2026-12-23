@@ -50,7 +50,7 @@ import { OverviewCard } from '@/app/shared/ui/OverviewCard';
 import { getEpochForSlot } from '@/app/utils/epoch-schedule';
 
 import { toIntentListEntries } from '../lib/intent-list-entries';
-import { type ParsedProgramError, resolveAuctionProgramError } from './AuctionProgramErrorRow';
+import { resolveAuctionProgramError } from './AuctionProgramErrorRow';
 import { BaseMemoCard } from './BaseMemoCard';
 import { TransactionNotFoundCard } from './TransactionNotFoundCard';
 
@@ -148,10 +148,9 @@ export function SummaryCard({ signature, autoRefresh }: SignatureProps & WithAut
     const fee = transactionWithMeta?.meta?.fee;
     const costUnits = transactionWithMeta?.meta?.costUnits;
     const computeUnitsConsumed = transactionWithMeta?.meta?.computeUnitsConsumed;
-    const rpcParsedProgramError = (transactionWithMeta?.meta as { parsedProgramError?: ParsedProgramError } | undefined)
-        ?.parsedProgramError;
     const transaction = transactionWithMeta?.transaction;
-    const parsedProgramError = rpcParsedProgramError ?? resolveAuctionProgramError(info.result.err, transaction);
+    const parsedProgramError =
+        transactionWithMeta?.meta?.parsedProgramError ?? resolveAuctionProgramError(info.result.err, transaction);
     const v1ResourceLimits = parsedTransaction ? getV1ResourceLimits(parsedTransaction) : undefined;
     const reservedCUs = parsedTransaction
         ? getRequestedComputeUnits(parsedTransaction, {

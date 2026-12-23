@@ -1,4 +1,5 @@
 import { Badge } from '@components/shared/ui/badge';
+import type { ParsedProgramError } from '@entities/transaction-data';
 import {
     AUCTION_PROGRAM_ID,
     AUCTION_PROGRAM_LABEL,
@@ -7,14 +8,7 @@ import {
 import type { ParsedTransaction } from '@solana/web3.js';
 import type { getTransactionInstructionError } from '@utils/program-err';
 
-export type ParsedProgramError = {
-    code: number;
-    instructionIndex: number;
-    message?: string;
-    name: string;
-    program: string;
-    programId: string;
-};
+export type { ParsedProgramError };
 
 /**
  * Resolves a transaction's `InstructionError: [ixIndex, { Custom: code }]` against the
