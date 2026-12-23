@@ -114,20 +114,40 @@ function AuctionAccountHeader({ account }: { account: AuctionAccount }) {
         <div className="flex flex-col gap-1.5">
             <span className="text-xs font-normal uppercase text-muted">Auction</span>
             <h2 className="m-0 text-2xl font-normal leading-none text-white md:text-3xl">
-                {auctionAccountTitle(account.type)}
+                {auctionAccountTitle(account)}
             </h2>
         </div>
     );
 }
 
-function auctionAccountTitle(type: AuctionAccount['type']) {
-    switch (type) {
+function auctionVersionSuffix(info: unknown, fallback: string): string {
+    if (info && typeof info === 'object' && 'layoutVersion' in info && typeof info.layoutVersion === 'string') {
+        if (info.layoutVersion === 'v4Flux') {
+            return 'V4 (Flux)';
+        }
+        return info.layoutVersion.toUpperCase();
+    }
+    return fallback;
+}
+
+function auctionAccountTitle(account: AuctionAccount) {
+    switch (account.type) {
         case 'bundleEscrowV2':
-            return 'Bundle Escrow V2';
+            return `Bundle Escrow ${auctionVersionSuffix(account.info, 'V2')}`;
         case 'bundleVerifierPageV2':
-            return 'Verifier Page V2';
+            return `Verifier Page ${auctionVersionSuffix(account.info, 'V2')}`;
         case 'configPolicyV2':
             return 'Config Policy V2';
+        case 'legacyConfig':
+            return 'Legacy Config (V1)';
+        case 'bundleVerificationDispute':
+            return `Verification Dispute ${auctionVersionSuffix(account.info, 'V2')}`;
+        case 'minerFluxBalance':
+            return 'Miner Flux Balance';
+        case 'replayAnchorV1':
+            return 'Replay Anchor V1';
+        case 'replayClassRemovalV1':
+            return 'Replay Class Removal V1';
     }
 }
 function TokenMintHeader({

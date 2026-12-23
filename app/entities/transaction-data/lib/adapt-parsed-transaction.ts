@@ -52,6 +52,14 @@ type RpcMeta = Readonly<{
     innerInstructions?: readonly Readonly<{ index: number; instructions: readonly RpcInstruction[] }>[] | null;
     loadedAddresses?: Readonly<{ readonly: readonly string[]; writable: readonly string[] }>;
     logMessages: readonly string[] | null;
+    parsedProgramError?: Readonly<{
+        code: number | bigint;
+        instructionIndex: number | bigint;
+        message?: string;
+        name: string;
+        program: string;
+        programId: string;
+    }>;
     postBalances: readonly bigint[];
     postTokenBalances?: readonly RpcTokenBalance[];
     preBalances: readonly bigint[];
@@ -144,6 +152,16 @@ function adaptMeta(meta: RpcMeta | null): TransactionWithMeta['meta'] {
             },
         }),
         logMessages: meta.logMessages && [...meta.logMessages],
+        ...(meta.parsedProgramError && {
+            parsedProgramError: {
+                code: Number(meta.parsedProgramError.code),
+                instructionIndex: Number(meta.parsedProgramError.instructionIndex),
+                ...(meta.parsedProgramError.message !== undefined && { message: meta.parsedProgramError.message }),
+                name: meta.parsedProgramError.name,
+                program: meta.parsedProgramError.program,
+                programId: meta.parsedProgramError.programId,
+            },
+        }),
         postBalances: meta.postBalances.map(Number),
         ...(meta.postTokenBalances && { postTokenBalances: meta.postTokenBalances.map(parseTokenBalance) }),
         preBalances: meta.preBalances.map(Number),

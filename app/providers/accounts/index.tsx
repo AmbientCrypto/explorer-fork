@@ -2,6 +2,7 @@
 
 import { getRpc, type SolanaRpc } from '@entities/cluster';
 import { fetchNftData } from '@entities/nft';
+import { AUCTION_PROGRAM_ID } from '@explorer/decoder-auction/program-ids';
 import {
     ADDRESS_LOOKUP_TABLE_PROGRAM_LABEL,
     BPF_UPGRADEABLE_LOADER_PROGRAM_LABEL,
@@ -337,6 +338,26 @@ async function fetchMultipleAccounts({
                     if (!parsedData && Array.isArray(result.data) && dataMode !== 'skip') {
                         rawData = fromBase64(result.data[0]);
                         space = rawData.length;
+                    }
+
+                    // Agave 4.4+ no longer includes RPC-side `parse_auction` jsonParsed decoders;
+                    // decode raw Auction program accounts client-side using the Codama IDL.
+                    if (!parsedData && rawData && result.owner === AUCTION_PROGRAM_ID) {
+                        try {
+                            const { decodeAuctionAccount } = await import('@explorer/decoder-auction');
+                            const decoded = decodeAuctionAccount(rawData, { address: pubkey.toBase58() });
+                            if (decoded) {
+                                parsedData = {
+                                    parsed: decoded,
+                                    program: 'auction',
+                                };
+                            }
+                        } catch (error) {
+                            Logger.error(error, {
+                                address: pubkey.toBase58(),
+                                url,
+                            });
+                        }
                     }
 
                     space ??= toSafeUint(result.space);

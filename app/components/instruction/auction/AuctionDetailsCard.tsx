@@ -24,11 +24,11 @@ export function AuctionDetailsCard({ node, parsed }: AuctionDetailsProps) {
     try {
         const parsedInfo = create(parsed, ParsedInfo);
         return (
-            <InstructionCardView node={node} title={`Auction: ${snakeToTitleCase(parsedInfo.type)}`}>
+            <InstructionCardView node={node} title={`Auction: ${formatName(parsedInfo.type)}`}>
                 <ProgramField programId={node.programId} />
                 {Object.entries(parsedInfo.info).map(([key, value]) => (
                     <BaseTable.Row key={key}>
-                        <BaseTable.Cell>{snakeToTitleCase(key)}</BaseTable.Cell>
+                        <BaseTable.Cell>{formatName(key)}</BaseTable.Cell>
                         <BaseTable.Cell align="right">{renderValue(key, value)}</BaseTable.Cell>
                     </BaseTable.Row>
                 ))}
@@ -42,8 +42,11 @@ export function AuctionDetailsCard({ node, parsed }: AuctionDetailsProps) {
 }
 
 function renderValue(key: string, value: unknown): React.ReactNode {
-    if (value === null || value === undefined) {
+    if (value === undefined || (typeof value === 'object' && !value)) {
         return <span className="text-muted">None</span>;
+    }
+    if (typeof value === 'bigint') {
+        return value.toLocaleString('en-US');
     }
     if (typeof value === 'number') {
         if (key.endsWith('_bitmap')) {
@@ -58,7 +61,7 @@ function renderValue(key: string, value: unknown): React.ReactNode {
         if (key === 'job_id') {
             return <AuctionJobId value={value} />;
         }
-        if (key.includes('hash')) {
+        if (key.includes('hash') || key.includes('commitment')) {
             return <pre className="d-inline-block data-wrap mb-0 text-start">{value}</pre>;
         }
         const pubkey = isAddressField(key) ? toPubkey(value) : undefined;
@@ -68,13 +71,28 @@ function renderValue(key: string, value: unknown): React.ReactNode {
         if (key === 'page_entries') {
             return <PageEntriesTable entries={value as Record<string, unknown>[]} />;
         }
+        if (key === 'pricing_entries') {
+            return <PricingEntriesTable entries={value as Record<string, unknown>[]} />;
+        }
         if (key === 'tier_configs') {
             return <TierConfigsTable configs={value as Record<string, unknown>[]} />;
         }
-        if (value.every(item => typeof item === 'string' && toPubkey(item))) {
+        if (value.length > 0 && value.every(item => typeof item === 'string' && toPubkey(item))) {
             return <AddressList values={value as string[]} />;
         }
+        if (value.length === 0) {
+            return <span className="text-muted">None</span>;
+        }
         return <span className="font-monospace">{value.map(String).join(', ')}</span>;
+    }
+    if (typeof value === 'object' && 'bits' in value && 'names' in value) {
+        const flags = value as { bits?: number; names?: string[] };
+        const names = flags.names?.length ? flags.names.map(formatName).join(', ') : 'None';
+        return (
+            <span>
+                {names} <span className="text-muted">({flags.bits ?? 0})</span>
+            </span>
+        );
     }
     if (typeof value === 'object' && 'name' in value) {
         const named = value as { name?: string; value?: number };
@@ -121,6 +139,32 @@ function PageEntriesTable({ entries }: { entries: Record<string, unknown>[] }) {
     );
 }
 
+function PricingEntriesTable({ entries }: { entries: Record<string, unknown>[] }) {
+    if (entries.length === 0) {
+        return <span className="text-muted">None</span>;
+    }
+    return (
+        <table className="table-sm mb-0 table">
+            <thead>
+                <tr>
+                    <th className="text-muted">Job</th>
+                    <th className="text-muted">Max Output Tokens</th>
+                    <th className="text-muted">Price / Output Token</th>
+                </tr>
+            </thead>
+            <tbody>
+                {entries.map((entry, index) => (
+                    <tr key={index}>
+                        <td>{renderValue('job_id', entry['job_id'])}</td>
+                        <td>{renderValue('max_output_tokens', entry['max_output_tokens'])}</td>
+                        <td>{renderValue('price_per_output_token', entry['price_per_output_token'])}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}
+
 function TierConfigsTable({ configs }: { configs: Record<string, unknown>[] }) {
     if (configs.length === 0) {
         return <span className="text-muted">None</span>;
@@ -152,8 +196,8 @@ function TierConfigsTable({ configs }: { configs: Record<string, unknown>[] }) {
 function AddressList({ values }: { values: string[] }) {
     return (
         <div className="d-inline-flex flex-column gap-1">
-            {values.map(value => (
-                <span key={value}>
+            {values.map((value, index) => (
+                <span key={`${index}-${value}`}>
                     <Address pubkey={new PublicKey(value)} alignRight link raw />
                 </span>
             ))}
@@ -169,8 +213,27 @@ function toPubkey(value: string): PublicKey | undefined {
     }
 }
 
+const EXACT_ADDRESS_FIELDS = new Set([
+    'auction_verifiers',
+    'authority',
+    'bundle_verification_dispute',
+    'bundle_verifier_page',
+    'config_policy',
+    'coordinator',
+    'funder',
+    'incinerator',
+    'instructions_sysvar',
+    'miner',
+    'miner_balance',
+    'mint',
+    'payer',
+    'slot_hashes',
+    'submitter',
+]);
+
 function isAddressField(key: string) {
     return (
+        EXACT_ADDRESS_FIELDS.has(key) ||
         key.endsWith('_account') ||
         key.endsWith('_program') ||
         key.endsWith('_authority') ||
@@ -178,9 +241,8 @@ function isAddressField(key: string) {
         key.endsWith('_escrow') ||
         key.endsWith('_payer') ||
         key.endsWith('_node') ||
-        key === 'payer' ||
-        key === 'authority' ||
-        key === 'coordinator'
+        key.endsWith('_pubkey') ||
+        key.endsWith('_mint')
     );
 }
 

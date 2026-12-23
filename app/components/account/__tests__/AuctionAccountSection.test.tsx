@@ -1,6 +1,7 @@
 import { AuctionAccountSection } from '@components/account/AuctionAccountSection';
 import { showGenericAccountTabs } from '@components/account/tabs';
 import type { SolanaRpc } from '@entities/cluster';
+import { decodeAuctionAccount } from '@explorer/decoder-auction';
 import { handleParsedAccountData } from '@providers/accounts';
 import { FetchStatus } from '@providers/cache';
 import { PublicKey, SystemProgram } from '@solana/web3.js';
@@ -403,4 +404,151 @@ test('should render config policy v2 details', () => {
     expect(screen.getByText('Auction Config Policy V2')).toBeInTheDocument();
     expect(screen.getByText('Allow Service Commit Override')).toBeInTheDocument();
     expect(screen.getByText('Tier Configs')).toBeInTheDocument();
+});
+
+test('should render client-decoded V4 escrow with inline V4 verifier page pricing entries', () => {
+    const escrowV4 = {
+        info: {
+            ...bundleEscrow.info,
+            fluxAward: {
+                claimed: false,
+                hasFluxPricing: true,
+                lamports: 500,
+                microLamports: 125_000,
+            },
+            layoutVersion: 'v4Flux',
+            lifecycle: {
+                allocatedPageBitmap: 1,
+                expectedPageCount: 1,
+                preReplayDisputeRound: 0,
+                replayDisputeRound: 0,
+                replayLaneFlag: 0,
+                smallCreditAmount: 0,
+                smallCreditMint: zeroHashBase58,
+            },
+            pricing: {
+                pricingCommitment: zeroHashBase64,
+                pricingCommitmentBase58: zeroHashBase58,
+                pricingPostedPageBitmap: 1,
+                pricingSealed: true,
+            },
+            status: { name: 'finalizedVerified', terminal: true, value: 3 },
+            verifierPageCount: 1,
+        },
+        type: 'bundleEscrowV2',
+    };
+    const pageAddress = findBundleVerifierPageV2(accountAddress, 0);
+    const verifierPageV4 = {
+        info: {
+            ...makeVerifierPage(accountAddress.toBase58()).info,
+            layoutVersion: 'v4',
+            lifecycle: {
+                funder: secondPubkey,
+                inputTokens: [100, 0, 0, 0, 0, 0],
+                settlementDeadlineSlot: 396603,
+            },
+            pricing: {
+                pricingEntries: [
+                    {
+                        jobId,
+                        maxOutputTokens: 256,
+                        pricePerOutputToken: 10,
+                    },
+                ],
+                pricingEntryCount: 1,
+            },
+        },
+        type: 'bundleVerifierPageV2',
+    };
+    accountProviderMocks.entries = [{ data: makeAccount(verifierPageV4, pageAddress), status: FetchStatus.Fetched }];
+
+    render(<AuctionAccountSection account={makeAccount(escrowV4) as any} auctionAccount={escrowV4 as any} />);
+
+    expect(screen.getByText('Auction Bundle Escrow V4 (Flux)')).toBeInTheDocument();
+    expect(screen.getByText('Expected Page Count')).toBeInTheDocument();
+    expect(screen.getByText('Pricing Sealed')).toBeInTheDocument();
+    expect(screen.getByText('Flux Award Micro-Lamports')).toBeInTheDocument();
+    expect(screen.getByText('Auction Verifier Page V4')).toBeInTheDocument();
+    expect(screen.getByText('Pricing Entries')).toBeInTheDocument();
+    expect(screen.getByText('Page Funder')).toBeInTheDocument();
+});
+
+test('should render legacy config, dispute, miner flux balance, replay anchor, and replay class removal accounts', () => {
+    const legacyBytes = new Uint8Array(48);
+    new DataView(legacyBytes.buffer).setBigUint64(32, 2n, true);
+    new DataView(legacyBytes.buffer).setBigUint64(40, 254n, true);
+    const legacyDecoded = decodeAuctionAccount(legacyBytes, {
+        address: '6ivvbx36nNPvVQB1vdSKBJSWnaQz8dPiaX4tS63ezbCr',
+    });
+    expect(legacyDecoded?.type).toBe('legacyConfig');
+
+    const { rerender } = render(
+        <AuctionAccountSection account={makeAccount(legacyDecoded) as any} auctionAccount={legacyDecoded as any} />,
+    );
+    expect(screen.getByText('Auction Legacy Config (V1)')).toBeInTheDocument();
+    expect(screen.getByText('254')).toBeInTheDocument();
+
+    const dispute = {
+        info: {
+            bondLamports: 10_000,
+            bondRefundRecipient: secondPubkey,
+            bump: 253,
+            bundleEscrow: pubkey,
+            evidence: {
+                authorized: true,
+                bondDisposition: { name: 'refundable', value: 1 },
+                disputeRound: 2,
+                pageHashes: [],
+                pageHashesBase58: [],
+                verificationHash: 'ver-hash-b64',
+                verificationHashBase58: 'ver-hash-b58',
+            },
+            kind: { name: 'paidVerdictDispute', value: 2 },
+            layoutVersion: 'v4',
+            originalVerdict: { name: 'verified', value: 1 },
+            replacementDeadlineSlot: 500_000,
+            replacementVerifierCount: 3,
+            replacementVerifierQuorum: 2,
+            replacementVerifiers: [pubkey],
+        },
+        type: 'bundleVerificationDispute',
+    };
+    rerender(<AuctionAccountSection account={makeAccount(dispute) as any} auctionAccount={dispute as any} />);
+    expect(screen.getByText('Auction Verification Dispute V4')).toBeInTheDocument();
+    expect(screen.getByText('Paid Verdict Dispute')).toBeInTheDocument();
+    expect(screen.getByText('Refundable')).toBeInTheDocument();
+
+    const fluxBalance = {
+        info: { amb: 12, lamports: 345_000, microLamports: 678 },
+        type: 'minerFluxBalance',
+    };
+    rerender(<AuctionAccountSection account={makeAccount(fluxBalance) as any} auctionAccount={fluxBalance as any} />);
+    expect(screen.getByText('Auction Miner Flux Balance')).toBeInTheDocument();
+    expect(screen.getByText('345,000')).toBeInTheDocument();
+
+    const replayAnchor = {
+        info: {
+            anchorCount: 1,
+            bump: 250,
+            engine: 'engine-b64',
+            engineBase58: 'engine-b58',
+            firstSpanId: 10,
+            minerNode: pubkey,
+            recent: [{ commitSha256: 'c-b64', commitSha256Base58: 'c-b58', slot: 420_000, spanId: 10 }],
+        },
+        type: 'replayAnchorV1',
+    };
+    rerender(<AuctionAccountSection account={makeAccount(replayAnchor) as any} auctionAccount={replayAnchor as any} />);
+    expect(screen.getByText('Auction Replay Anchor V1')).toBeInTheDocument();
+    expect(screen.getByText('Recent Replay Anchors')).toBeInTheDocument();
+
+    const replayRemoval = {
+        info: { removalSeq: 3 },
+        type: 'replayClassRemovalV1',
+    };
+    rerender(
+        <AuctionAccountSection account={makeAccount(replayRemoval) as any} auctionAccount={replayRemoval as any} />,
+    );
+    expect(screen.getByText('Auction Replay Class Removal V1')).toBeInTheDocument();
+    expect(screen.getByText('Removal Sequence')).toBeInTheDocument();
 });

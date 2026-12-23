@@ -17,9 +17,17 @@ import type {
     AuctionEnum,
     AuctionTierConfig,
     BundleEscrowV2Info,
+    BundleJobPricingV4Entry,
+    BundleVerificationDisputeInfo,
     BundleVerifierPageV2Entry,
     BundleVerifierPageV2Info,
     ConfigPolicyV2Info,
+    FluxPagePricingInfo,
+    LegacyConfigInfo,
+    MinerFluxBalanceInfo,
+    ReplayAnchorEntryV1Info,
+    ReplayAnchorV1Info,
+    ReplayClassRemovalV1Info,
 } from '@validators/accounts/auction';
 import React from 'react';
 
@@ -30,8 +38,12 @@ const DEFAULT_PUBKEY = '11111111111111111111111111111111';
 const ZERO_HASH_BASE64 = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 const BUNDLE_STATUS = {
     awarded: 1,
+    disputed: 8,
     expired: 5,
+    insufficientEligibleVerifiers: 9,
     open: 0,
+    provisionalRejected: 7,
+    provisionalVerified: 6,
     resultPosted: 2,
 };
 const MAX_BUNDLE_VERIFIER_PAGES = 3;
@@ -50,15 +62,38 @@ export function AuctionAccountSection({
             return <BundleVerifierPageCard account={account} info={auctionAccount.info as BundleVerifierPageV2Info} />;
         case 'configPolicyV2':
             return <ConfigPolicyCard account={account} info={auctionAccount.info as ConfigPolicyV2Info} />;
+        case 'legacyConfig':
+            return <LegacyConfigCard account={account} info={auctionAccount.info as LegacyConfigInfo} />;
+        case 'bundleVerificationDispute':
+            return (
+                <BundleVerificationDisputeCard
+                    account={account}
+                    info={auctionAccount.info as BundleVerificationDisputeInfo}
+                />
+            );
+        case 'minerFluxBalance':
+            return <MinerFluxBalanceCard account={account} info={auctionAccount.info as MinerFluxBalanceInfo} />;
+        case 'replayAnchorV1':
+            return <ReplayAnchorCard account={account} info={auctionAccount.info as ReplayAnchorV1Info} />;
+        case 'replayClassRemovalV1':
+            return <ReplayClassRemovalCard account={account} info={auctionAccount.info as ReplayClassRemovalV1Info} />;
     }
 }
 
 function BundleEscrowCard({ account, info }: { account: Account; info: BundleEscrowV2Info }) {
     const refresh = useFetchAccountInfo();
-    const pageCount =
-        info.status.value === BUNDLE_STATUS.resultPosted || info.status.value === BUNDLE_STATUS.expired
-            ? MAX_BUNDLE_VERIFIER_PAGES
-            : info.verifierPageCount;
+    const statusValue = info.status?.value;
+    const probeAllPages =
+        statusValue === BUNDLE_STATUS.resultPosted ||
+        statusValue === BUNDLE_STATUS.expired ||
+        statusValue === BUNDLE_STATUS.provisionalVerified ||
+        statusValue === BUNDLE_STATUS.provisionalRejected ||
+        statusValue === BUNDLE_STATUS.disputed;
+    const basePageCount = probeAllPages ? MAX_BUNDLE_VERIFIER_PAGES : info.verifierPageCount;
+    const pageCount = Math.min(
+        MAX_BUNDLE_VERIFIER_PAGES,
+        Math.max(basePageCount, info.lifecycle?.expectedPageCount ?? 0),
+    );
     const pageAddresses = React.useMemo(
         () => Array.from({ length: pageCount }, (_, index) => findBundleVerifierPageV2(account.pubkey, index)),
         [account.pubkey, pageCount],
@@ -110,7 +145,7 @@ function BundleEscrowCard({ account, info }: { account: Account; info: BundleEsc
         <>
             <div className="card">
                 <AccountHeader
-                    title="Auction Bundle Escrow V2"
+                    title={`Auction Bundle Escrow ${formatVersionLabel(info.layoutVersion, 'V2')}`}
                     analyticsSection="auction_bundle_escrow_section"
                     refresh={refreshAll}
                 />
@@ -167,6 +202,79 @@ function BundleEscrowCard({ account, info }: { account: Account; info: BundleEsc
                     <BitmapRow label="Quorum Verifier Bitmap" value={info.quorumVerifierBitmap} />
                     <TextRow label="Verifier Page Count" value={info.verifierPageCount} />
                     <ArrayRow label="Verifier Reward Remaining" values={info.verifierRewardRemaining} />
+                    {info.refundRetentionStarted ? <TextRow label="Refund Retention Started" value="Yes" /> : undefined}
+                    {info.ordinaryPayoutPending ? <TextRow label="Ordinary Payout Pending" value="Yes" /> : undefined}
+                    {info.paidDisputeBondBps ? (
+                        <TextRow label="Paid Dispute Bond (bps)" value={info.paidDisputeBondBps} />
+                    ) : undefined}
+                    {info.smallMint ? <AddressRow label="Small Credit Mint" value={info.smallMint} /> : undefined}
+                    {info.reserved ? (
+                        <>
+                            {info.reserved.verifierSelectionSlot > 0 ? (
+                                <SlotRow label="Verifier Selection Slot" value={info.reserved.verifierSelectionSlot} />
+                            ) : undefined}
+                            {info.reserved.verifierCount > 0 || info.reserved.verifierQuorum > 0 ? (
+                                <TextRow
+                                    label="Verifier Count / Quorum"
+                                    value={`${info.reserved.verifierCount} / ${info.reserved.verifierQuorum}`}
+                                />
+                            ) : undefined}
+                            {info.reserved.provisionalChallengeDeadlineSlot > 0 ? (
+                                <SlotRow
+                                    label="Provisional Challenge Deadline Slot"
+                                    value={info.reserved.provisionalChallengeDeadlineSlot}
+                                />
+                            ) : undefined}
+                            {info.reserved.winnerAuctionCredits > 0 ? (
+                                <TextRow label="Winner Auction Credits" value={info.reserved.winnerAuctionCredits} />
+                            ) : undefined}
+                        </>
+                    ) : undefined}
+                    {info.lifecycle ? (
+                        <>
+                            <TextRow label="Expected Page Count" value={info.lifecycle.expectedPageCount} />
+                            <BitmapRow label="Allocated Page Bitmap" value={info.lifecycle.allocatedPageBitmap} />
+                            {info.lifecycle.preReplayDisputeRound > 0 || info.lifecycle.replayDisputeRound > 0 ? (
+                                <>
+                                    <TextRow
+                                        label="Dispute Round (Pre-Replay)"
+                                        value={info.lifecycle.preReplayDisputeRound}
+                                    />
+                                    <TextRow label="Dispute Round (Replay)" value={info.lifecycle.replayDisputeRound} />
+                                </>
+                            ) : undefined}
+                            {toPubkey(info.lifecycle.smallCreditMint) ? (
+                                <>
+                                    <AddressRow label="Small Credit Mint" value={info.lifecycle.smallCreditMint} />
+                                    <TextRow label="Small Credit Amount" value={info.lifecycle.smallCreditAmount} />
+                                </>
+                            ) : undefined}
+                        </>
+                    ) : undefined}
+                    {info.pricing ? (
+                        <>
+                            <TextRow label="Pricing Sealed" value={info.pricing.pricingSealed ? 'Yes' : 'No'} />
+                            <BitmapRow
+                                label="Pricing Posted Page Bitmap"
+                                value={info.pricing.pricingPostedPageBitmap}
+                            />
+                            {!isZeroHash(info.pricing.pricingCommitmentBase58, info.pricing.pricingCommitment) ? (
+                                <HashRow
+                                    label="Pricing Commitment"
+                                    base58={info.pricing.pricingCommitmentBase58}
+                                    base64={info.pricing.pricingCommitment}
+                                />
+                            ) : undefined}
+                        </>
+                    ) : undefined}
+                    {info.fluxAward ? (
+                        <>
+                            <TextRow label="Has Flux Pricing" value={info.fluxAward.hasFluxPricing ? 'Yes' : 'No'} />
+                            <TextRow label="Flux Award Lamports" value={info.fluxAward.lamports} />
+                            <TextRow label="Flux Award Micro-Lamports" value={info.fluxAward.microLamports} />
+                            <TextRow label="Flux Award Claimed" value={info.fluxAward.claimed ? 'Yes' : 'No'} />
+                        </>
+                    ) : undefined}
                 </TableCardBody>
             </div>
             {verifierPagesContent}
@@ -188,7 +296,7 @@ function BundleVerifierPageCard({
         <>
             <div className="card">
                 <AccountHeader
-                    title="Auction Verifier Page V2"
+                    title={`Auction Verifier Page ${formatVersionLabel(info.layoutVersion, 'V2')}`}
                     analyticsSection="auction_verifier_page_section"
                     refresh={onRefresh ?? (() => refresh(account.pubkey, 'parsed'))}
                 />
@@ -200,9 +308,24 @@ function BundleVerifierPageCard({
                     <AddressRow label="Bundle Escrow" value={info.bundleEscrow} />
                     <TextRow label="Page Index" value={info.pageIndex} />
                     <TextRow label="Entry Count" value={info.entryCount} />
+                    {info.lifecycle ? (
+                        <>
+                            <AddressRow label="Page Funder" value={info.lifecycle.funder} />
+                            <SlotRow label="Settlement Deadline Slot" value={info.lifecycle.settlementDeadlineSlot} />
+                        </>
+                    ) : undefined}
+                    {info.pricing ? (
+                        <TextRow label="Pricing Entry Count" value={info.pricing.pricingEntryCount} />
+                    ) : undefined}
+                    {info.fluxPricing ? (
+                        <BitmapRow label="Flux Pricing Job Bitmap" value={info.fluxPricing.jobBitmap} />
+                    ) : undefined}
                 </TableCardBody>
             </div>
             <VerifierEntriesCard entries={info.entries} />
+            {info.pricing && info.pricing.pricingEntries.length > 0 ? (
+                <PricingEntriesCard entries={info.pricing.pricingEntries} fluxPricing={info.fluxPricing} />
+            ) : undefined}
         </>
     );
 }
@@ -229,6 +352,42 @@ function ConfigPolicyCard({ account, info }: { account: Account; info: ConfigPol
                     <TextRow label="V2 Verifiers Per Auction" value={info.v2VerifiersPerAuction} />
                     <TextRow label="V2 Verifier Quorum" value={info.v2VerifierQuorum} />
                     <TextRow label="V2 Account Layout Version" value={layoutVersionText(info.v2AccountLayoutVersion)} />
+                    {info.missedVerificationDisputeWindowSlots !== undefined ? (
+                        <TextRow
+                            label="Missed Verification Dispute Window (Slots)"
+                            value={info.missedVerificationDisputeWindowSlots}
+                        />
+                    ) : undefined}
+                    {info.disputeVerificationWindowSlots !== undefined ? (
+                        <TextRow
+                            label="Dispute Verification Window (Slots)"
+                            value={info.disputeVerificationWindowSlots}
+                        />
+                    ) : undefined}
+                    {info.paidVerificationDisputeWindowSlots !== undefined ? (
+                        <TextRow
+                            label="Paid Verification Dispute Window (Slots)"
+                            value={info.paidVerificationDisputeWindowSlots}
+                        />
+                    ) : undefined}
+                    {info.paidVerificationDisputeBondLamports !== undefined ? (
+                        <TextRow
+                            label="Paid Verification Dispute Bond (Lamports)"
+                            value={info.paidVerificationDisputeBondLamports}
+                        />
+                    ) : undefined}
+                    {info.smallCreditEnabled !== undefined ? (
+                        <TextRow label="Small Credit Enabled" value={info.smallCreditEnabled ? 'Yes' : 'No'} />
+                    ) : undefined}
+                    {toPubkey(info.smallCreditMint) ? (
+                        <AddressRow label="Small Credit Mint" value={info.smallCreditMint} />
+                    ) : undefined}
+                    {toPubkey(info.smallCreditSlashAuthority) ? (
+                        <AddressRow label="Small Credit Slash Authority" value={info.smallCreditSlashAuthority} />
+                    ) : undefined}
+                    {info.smallCreditSlashSequence !== undefined && info.smallCreditSlashSequence > 0 ? (
+                        <TextRow label="Small Credit Slash Sequence" value={info.smallCreditSlashSequence} />
+                    ) : undefined}
                     <tr>
                         <td>Admin Authorities</td>
                         <td className="text-lg-end">
@@ -245,6 +404,181 @@ function ConfigPolicyCard({ account, info }: { account: Account; info: ConfigPol
             </div>
             <TierConfigCard configs={info.tierConfigs} />
         </>
+    );
+}
+
+function LegacyConfigCard({ account, info }: { account: Account; info: LegacyConfigInfo }) {
+    const refresh = useFetchAccountInfo();
+    return (
+        <div className="card">
+            <AccountHeader
+                title="Auction Legacy Config (V1)"
+                analyticsSection="auction_legacy_config_section"
+                refresh={() => refresh(account.pubkey, 'parsed')}
+            />
+            <AccountAddressRow account={account} />
+            <AccountBalanceRow account={account} />
+            <TableCardBody>
+                <AddressRow label="Update Authority" value={info.updateAuthority} />
+                <TextRow label="Minimum Bundle Auction Pairs" value={info.minimumBundleAuctionPairs} />
+                <TextRow label="Bump" value={info.bump} />
+            </TableCardBody>
+        </div>
+    );
+}
+
+function BundleVerificationDisputeCard({ account, info }: { account: Account; info: BundleVerificationDisputeInfo }) {
+    const refresh = useFetchAccountInfo();
+    return (
+        <div className="card">
+            <AccountHeader
+                title={`Auction Verification Dispute ${formatVersionLabel(info.layoutVersion, 'V2')}`}
+                analyticsSection="auction_verification_dispute_section"
+                refresh={() => refresh(account.pubkey, 'parsed')}
+            />
+            <AccountAddressRow account={account} />
+            <AccountBalanceRow account={account} />
+            <TableCardBody>
+                <TextRow label="Layout Version" value={info.layoutVersion} />
+                <AddressRow label="Bundle Escrow" value={info.bundleEscrow} />
+                <EnumRow label="Dispute Kind" value={info.kind} />
+                <EnumRow label="Original Verdict" value={info.originalVerdict} />
+                <TextRow label="Bump" value={info.bump} />
+                <TextRow
+                    label="Replacement Verifier Count / Quorum"
+                    value={`${info.replacementVerifierCount} / ${info.replacementVerifierQuorum}`}
+                />
+                <tr>
+                    <td>Replacement Verifiers</td>
+                    <td className="text-lg-end">
+                        <PubkeyList values={info.replacementVerifiers} />
+                    </td>
+                </tr>
+                <SlotRow label="Replacement Deadline Slot" value={info.replacementDeadlineSlot} />
+                <TextRow label="Bond Lamports" value={info.bondLamports} />
+                <AddressRow label="Bond Refund Recipient" value={info.bondRefundRecipient} />
+                {info.evidence ? (
+                    <>
+                        <TextRow label="Dispute Round" value={info.evidence.disputeRound} />
+                        <TextRow label="Evidence Authorized" value={info.evidence.authorized ? 'Yes' : 'No'} />
+                        <EnumRow label="Bond Disposition" value={info.evidence.bondDisposition} />
+                        <HashRow
+                            label="Evidence Verification Hash"
+                            base58={info.evidence.verificationHashBase58}
+                            base64={info.evidence.verificationHash}
+                        />
+                    </>
+                ) : undefined}
+            </TableCardBody>
+        </div>
+    );
+}
+
+function MinerFluxBalanceCard({ account, info }: { account: Account; info: MinerFluxBalanceInfo }) {
+    const refresh = useFetchAccountInfo();
+    return (
+        <div className="card">
+            <AccountHeader
+                title="Auction Miner Flux Balance"
+                analyticsSection="auction_miner_flux_balance_section"
+                refresh={() => refresh(account.pubkey, 'parsed')}
+            />
+            <AccountAddressRow account={account} />
+            <AccountBalanceRow account={account} />
+            <TableCardBody>
+                <TextRow label="AMB" value={info.amb} />
+                <TextRow label="Lamports" value={info.lamports} />
+                <TextRow label="Micro-Lamports" value={info.microLamports} />
+            </TableCardBody>
+        </div>
+    );
+}
+
+function ReplayAnchorCard({ account, info }: { account: Account; info: ReplayAnchorV1Info }) {
+    const refresh = useFetchAccountInfo();
+    return (
+        <>
+            <div className="card">
+                <AccountHeader
+                    title="Auction Replay Anchor V1"
+                    analyticsSection="auction_replay_anchor_section"
+                    refresh={() => refresh(account.pubkey, 'parsed')}
+                />
+                <AccountAddressRow account={account} />
+                <AccountBalanceRow account={account} />
+                <TableCardBody>
+                    <AddressRow label="Miner Node" value={info.minerNode} />
+                    <HashRow label="Engine" base58={info.engineBase58} base64={info.engine} />
+                    <TextRow label="First Span ID" value={info.firstSpanId} />
+                    <TextRow label="Anchor Count" value={info.anchorCount} />
+                    <TextRow label="Bump" value={info.bump} />
+                </TableCardBody>
+            </div>
+            <ReplayAnchorEntriesCard entries={info.recent} />
+        </>
+    );
+}
+
+function ReplayAnchorEntriesCard({ entries }: { entries: ReplayAnchorEntryV1Info[] }) {
+    const active = entries.filter(entry => entry.slot > 0 || entry.spanId > 0);
+    return (
+        <Card ui="dashkit">
+            <CardHeader ui="dashkit">
+                <CardTitle as="h3" ui="dashkit">
+                    Recent Replay Anchors
+                </CardTitle>
+            </CardHeader>
+            <BaseTable ui="dashkit" variant="card">
+                <BaseTable.Head>
+                    <BaseTable.Row>
+                        <BaseTable.HeaderCell>Span ID</BaseTable.HeaderCell>
+                        <BaseTable.HeaderCell>Slot</BaseTable.HeaderCell>
+                        <BaseTable.HeaderCell>Commit SHA-256</BaseTable.HeaderCell>
+                    </BaseTable.Row>
+                </BaseTable.Head>
+                <BaseTable.Body>
+                    {active.length === 0 ? (
+                        <BaseTable.Row>
+                            <BaseTable.Cell colSpan={3} className="text-dark-muted-foreground">
+                                No replay anchors recorded yet.
+                            </BaseTable.Cell>
+                        </BaseTable.Row>
+                    ) : (
+                        active.map((entry, index) => (
+                            <BaseTable.Row key={`${entry.spanId}-${index}`}>
+                                <BaseTable.Cell className="font-mono tabular-nums">
+                                    {formatValue(entry.spanId)}
+                                </BaseTable.Cell>
+                                <BaseTable.Cell>
+                                    <Slot slot={entry.slot} link />
+                                </BaseTable.Cell>
+                                <BaseTable.Cell className="font-mono text-xs">
+                                    {entry.commitSha256Base58}
+                                </BaseTable.Cell>
+                            </BaseTable.Row>
+                        ))
+                    )}
+                </BaseTable.Body>
+            </BaseTable>
+        </Card>
+    );
+}
+
+function ReplayClassRemovalCard({ account, info }: { account: Account; info: ReplayClassRemovalV1Info }) {
+    const refresh = useFetchAccountInfo();
+    return (
+        <div className="card">
+            <AccountHeader
+                title="Auction Replay Class Removal V1"
+                analyticsSection="auction_replay_class_removal_section"
+                refresh={() => refresh(account.pubkey, 'parsed')}
+            />
+            <AccountAddressRow account={account} />
+            <AccountBalanceRow account={account} />
+            <TableCardBody>
+                <TextRow label="Removal Sequence" value={info.removalSeq} />
+            </TableCardBody>
+        </div>
     );
 }
 
@@ -305,6 +639,64 @@ function VerifierEntriesCard({ entries }: { entries: BundleVerifierPageV2Entry[]
                             </BaseTable.Row>
                         ))
                     )}
+                </BaseTable.Body>
+            </BaseTable>
+        </Card>
+    );
+}
+
+function PricingEntriesCard({
+    entries,
+    fluxPricing,
+}: {
+    entries: BundleJobPricingV4Entry[];
+    fluxPricing?: FluxPagePricingInfo | undefined;
+}) {
+    return (
+        <Card ui="dashkit">
+            <CardHeader ui="dashkit">
+                <CardTitle as="h3" ui="dashkit">
+                    Pricing Entries
+                </CardTitle>
+            </CardHeader>
+            <BaseTable ui="dashkit" variant="card">
+                <BaseTable.Head>
+                    <BaseTable.Row>
+                        <BaseTable.HeaderCell>Job IDs</BaseTable.HeaderCell>
+                        <BaseTable.HeaderCell>
+                            <span className="block text-right">Max Output Tokens</span>
+                        </BaseTable.HeaderCell>
+                        <BaseTable.HeaderCell>
+                            <span className="block text-right">Price / Output Token</span>
+                        </BaseTable.HeaderCell>
+                        {fluxPricing ? (
+                            <BaseTable.HeaderCell>
+                                <span className="block text-right">Flux Micro-Lamports</span>
+                            </BaseTable.HeaderCell>
+                        ) : undefined}
+                    </BaseTable.Row>
+                </BaseTable.Head>
+                <BaseTable.Body>
+                    {entries.map((entry, index) => (
+                        <BaseTable.Row key={`${entry.jobId}-${index}`}>
+                            <BaseTable.Cell className="min-w-[22rem]">
+                                <AuctionJobId value={entry.jobId} />
+                            </BaseTable.Cell>
+                            <BaseTable.Cell className="text-right font-mono tabular-nums">
+                                {formatValue(entry.maxOutputTokens)}
+                            </BaseTable.Cell>
+                            <BaseTable.Cell className="text-right font-mono tabular-nums">
+                                {formatValue(entry.pricePerOutputToken)}
+                            </BaseTable.Cell>
+                            {fluxPricing ? (
+                                <BaseTable.Cell className="text-right font-mono tabular-nums">
+                                    {(fluxPricing.jobBitmap & (1 << index)) !== 0
+                                        ? formatValue(fluxPricing.microLamports.at(index) ?? 0)
+                                        : '—'}
+                                </BaseTable.Cell>
+                            ) : undefined}
+                        </BaseTable.Row>
+                    ))}
                 </BaseTable.Body>
             </BaseTable>
         </Card>
@@ -563,8 +955,18 @@ function formatName(value: string | undefined) {
     return value.includes('_') ? snakeToTitleCase(value) : camelToTitleCase(value);
 }
 
+function formatVersionLabel(layoutVersion: string | undefined, fallback: string) {
+    if (!layoutVersion) {
+        return fallback;
+    }
+    if (layoutVersion === 'v4Flux') {
+        return 'V4 (Flux)';
+    }
+    return layoutVersion.toUpperCase();
+}
+
 function formatValue(value: unknown) {
-    if (value === undefined || value === null || value === '') {
+    if (value === undefined || (typeof value === 'object' && !value) || value === '') {
         return 'None';
     }
     if (typeof value === 'number') {
@@ -577,7 +979,10 @@ function formatArrayValue(value: unknown) {
     return typeof value === 'string' ? formatName(value) : formatValue(value);
 }
 
-function layoutVersionText(value: ConfigPolicyV2Info['v2AccountLayoutVersion']) {
+function layoutVersionText(value: ConfigPolicyV2Info['v2AccountLayoutVersion'] | undefined) {
+    if (value === undefined) {
+        return 'Unknown';
+    }
     if (typeof value === 'string') {
         return value;
     }
@@ -593,6 +998,7 @@ function lifecycleHashPlaceholder(info: BundleEscrowV2Info, stage: 'auction' | '
     if (stage === 'auction') {
         if (status === BUNDLE_STATUS.open) return 'Settlement not committed yet';
         if (status === BUNDLE_STATUS.expired) return 'Expired before settlement';
+        if (status === BUNDLE_STATUS.insufficientEligibleVerifiers) return 'Insufficient eligible verifiers';
         return 'Zero hash';
     }
 
@@ -601,6 +1007,7 @@ function lifecycleHashPlaceholder(info: BundleEscrowV2Info, stage: 'auction' | '
         if (status === BUNDLE_STATUS.expired) {
             return isZeroLifecycleHash(info, 'auction') ? 'Expired before settlement' : 'Expired before result';
         }
+        if (status === BUNDLE_STATUS.insufficientEligibleVerifiers) return 'Insufficient eligible verifiers';
         return 'Zero hash';
     }
 
@@ -611,6 +1018,9 @@ function lifecycleHashPlaceholder(info: BundleEscrowV2Info, stage: 'auction' | '
         if (isZeroLifecycleHash(info, 'auction')) return 'Expired before settlement';
         if (isZeroLifecycleHash(info, 'result')) return 'Expired before result';
         return 'Expired before verification';
+    }
+    if (status === BUNDLE_STATUS.insufficientEligibleVerifiers) {
+        return 'Insufficient eligible verifiers';
     }
     return 'Zero hash';
 }

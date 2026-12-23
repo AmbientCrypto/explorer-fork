@@ -50,7 +50,7 @@ import { OverviewCard } from '@/app/shared/ui/OverviewCard';
 import { getEpochForSlot } from '@/app/utils/epoch-schedule';
 
 import { toIntentListEntries } from '../lib/intent-list-entries';
-import type { ParsedProgramError } from './AuctionProgramErrorRow';
+import { type ParsedProgramError, resolveAuctionProgramError } from './AuctionProgramErrorRow';
 import { BaseMemoCard } from './BaseMemoCard';
 import { TransactionNotFoundCard } from './TransactionNotFoundCard';
 
@@ -148,8 +148,10 @@ export function SummaryCard({ signature, autoRefresh }: SignatureProps & WithAut
     const fee = transactionWithMeta?.meta?.fee;
     const costUnits = transactionWithMeta?.meta?.costUnits;
     const computeUnitsConsumed = transactionWithMeta?.meta?.computeUnitsConsumed;
-    const parsedProgramError = (transactionWithMeta?.meta as { parsedProgramError?: ParsedProgramError } | undefined)
+    const rpcParsedProgramError = (transactionWithMeta?.meta as { parsedProgramError?: ParsedProgramError } | undefined)
         ?.parsedProgramError;
+    const transaction = transactionWithMeta?.transaction;
+    const parsedProgramError = rpcParsedProgramError ?? resolveAuctionProgramError(info.result.err, transaction);
     const v1ResourceLimits = parsedTransaction ? getV1ResourceLimits(parsedTransaction) : undefined;
     const reservedCUs = parsedTransaction
         ? getRequestedComputeUnits(parsedTransaction, {
@@ -157,7 +159,6 @@ export function SummaryCard({ signature, autoRefresh }: SignatureProps & WithAut
               epoch: epochSchedule ? getEpochForSlot(epochSchedule, BigInt(info.slot)) : undefined,
           }).value
         : undefined;
-    const transaction = transactionWithMeta?.transaction;
     const blockhash = transaction?.message.recentBlockhash;
     const version = transactionWithMeta?.version;
     // web3.js types the details `version` without v2, so the v2 check reads the parsed raw transaction
@@ -246,10 +247,14 @@ export function SummaryCard({ signature, autoRefresh }: SignatureProps & WithAut
         parsedProgramError?.program === 'auction' && {
             label: 'Auction Error',
             value: (
-                <Badge ui="dashkit" variant="warning">
-                    {parsedProgramError.name} (#{parsedProgramError.code})
-                </Badge>
+                <>
+                    <Badge ui="dashkit" variant="warning">
+                        {parsedProgramError.name} (#{parsedProgramError.code})
+                    </Badge>
+                    {parsedProgramError.message && <TextValue mono={false}>{parsedProgramError.message}</TextValue>}
+                </>
             ),
+            valueClassName: 'flex-wrap items-center gap-x-3 gap-y-2',
         },
         { label: 'Confirmation', value: <TextValue mono={false}>{statusFinality}</TextValue> },
         transactionId && {
