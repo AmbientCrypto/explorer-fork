@@ -13,6 +13,7 @@ import {
     MAINNET_BETA_URL,
     type ServerCluster,
     serverClusterUrl,
+    solanaServerRpcUrl,
     TESTNET_URL,
 } from '../cluster';
 import { DEFAULT_CUSTOM_URL, rpcEndpoint } from '../rpc-endpoint';
@@ -182,4 +183,39 @@ describe('serverClusterUrl', () => {
 
         expect(asServerCluster).toBe(Cluster.Custom);
     });
+});
+
+describe('solanaServerRpcUrl', () => {
+    it('should return undefined when SOLANA_MAINNET_RPC_URL and SOLANA_DEVNET_RPC_URL are unset, never falling back to Ambient RPC', () => {
+        vi.stubEnv('MAINNET_RPC_URL', 'https://rpc.ambient.xyz');
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+        vi.stubEnv('SOLANA_DEVNET_RPC_URL', '');
+
+        expect(solanaServerRpcUrl(Cluster.Mainnet)).toBeUndefined();
+        expect(solanaServerRpcUrl(Cluster.Devnet)).toBeUndefined();
+    });
+
+    it.each(['', '   ', 'not-a-url', 'ws://solana.example', 'javascript:alert(1)'])(
+        'should return undefined for blank or non-http(s) SOLANA_MAINNET_RPC_URL "%s"',
+        value => {
+            vi.stubEnv('SOLANA_MAINNET_RPC_URL', value);
+            expect(solanaServerRpcUrl(Cluster.Mainnet)).toBeUndefined();
+        },
+    );
+
+    it('should return trimmed http(s) URLs for configured Solana Mainnet and Devnet env vars', () => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', '  https://solana-mainnet.example/rpc  ');
+        vi.stubEnv('SOLANA_DEVNET_RPC_URL', '  https://solana-devnet.example/rpc  ');
+
+        expect(solanaServerRpcUrl(Cluster.Mainnet)).toBe('https://solana-mainnet.example/rpc');
+        expect(solanaServerRpcUrl(Cluster.Devnet)).toBe('https://solana-devnet.example/rpc');
+    });
+
+    it.each([Cluster.Testnet, Cluster.Edgenet, Cluster.Custom])(
+        'should return undefined for unsupported cluster %s',
+        cluster => {
+            vi.stubEnv('SOLANA_MAINNET_RPC_URL', 'https://solana-mainnet.example/rpc');
+            expect(solanaServerRpcUrl(cluster)).toBeUndefined();
+        },
+    );
 });

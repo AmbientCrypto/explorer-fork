@@ -1,4 +1,5 @@
 import { gen } from '@__fixtures__/gen';
+import { GENESIS_HASHES } from '@entities/chain-id/server';
 import { address } from '@solana/kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,6 +23,7 @@ describe('GET /api/stake-rewards/[address]', () => {
     beforeEach(() => {
         vi.stubEnv('NEXT_PUBLIC_STAKE_TOTAL_REWARD_ENABLED', 'true');
         vi.stubEnv('SOLSCAN_API_KEY', 'test-key');
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', 'https://solana-mainnet.example');
         isStakeAccountMock.mockResolvedValue(true);
     });
 
@@ -78,19 +80,59 @@ describe('GET /api/stake-rewards/[address]', () => {
     });
 
     it('should refuse clusters Solscan does not index', async () => {
-        const response = await callRoute(VALID_ADDRESS, '?cluster=devnet');
+        const response = await callRoute(VALID_ADDRESS, `?cluster=devnet&genesisHash=${GENESIS_HASHES.MAINNET}`);
 
         expect(response.status).toBe(400);
         expect(await response.json()).toEqual({ error: 'Stake rewards are only available on mainnet' });
+        expect(response.headers.get('Cache-Control')).toContain('no-store');
+        expect(isStakeAccountMock).not.toHaveBeenCalled();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('should default to mainnet when no cluster is given', async () => {
+    it.each([
+        ['missing genesisHash', ''],
+        ['Ambient Kalgan genesisHash', `?genesisHash=${GENESIS_HASHES.AMBIENT_KALGAN}`],
+        ['Devnet genesisHash', `?genesisHash=${GENESIS_HASHES.DEVNET}`],
+    ])('should refuse %s without querying RPC or Solscan', async (_label, query) => {
+        const response = await callRoute(VALID_ADDRESS, query);
+
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: 'Stake rewards are only available on mainnet' });
+        expect(response.headers.get('Cache-Control')).toContain('no-store');
+        expect(isStakeAccountMock).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('should verify stake account against SOLANA_MAINNET_RPC_URL when Solana Mainnet genesisHash is given', async () => {
         mockPage([{ amount: 1, decimals: 9, epoch: 900 }]);
 
         const response = await callRoute(VALID_ADDRESS);
 
         expect(response.status).toBe(200);
+        expect(isStakeAccountMock).toHaveBeenCalledWith({
+            address: VALID_ADDRESS,
+            rpcUrl: 'https://solana-mainnet.example',
+        });
+    });
+
+    it('should allow Custom cluster requests with Solana Mainnet genesisHash', async () => {
+        mockPage([{ amount: 1, decimals: 9, epoch: 900 }]);
+
+        const response = await callRoute(VALID_ADDRESS, `?cluster=custom&genesisHash=${GENESIS_HASHES.MAINNET}`);
+
+        expect(response.status).toBe(200);
+    });
+
+    it('should fail closed with uncached 503 when SOLANA_MAINNET_RPC_URL is not configured', async () => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+
+        const response = await callRoute(VALID_ADDRESS);
+
+        expect(response.status).toBe(503);
+        expect(await response.json()).toEqual({ error: 'Stake rewards are not configured' });
+        expect(response.headers.get('Cache-Control')).toContain('no-store');
+        expect(isStakeAccountMock).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('should return 503 when the key is not configured', async () => {
@@ -210,7 +252,7 @@ describe('GET /api/stake-rewards/[address]', () => {
     });
 });
 
-function callRoute(address: string, query = '') {
+function callRoute(address: string, query = `?genesisHash=${GENESIS_HASHES.MAINNET}`) {
     return GET(new Request(`https://explorer.solana.com/api/stake-rewards/${address}${query}`), {
         params: Promise.resolve({ address }),
     });

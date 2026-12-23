@@ -282,15 +282,15 @@ describe('ClusterModal cluster hrefs', () => {
     // A saved cluster's name is a span inside its pill, not the anchor's own text, so it needs a test id.
     const hrefOf = (name: string) => screen.getByText(name).getAttribute('href');
 
-    it('should keep unrelated params when switching to another cluster', () => {
+    it('should keep unrelated params and strip customUrl when switching to Ambient Mainnet', () => {
         renderWithStore();
-        expect(hrefOf('Ambient Mainnet')).toBe(`/?customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
+        expect(hrefOf('Ambient Mainnet')).toBe('/?sort=fee');
         expect(hrefOf('Custom RPC URL')).toBe(`/?cluster=custom&customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
     });
 
-    it('should express the default cluster as the absence of the param', () => {
+    it('should express the default cluster as the absence of cluster and customUrl params', () => {
         renderWithStore();
-        expect(hrefOf('Ambient Mainnet')).toBe(`/?customUrl=${encodeURIComponent(CUSTOM_URL)}&sort=fee`);
+        expect(hrefOf('Ambient Mainnet')).toBe('/?sort=fee');
     });
 
     it('should point a saved cluster at its own endpoint', () => {

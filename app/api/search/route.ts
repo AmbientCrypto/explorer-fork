@@ -1,6 +1,6 @@
 import { getBase58Encoder } from '@solana/kit';
 import { PUBLIC_KEY_LENGTH } from '@solana/web3.js';
-import { Cluster, clusterFromSlug, clusterSlug, type ServerCluster } from '@utils/cluster';
+import { Cluster, clusterFromSlug, clusterSlug, type ServerCluster, solanaServerRpcUrl } from '@utils/cluster';
 import { NextResponse } from 'next/server';
 
 import { GENESIS_HASHES } from '@/app/entities/chain-id/server';
@@ -77,9 +77,10 @@ export async function GET(request: Request) {
 
     const queryType = detectQueryType(trimmed);
     const tokens = await resolveSearchTokens(trimmed, resolvedCluster, { filterUnverified });
+    const headers = solanaServerRpcUrl(resolvedCluster) ? SEARCH_CACHE_HEADERS : NO_STORE_HEADERS;
 
     return NextResponse.json(
         { meta: { total: tokens.length }, query: trimmed, queryType, results: { tokens }, success: true },
-        { headers: SEARCH_CACHE_HEADERS },
+        { headers },
     );
 }

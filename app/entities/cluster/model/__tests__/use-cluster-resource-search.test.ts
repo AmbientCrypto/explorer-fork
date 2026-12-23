@@ -17,10 +17,14 @@ describe('useClusterResourceSearch', () => {
     beforeEach(() => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         vi.clearAllMocks();
+        vi.stubEnv('NEXT_PUBLIC_MAINNET_RPC_URL', 'https://mainnet.example');
+        vi.stubEnv('NEXT_PUBLIC_DEVNET_RPC_URL', 'https://devnet.example');
+        vi.stubEnv('NEXT_PUBLIC_TESTNET_RPC_URL', 'https://testnet.example');
         vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as ReturnType<typeof useSearchParams>);
     });
 
     afterEach(() => {
+        vi.unstubAllEnvs();
         vi.useRealTimers();
     });
 
@@ -153,5 +157,30 @@ describe('useClusterResourceSearch', () => {
         expect(result.current.searchingCluster).toBeUndefined();
         // Every non-current public cluster was attempted before falling through to not-found
         expect(probe).toHaveBeenCalledTimes(2);
+    });
+
+    it('should skip duplicate probes when Mainnet, Devnet, and Testnet share the Ambient RPC URL', async () => {
+        vi.unstubAllEnvs();
+        const probe = vi.fn().mockResolvedValue(false);
+
+        const { result } = renderHook(() =>
+            useClusterResourceSearch({ currentCluster: Cluster.Mainnet, probe, resourceId: RESOURCE_ID }),
+        );
+
+        await waitForHook(() => expect(result.current.status).toBe('not-found'));
+        expect(probe).not.toHaveBeenCalled();
+    });
+
+    it('should probe the shared Ambient RPC URL only once from Custom cluster', async () => {
+        vi.unstubAllEnvs();
+        const probe = vi.fn().mockResolvedValue(false);
+
+        const { result } = renderHook(() =>
+            useClusterResourceSearch({ currentCluster: Cluster.Custom, probe, resourceId: RESOURCE_ID }),
+        );
+
+        await waitForHook(() => expect(result.current.status).toBe('not-found'));
+        expect(probe).toHaveBeenCalledTimes(1);
+        expect(probe).toHaveBeenCalledWith('https://rpc.ambient.xyz', RESOURCE_ID);
     });
 });

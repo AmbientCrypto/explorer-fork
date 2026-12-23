@@ -2,13 +2,14 @@
 
 import { ErrorCard } from '@components/common/ErrorCard';
 import { LoadingCard } from '@components/common/LoadingCard';
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { buildExplorerLink, useExplorerLink } from '@entities/cluster';
 import { FetchStatus } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
 import { useFetchTransactionStatus, useTransactionDetails, useTransactionStatus } from '@providers/transactions';
 import { useFetchTransactionDetails } from '@providers/transactions/parsed';
 import type { TransactionSignature } from '@solana/web3.js';
-import { Cluster, clusterName, ClusterStatus } from '@utils/cluster';
+import { clusterName, ClusterStatus } from '@utils/cluster';
 import { useClusterPath } from '@utils/url';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
@@ -140,7 +141,7 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
     }, [signature, receiptType]);
 
     // The selection goes in whole. It is memoised, so this callback stays stable while it does.
-    const { cluster, selection } = useCluster();
+    const { cluster, genesisHash, selection } = useCluster();
     const makeAddressHref = useCallback(
         (address: string) => buildExplorerLink(selection, `/address/${address}`),
         [selection],
@@ -180,8 +181,9 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
                 receiptUrl: window.location.href,
                 signature,
                 transactionUrl,
-                usdUnavailableNote:
-                    cluster === Cluster.Mainnet ? undefined : 'USD conversion is only available on Mainnet',
+                usdUnavailableNote: isSolanaMainnetGenesis(genesisHash)
+                    ? undefined
+                    : 'USD conversion is only available on Solana Mainnet',
                 usdValue,
             });
         } catch (error) {
@@ -191,7 +193,7 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
             });
             throw error;
         }
-    }, [receipt, signature, transactionPath, usdValue, cluster]);
+    }, [receipt, signature, transactionPath, usdValue, cluster, genesisHash]);
 
     return (
         <ReceiptView

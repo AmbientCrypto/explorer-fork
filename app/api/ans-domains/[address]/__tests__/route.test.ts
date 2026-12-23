@@ -1,5 +1,5 @@
 import { fetchAnsDomains } from '@entities/domain/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { httpError } from '@/app/__tests__/rpc-errors';
 import { Logger } from '@/app/shared/lib/logger';
@@ -16,6 +16,24 @@ const mockRequest = new Request(`http://localhost:3000/api/ans-domains/${VALID_A
 describe('GET /api/ans-domains/[address]', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', 'https://solana-mainnet.example');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    describe('configuration', () => {
+        it('should fail closed with uncached 503 when SOLANA_MAINNET_RPC_URL is unset', async () => {
+            vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+
+            const response = await GET(mockRequest, { params: Promise.resolve({ address: VALID_ADDRESS }) });
+
+            expect(response.status).toBe(503);
+            expect(await response.json()).toEqual({ domains: [] });
+            expect(response.headers.get('Cache-Control')).toContain('no-store');
+            expect(fetchAnsDomains).not.toHaveBeenCalled();
+        });
     });
 
     describe('validation', () => {

@@ -21,6 +21,9 @@ type AnsResponse = {
 
 async function fetchAnsDomains(address: string): Promise<DomainInfo[]> {
     const response = await fetch(`/api/ans-domains/${address}`);
+    // 503 means the server has no dedicated Solana Mainnet RPC configured for ANS; degrade cleanly
+    // so SNS domains on the same card still render without an error banner.
+    if (response.status === 503) return [];
     if (!response.ok) throw new Error(`Failed to fetch ANS domains: ${response.status}`);
 
     const data: AnsResponse = await response.json();

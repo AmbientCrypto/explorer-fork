@@ -116,7 +116,18 @@ export function useClusterResourceSearch({
  * below — so a context-sourced custom probe could never run. Left out rather than left dead.
  */
 function getSelectionsToProbe(currentCluster: Cluster): ClusterSelection[] {
-    return PUBLIC_CLUSTERS.filter(cluster => cluster !== currentCluster).map(cluster => ({ cluster }));
+    const currentUrl = currentCluster === Cluster.Custom ? undefined : clusterUrl({ cluster: currentCluster });
+    const seenUrls = new Set<string>(currentUrl ? [currentUrl] : []);
+    const selections: ClusterSelection[] = [];
+    for (const cluster of PUBLIC_CLUSTERS) {
+        if (cluster === currentCluster) continue;
+        const selection: ClusterSelection = { cluster };
+        const url = clusterUrl(selection);
+        if (seenUrls.has(url)) continue;
+        seenUrls.add(url);
+        selections.push(selection);
+    }
+    return selections;
 }
 
 function sleep(ms: number): Promise<void> {

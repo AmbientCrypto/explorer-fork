@@ -26,7 +26,12 @@ function makeRequest(q: string, cluster = 'mainnet-beta', genesisHash: string = 
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-    process.env = { ...originalEnv, JUPITER_API_KEY: 'test-key' };
+    process.env = {
+        ...originalEnv,
+        JUPITER_API_KEY: 'test-key',
+        SOLANA_DEVNET_RPC_URL: 'https://solana-devnet.example',
+        SOLANA_MAINNET_RPC_URL: 'https://solana-mainnet.example',
+    };
     getAssetBatchMock.mockResolvedValue(undefined);
 });
 
@@ -173,6 +178,24 @@ describe('GET /api/search', () => {
             const data = await res.json();
             expect(data.results.tokens[0].icon).toBeUndefined();
             expect(fetchMock).toHaveBeenCalledTimes(1);
+            expect(getAssetBatchMock).toHaveBeenCalledWith(
+                [VALID_ADDRESS],
+                'https://solana-mainnet.example',
+                expect.any(AbortSignal),
+            );
+        });
+
+        it('should skip DAS enrichment and return no-store headers when SOLANA_MAINNET_RPC_URL is unset', async () => {
+            delete process.env.SOLANA_MAINNET_RPC_URL;
+            respondWith(200, [makeJupiterToken({ icon: null })]);
+
+            const res = await GET(makeRequest('sol'));
+            const data = await res.json();
+
+            expect(data.results.tokens).toHaveLength(1);
+            expect(data.results.tokens[0].icon).toBeUndefined();
+            expect(getAssetBatchMock).not.toHaveBeenCalled();
+            expect(res.headers.get('Cache-Control')).toContain('no-store');
         });
     });
 

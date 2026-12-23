@@ -1,4 +1,5 @@
 import { Domain, resolveDomain } from '@entities/domain/server';
+import { Cluster, solanaServerRpcUrl } from '@utils/cluster';
 import { NextResponse } from 'next/server';
 import { is } from 'superstruct';
 
@@ -22,6 +23,12 @@ export async function GET(_request: Request, props: Params) {
     if (!is(domain, Domain)) {
         Logger.warn(`Invalid domain input rejected: ${domain}`);
         return NextResponse.json(null, { headers: NO_CACHE_HEADERS, status: 400 });
+    }
+
+    // Domain resolution is Solana Mainnet only; fail closed without caching when no dedicated
+    // Solana Mainnet RPC is configured so Kalgan is never queried and `null` is not cached 24h.
+    if (!solanaServerRpcUrl(Cluster.Mainnet)) {
+        return NextResponse.json(null, { headers: NO_CACHE_HEADERS, status: 503 });
     }
 
     try {

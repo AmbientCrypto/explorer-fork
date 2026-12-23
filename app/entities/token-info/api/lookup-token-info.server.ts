@@ -1,9 +1,9 @@
 import 'server-only';
 
-import { type ChainId, type GenesisHash, getChainId } from '@entities/chain-id/@x/token-info';
+import { ChainId, type GenesisHash, getChainId } from '@entities/chain-id/@x/token-info';
 import { Logger } from '@shared/lib/logger';
 import { type Address, isAddress } from '@solana/kit';
-import { Cluster, serverClusterUrl } from '@utils/cluster';
+import { Cluster, solanaServerRpcUrl } from '@utils/cluster';
 import { unstable_cache } from 'next/cache';
 
 import { reportJupiterError } from '../lib/errors';
@@ -49,7 +49,7 @@ export async function lookupTokenInfos({
     }
 
     if (!includeOnChainFallback) return { kind: 'resolved', tokens: result.tokens };
-    return { kind: 'resolved', tokens: await addMetaplexTokenInfos({ addresses, cluster, tokens: result.tokens }) };
+    return { kind: 'resolved', tokens: await addMetaplexTokenInfos({ addresses, chainId, tokens: result.tokens }) };
 }
 
 export async function lookupVerifiedTokenInfos({
@@ -114,21 +114,33 @@ function missingApiKeyFailure(): JupiterFailure {
     return { error: new Error('JUPITER_API_KEY is not configured'), kind: 'unavailable' };
 }
 
+function metaplexRpcUrlForChain(chainId: ChainId): string | undefined {
+    switch (chainId) {
+        case ChainId.MAINNET:
+            return solanaServerRpcUrl(Cluster.Mainnet);
+        case ChainId.DEVNET:
+            return solanaServerRpcUrl(Cluster.Devnet);
+        default:
+            return undefined;
+    }
+}
+
 async function addMetaplexTokenInfos({
     addresses,
-    cluster,
+    chainId,
     tokens,
 }: {
     addresses: string[];
-    cluster: Cluster;
+    chainId: ChainId;
     tokens: TokenInfo[];
 }): Promise<TokenInfo[]> {
     const listedAddresses = new Set(tokens.map(token => token.address));
     const unlistedAddresses = addresses.filter(address => !listedAddresses.has(address));
-    if (unlistedAddresses.length === 0 || cluster === Cluster.Custom) return tokens;
+    const rpcUrl = metaplexRpcUrlForChain(chainId);
+    if (unlistedAddresses.length === 0 || !rpcUrl) return tokens;
 
     try {
-        const onChainTokens = await getTokenInfosFromMetaplex(unlistedAddresses, serverClusterUrl(cluster), {
+        const onChainTokens = await getTokenInfosFromMetaplex(unlistedAddresses, rpcUrl, {
             onError: error => Logger.warn('[token-info] Metaplex lookup failed', { error }),
         });
         return [...tokens, ...onChainTokens];

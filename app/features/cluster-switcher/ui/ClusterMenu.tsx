@@ -115,7 +115,7 @@ export function ClusterMenu({ onDismiss }: { onDismiss: () => void }) {
                     return (
                         <li key={clusterSlug(net)}>
                             <Link
-                                href={buildHref({ cluster: net })}
+                                href={buildHref({ cluster: net, customUrl: '' })}
                                 scroll={false}
                                 onClick={() => {
                                     scrollToTop();

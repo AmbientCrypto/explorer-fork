@@ -11,7 +11,7 @@ import { Logger } from '@/app/shared/lib/logger';
 
 import { useCluster } from '../providers/cluster';
 import type { ProgramBufferAccountInfo, ProgramDataAccountInfo } from '../validators/accounts/upgradeable-program';
-import { Cluster } from './cluster';
+import type { Cluster } from './cluster';
 import {
     composeOnchainRepoUrl,
     getOsecRegistryUrl,
@@ -282,9 +282,11 @@ function useEnrichedOsecInfo({
     programAuthority: PublicKey | null;
 }) {
     const { url: clusterUrl, cluster, genesisHash } = useCluster();
+    const isSupported = supportsVerifiedBuilds(cluster, genesisHash);
 
     const { program: accountAnchorProgram, isLoading: isIdlLoading } = useAnchorProgram({
         cluster,
+        enabled: isSupported,
         programAddress: VERIFY_PROGRAM_ID,
         select: getAnchorAccountIdls,
         url: clusterUrl,
@@ -430,11 +432,11 @@ export function buildEnrichedOsecInfo({
 function coalesceCommandFromPda(
     programId: PublicKey,
     pdaData: OtterVerifyBuildParams,
-    cluster: Cluster,
+    _cluster: Cluster,
     genesisHash?: string,
 ) {
     // solana-verify targets a cluster with the URL moniker: -ud for Devnet, -um for Mainnet.
-    const clusterFlag = isSolanaDevnetGenesis(genesisHash) || cluster === Cluster.Devnet ? '-ud' : '-um';
+    const clusterFlag = isSolanaDevnetGenesis(genesisHash) ? '-ud' : '-um';
     let verify_command = `solana-verify verify-from-repo ${clusterFlag} --program-id ${programId.toBase58()} ${pdaData.gitUrl}`;
 
     if (pdaData.commit) {

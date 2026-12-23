@@ -192,3 +192,15 @@ describe('ClusterMenu trust toggle', () => {
         expect(store.get(customUrlEnabledAtom)).toBe(trusted);
     });
 });
+
+describe('ClusterMenu cluster hrefs', () => {
+    it('should strip customUrl while preserving unrelated params when switching to Ambient Mainnet', () => {
+        nav.searchParams = new URLSearchParams(`cluster=custom&customUrl=${NEW_URL}&sort=fee`);
+        active.cluster = Cluster.Custom;
+        active.endpoint = new URL(NEW_URL);
+
+        renderMenu();
+
+        expect(screen.getByRole('link', { name: 'Ambient Mainnet' })).toHaveAttribute('href', '/?sort=fee');
+    });
+});

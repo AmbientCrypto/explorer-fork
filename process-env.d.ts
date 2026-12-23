@@ -63,7 +63,9 @@ declare namespace NodeJS {
         SENTRY_PRJ?: string;
         SEO_DISALLOW_BOTS?: string;
         SOLANA_DEVNET_RPC?: string;
+        SOLANA_DEVNET_RPC_URL?: string;
         SOLANA_MAINNET_RPC?: string;
+        SOLANA_MAINNET_RPC_URL?: string;
         SOLANA_TESTNET_RPC?: string;
         SOLSCAN_API_KEY?: string;
         TELEMETRY_TRACE_SAMPLE_RATE_EDGE?: string;

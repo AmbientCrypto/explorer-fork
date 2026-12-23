@@ -1,4 +1,5 @@
 import { makeAccount } from '@entities/account/__fixtures__/account';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { TOKEN_PROGRAM_ID } from '@providers/accounts/tokens';
 import { PublicKey } from '@solana/web3.js';
 import { render, screen } from '@testing-library/react';
@@ -10,6 +11,11 @@ import { useTokenMarketData } from '@/app/features/token-market-data';
 import type { Account, NFTData, TokenProgramData } from '@/app/providers/accounts';
 import { useMintAccountInfo } from '@/app/providers/accounts';
 
+const clusterState = vi.hoisted(() => ({
+    genesisHash: undefined as string | undefined,
+}));
+
+vi.mock('@providers/cluster', () => ({ useCluster: () => clusterState }));
 vi.mock('@components/account/AccountHeader', () => ({ AccountHeader: () => null }));
 vi.mock('@/app/features/token-verification-badge', () => ({ TokenVerificationBadge: () => <div>Verification</div> }));
 vi.mock('@/app/features/token-market-data', () => ({
@@ -30,9 +36,10 @@ const ADDRESS = 'So11111111111111111111111111111111111111113';
 describe('Header', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        clusterState.genesisHash = GENESIS_HASHES.MAINNET;
     });
 
-    it('should show the token verification and market data for a fungible token mint', () => {
+    it('should show the token verification and market data for a fungible token mint on Solana Mainnet', () => {
         vi.mocked(useMintAccountInfo).mockReturnValue(mintInfo({ decimals: 6, supply: 1_000_000n }));
 
         render(<Header address={ADDRESS} account={makeMintAccount()} isTokenInfoLoading={false} />);
@@ -46,6 +53,20 @@ describe('Header', () => {
         vi.mocked(useMintAccountInfo).mockReturnValue(mintInfo({ decimals: 0, supply: 1n }));
 
         render(<Header address={ADDRESS} account={makeMintAccount(makeNftData())} isTokenInfoLoading={false} />);
+
+        expect(screen.queryByText('Verification')).not.toBeInTheDocument();
+        expect(screen.queryByText('Market data')).not.toBeInTheDocument();
+        expect(useTokenMarketData).toHaveBeenCalledWith(ADDRESS, false);
+    });
+
+    it.each([
+        ['Ambient Kalgan', GENESIS_HASHES.AMBIENT_KALGAN],
+        ['unresolved genesisHash', undefined],
+    ])('should hide Solana token verification and market data on %s', (_label, genesisHash) => {
+        clusterState.genesisHash = genesisHash;
+        vi.mocked(useMintAccountInfo).mockReturnValue(mintInfo({ decimals: 6, supply: 1_000_000n }));
+
+        render(<Header address={ADDRESS} account={makeMintAccount()} isTokenInfoLoading={false} />);
 
         expect(screen.queryByText('Verification')).not.toBeInTheDocument();
         expect(screen.queryByText('Market data')).not.toBeInTheDocument();

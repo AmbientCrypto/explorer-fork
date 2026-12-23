@@ -246,6 +246,26 @@ describe('buildEnrichedOsecInfo', () => {
         );
     });
 
+    it('should choose -ud only for Solana Devnet genesis hash, not from cluster enum alone', () => {
+        const solanaDevnet = buildEnrichedOsecInfo({
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.DEVNET,
+            osecInfo: makeOsecInfo(),
+            pdaData: PDA,
+            programId: PROGRAM_ID,
+        });
+        expect(solanaDevnet.verify_command).toContain('solana-verify verify-from-repo -ud ');
+
+        const ambientDevnetEnum = buildEnrichedOsecInfo({
+            cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.AMBIENT_KALGAN,
+            osecInfo: makeOsecInfo(),
+            pdaData: PDA,
+            programId: PROGRAM_ID,
+        });
+        expect(ambientDevnetEnum.verify_command).toContain('solana-verify verify-from-repo -um ');
+    });
+
     // A verified program must still render its status when the Otter Verify PDA can't be
     // resolved (e.g. the verify-program IDL failed to load, or it was verified via the deprecated API).
     it('should still render the verified card when the PDA is unavailable, falling back to OSEC data', () => {

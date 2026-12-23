@@ -132,12 +132,22 @@ describe('lookupTokenInfos', () => {
 });
 
 describe('lookupTokenInfos with the on-chain fallback', () => {
+    beforeEach(() => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', 'https://solana-mainnet.example');
+        vi.stubEnv('SOLANA_DEVNET_RPC_URL', 'https://solana-devnet.example');
+    });
+
     it('should add the on-chain token info of the mints Jupiter does not list', async () => {
         jupiterAnswers([jupiterToken(MINT_A)]);
 
         const result = await lookup([MINT_A, MINT_B], { includeOnChainFallback: true });
 
         expect(result).toEqual(resolved(tokenInfo(MINT_A), onChainTokenInfo(MINT_B)));
+        expect(getTokenInfosFromMetaplex).toHaveBeenCalledWith(
+            [MINT_B],
+            'https://solana-mainnet.example',
+            expect.any(Object),
+        );
     });
 
     it('should read on-chain metadata without a Jupiter request on devnet', async () => {
@@ -149,16 +159,43 @@ describe('lookupTokenInfos with the on-chain fallback', () => {
 
         expect(result).toEqual(resolved(onChainTokenInfo(MINT_A)));
         expect(fetchMock).not.toHaveBeenCalled();
+        expect(getTokenInfosFromMetaplex).toHaveBeenCalledWith(
+            [MINT_A],
+            'https://solana-devnet.example',
+            expect.any(Object),
+        );
+    });
+
+    it('should read on-chain metadata via SOLANA_MAINNET_RPC_URL on a Custom cluster with Solana Mainnet genesis', async () => {
+        jupiterAnswers([]);
+
+        const result = await lookup([MINT_A], {
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+            includeOnChainFallback: true,
+        });
+
+        expect(result).toEqual(resolved(onChainTokenInfo(MINT_A)));
+        expect(getTokenInfosFromMetaplex).toHaveBeenCalledWith(
+            [MINT_A],
+            'https://solana-mainnet.example',
+            expect.any(Object),
+        );
+    });
+
+    it('should skip on-chain metadata without querying Kalgan when SOLANA_MAINNET_RPC_URL is unset', async () => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+        jupiterAnswers([jupiterToken(MINT_A)]);
+
+        const result = await lookup([MINT_A, MINT_B], { includeOnChainFallback: true });
+
+        expect(result).toEqual(resolved(tokenInfo(MINT_A)));
+        expect(getTokenInfosFromMetaplex).not.toHaveBeenCalled();
     });
 
     it.each([
         ['without the option', [], { includeOnChainFallback: false }],
         ['when Jupiter lists every mint', [jupiterToken(MINT_A)], { includeOnChainFallback: true }],
-        [
-            'on a Custom cluster',
-            [],
-            { cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET, includeOnChainFallback: true },
-        ],
     ])('should not read on-chain metadata %s', async (_, listed, options) => {
         jupiterAnswers(listed);
 

@@ -1,3 +1,4 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id/server';
 import {
     fetchTotalStakeReward,
     getSolscanApiKey,
@@ -8,7 +9,7 @@ import {
 } from '@entities/stake-rewards/server';
 import { isRetryableFetchError } from '@shared/lib/errors';
 import { type Address, isAddress } from '@solana/kit';
-import { Cluster, clusterSlug, serverClusterUrl } from '@utils/cluster';
+import { Cluster, clusterSlug, solanaServerRpcUrl } from '@utils/cluster';
 import { NextResponse } from 'next/server';
 
 import { CACHE_HEADERS, ERROR_CACHE_HEADERS, isTimeoutError, NO_STORE_HEADERS } from '@/app/shared/lib/http-utils';
@@ -37,20 +38,27 @@ export async function GET(request: Request, props: Params) {
         return NextResponse.json({ error: 'Invalid address' }, { status: 400 });
     }
 
-    // Solscan indexes mainnet-beta only. Answering for another cluster would serve a mainnet number
-    // under a devnet address, which is worse than refusing.
+    // Solscan indexes Solana Mainnet only. Require a verified Solana Mainnet genesis hash and reject
+    // non-mainnet cluster overrides so Kalgan or devnet addresses are never sent to Solscan.
     const { searchParams } = new URL(request.url);
-    const cluster = searchParams.get('cluster') ?? clusterSlug(Cluster.Mainnet);
-    if (cluster !== clusterSlug(Cluster.Mainnet)) {
+    const cluster = searchParams.get('cluster');
+    const genesisHash = searchParams.get('genesisHash') ?? undefined;
+    if (
+        !isSolanaMainnetGenesis(genesisHash) ||
+        (cluster !== null && cluster !== clusterSlug(Cluster.Mainnet) && cluster !== clusterSlug(Cluster.Custom))
+    ) {
         return NextResponse.json(
             { error: 'Stake rewards are only available on mainnet' },
-            { headers: ERROR_CACHE_HEADERS, status: 400 },
+            { headers: NO_STORE_HEADERS, status: 400 },
         );
     }
 
     const apiKey = getSolscanApiKey();
-    if (!apiKey) {
-        Logger.warn('[api:stake-rewards] SOLSCAN_API_KEY is not configured', { sentry: true });
+    const rpcUrl = solanaServerRpcUrl(Cluster.Mainnet);
+    if (!apiKey || !rpcUrl) {
+        if (!apiKey) {
+            Logger.warn('[api:stake-rewards] SOLSCAN_API_KEY is not configured', { sentry: true });
+        }
         return NextResponse.json(
             { error: 'Stake rewards are not configured' },
             { headers: NO_STORE_HEADERS, status: 503 },
@@ -58,9 +66,9 @@ export async function GET(request: Request, props: Params) {
     }
 
     try {
-        // Gate the metered request behind one cheap RPC call: the route is public, and every cache
-        // miss spends shared paid quota across up to ten upstream calls.
-        if (!(await isStakeAccount({ address, rpcUrl: serverClusterUrl(Cluster.Mainnet) }))) {
+        // Gate the metered request behind one cheap RPC call against the dedicated Solana Mainnet RPC:
+        // the route is public, and every cache miss spends shared paid quota across up to ten upstream calls.
+        if (!(await isStakeAccount({ address, rpcUrl }))) {
             return NextResponse.json({ error: 'Not a stake account' }, { headers: ERROR_CACHE_HEADERS, status: 404 });
         }
 

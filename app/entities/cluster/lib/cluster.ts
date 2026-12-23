@@ -143,6 +143,23 @@ export function serverClusterUrl(cluster: ServerCluster): string {
     }
 }
 
+/**
+ * Server-only Solana RPC endpoint for Solana-specific integrations (SNS, ANS, Metaplex, DAS, Solscan).
+ * Never falls back to Ambient's Kalgan RPC or a client-supplied Custom URL: returns `undefined` when
+ * the dedicated env var (`SOLANA_MAINNET_RPC_URL` / `SOLANA_DEVNET_RPC_URL`) is unset, blank, or not a
+ * valid http(s) URL so callers fail closed without querying Kalgan or caching empty results.
+ */
+export function solanaServerRpcUrl(cluster: Cluster = Cluster.Mainnet): string | undefined {
+    let raw: string | undefined;
+    if (cluster === Cluster.Mainnet) raw = process.env.SOLANA_MAINNET_RPC_URL;
+    else if (cluster === Cluster.Devnet) raw = process.env.SOLANA_DEVNET_RPC_URL;
+    else return undefined;
+
+    const trimmed = raw?.trim();
+    if (!trimmed) return undefined;
+    return parseRpcEndpoint(trimmed)?.href;
+}
+
 export function clusterFromSlug(slug: string): Cluster | undefined {
     return CLUSTERS.find(c => clusterSlug(c) === slug);
 }

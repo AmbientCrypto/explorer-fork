@@ -84,7 +84,7 @@ function ClusterToggle() {
                     <Link
                         key={clusterSlug(net)}
                         className={cn(clusterButtonVariants({ active, status }), 'mb-3')}
-                        href={buildHref({ cluster: net })}
+                        href={buildHref({ cluster: net, customUrl: '' })}
                     >
                         {clusterName(net)}
                     </Link>

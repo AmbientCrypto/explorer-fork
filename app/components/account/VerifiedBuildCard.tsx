@@ -6,13 +6,20 @@ import type { ReactNode } from 'react';
 import { ExternalLink, Info } from 'react-feather';
 
 import { Badge } from '@/app/components/shared/ui/badge';
+import { useCluster } from '@/app/providers/cluster';
 import { getSafeExternalHref } from '@/app/shared/lib/url';
 import { Alert } from '@/app/shared/ui/Alert/Alert';
 import { CardBody } from '@/app/shared/ui/Card';
 import { CopyableCode } from '@/app/shared/ui/CopyableCode';
 import { ExternalLinkValue, KeyValue, TextValue } from '@/app/shared/ui/key-value';
 import { OverviewCard } from '@/app/shared/ui/OverviewCard';
-import { OSEC_URL, type OsecRegistryInfo, useVerifiedProgram, VerificationStatus } from '@/app/utils/verified-builds';
+import {
+    OSEC_URL,
+    type OsecRegistryInfo,
+    supportsVerifiedBuilds,
+    useVerifiedProgram,
+    VerificationStatus,
+} from '@/app/utils/verified-builds';
 import { VERIFIED_BUILDS_GUIDE_URL } from '@/app/utils/verified-builds-url';
 
 import { Address } from '../common/Address';
@@ -31,6 +38,7 @@ export function VerifiedBuildCard({ data, pubkey }: { data: UpgradeableLoaderAcc
 }
 
 function DeployedProgramVerifiedBuildCard({ data, pubkey }: { data: UpgradeableLoaderAccountData; pubkey: PublicKey }) {
+    const { cluster, genesisHash } = useCluster();
     // suspense:false -- the chain mixes with a non-suspense SWR (useProgramIdls); the mixed path triggers hook-order warnings under HMR.
     const { data: registryInfo, isLoading } = useVerifiedProgram({
         options: { suspense: false },
@@ -39,20 +47,39 @@ function DeployedProgramVerifiedBuildCard({ data, pubkey }: { data: UpgradeableL
         programId: pubkey,
     });
 
-    return <BaseVerifiedBuildCard data={data} registryInfo={registryInfo ?? null} isLoading={isLoading} />;
+    return (
+        <BaseVerifiedBuildCard
+            data={data}
+            registryInfo={registryInfo ?? null}
+            isLoading={isLoading}
+            clusterSupported={supportsVerifiedBuilds(cluster, genesisHash)}
+        />
+    );
 }
 
 export function BaseVerifiedBuildCard({
     data,
     registryInfo,
     isLoading,
+    clusterSupported = true,
 }: {
     data: UpgradeableLoaderAccountData;
     registryInfo: OsecRegistryInfo | null;
     isLoading: boolean;
+    clusterSupported?: boolean;
 }) {
     if (!data.programData) {
         return <ErrorCard text="Account has no data" />;
+    }
+
+    if (!clusterSupported) {
+        return (
+            <OverviewCard title="Verified Build">
+                <CardBody ui="dashkit" className="text-center">
+                    Verified Builds are only available on Solana Mainnet and Devnet.
+                </CardBody>
+            </OverviewCard>
+        );
     }
 
     if (isLoading) {

@@ -14,16 +14,21 @@ import { getProvider } from './anchor-provider';
 
 export function useAnchorProgram({
     cluster,
+    enabled = true,
     programAddress,
     select,
     url,
 }: {
     cluster: Cluster;
+    enabled?: boolean;
     programAddress: string;
     select: (idls: readonly SourcedIdl[]) => readonly AnchorIdl[];
     url: string;
 }): { program: Program | null; isLoading: boolean } {
-    const { idls } = useProgramIdls(programAddress, url, cluster);
+    const idlsArgs: Parameters<typeof useProgramIdls> = enabled
+        ? [programAddress, url, cluster]
+        : [programAddress, url, cluster, { enabled: false }];
+    const { idls } = useProgramIdls(...idlsArgs);
     const program = useMemo(() => {
         if (!idls) return null;
 
