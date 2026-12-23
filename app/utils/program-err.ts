@@ -99,7 +99,7 @@ function getInstructionError(error: unknown): string {
         value = error['BorshIoError'];
     }
 
-    if (out && value) {
+    if (out && value !== undefined) {
         return out.replace('{0}', String(value));
     }
 

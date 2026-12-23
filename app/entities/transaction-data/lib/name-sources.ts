@@ -1,6 +1,7 @@
 import type { ProgramIdlNames } from '@entities/idl/@x/transaction-data';
 import { resolveLighthouseInstructionName } from '@entities/lighthouse/@x/transaction-data';
 import { resolveZkElGamalProofName } from '@entities/zk-elgamal-proof/@x/transaction-data';
+import { resolveAuctionInstructionName } from '@explorer/decoder-auction/detection';
 import { resolveEd25519InstructionName } from '@explorer/decoder-ed25519/detection';
 import { resolveMangoInstructionName } from '@explorer/decoder-mango/detection';
 import { resolvePythInstructionName } from '@explorer/decoder-pyth/detection';
@@ -29,6 +30,7 @@ const NAME_SOURCES: readonly NameSource[] = [
     // First because it hits most often — Compute Budget sits on nearly every transaction.
     lookup => resolveComputeBudgetInstructionName(lookup),
     lookup => resolveMemoInstructionName(lookup),
+    ({ programId, data }) => resolveAuctionInstructionName(programId, data),
     ({ programId, data }) => resolveEd25519InstructionName(programId, data),
     ({ programId, data }) => resolveZkElGamalProofName(programId, data),
     ({ programId, data }) => resolveLighthouseInstructionName(programId, data),

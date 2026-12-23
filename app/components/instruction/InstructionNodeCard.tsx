@@ -148,7 +148,7 @@ type ProgramRoute = (route: {
     instructionData: (index: number) => Uint8Array | undefined;
 }) => React.ReactElement | undefined;
 
-type CardProgramLabel = ParserProgramLabel | typeof STAKE_PROGRAM_LABEL | typeof VOTE_PROGRAM_LABEL | 'auction';
+type CardProgramLabel = ParserProgramLabel | typeof STAKE_PROGRAM_LABEL | typeof VOTE_PROGRAM_LABEL;
 
 /** A route that returns `undefined` renders the fallback: the IDL card when an IDL decodes the bytes, else Unknown. */
 const PROGRAM_CARDS: Readonly<Record<string, ProgramRoute | undefined>> = {

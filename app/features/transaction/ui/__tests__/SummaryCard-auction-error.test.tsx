@@ -24,16 +24,16 @@ const SYSTEM_PROGRAM = SystemProgram.programId.toBase58();
 
 const { respondWith } = stubRpcFetch();
 
-function createFailedClaimRpcResponse(parsedProgramError?: unknown) {
+function createFailedClaimRpcResponse(parsedProgramError?: unknown, customCode = 68) {
     return {
         blockTime: 1_778_761_079,
         meta: {
             computeUnitsConsumed: 12_345,
-            err: { InstructionError: [0, { Custom: 68 }] },
+            err: { InstructionError: [0, { Custom: customCode }] },
             fee: 5000,
             logMessages: [
                 `Program ${AUCTION_PROGRAM_ID} invoke [1]`,
-                `Program ${AUCTION_PROGRAM_ID} failed: custom program error: 0x44`,
+                `Program ${AUCTION_PROGRAM_ID} failed: custom program error: 0x${customCode.toString(16)}`,
             ],
             ...(parsedProgramError !== undefined && { parsedProgramError }),
             postBalances: [999_995_000, 1],
@@ -64,13 +64,13 @@ function createFailedClaimRpcResponse(parsedProgramError?: unknown) {
     };
 }
 
-async function renderSummaryFromRpc(rpcResponse: ReturnType<typeof createFailedClaimRpcResponse>) {
+async function renderSummaryFromRpc(rpcResponse: ReturnType<typeof createFailedClaimRpcResponse>, customCode = 68) {
     respondWith(rpcResponse);
     const transactionWithMeta = await fetchTransactionDetails(MOCK_RPC_URL, DEFAULT_SIGNATURE);
     expect(transactionWithMeta).not.toBeNull();
 
     const parsed = mockParsedTransactionDetails({ transactionWithMeta });
-    const status = mockTransactionStatus({ err: { InstructionError: [0, { Custom: 68 }] } });
+    const status = mockTransactionStatus({ err: { InstructionError: [0, { Custom: customCode }] } });
     const Wrapper = withTransactionProviders(
         { [DEFAULT_SIGNATURE]: parsed },
         { [DEFAULT_SIGNATURE]: status },
@@ -100,8 +100,16 @@ describe('SummaryCard auction parsedProgramError', () => {
         expect(screen.getByText('ClaimDeadlinePassed (#68)')).toBeInTheDocument();
     });
 
-    it('should omit Auction Error row when parsedProgramError is missing', async () => {
+    it('should decode Auction Custom(N) error client-side when RPC parsedProgramError is missing', async () => {
         await renderSummaryFromRpc(createFailedClaimRpcResponse());
+
+        expect(await screen.findByText('Auction Error')).toBeInTheDocument();
+        expect(screen.getByText('ClaimDeadlinePassed (#68)')).toBeInTheDocument();
+        expect(screen.getByText('Claim deadline has passed')).toBeInTheDocument();
+    });
+
+    it('should omit Auction Error row when parsedProgramError is missing and custom code is unknown', async () => {
+        await renderSummaryFromRpc(createFailedClaimRpcResponse(undefined, 999_999), 999_999);
 
         expect(await screen.findByText('Error')).toBeInTheDocument();
         expect(screen.queryByText('Auction Error')).not.toBeInTheDocument();
@@ -124,13 +132,17 @@ describe('SummaryCard auction parsedProgramError', () => {
 
     it('should ignore malformed parsedProgramError without crashing', async () => {
         await renderSummaryFromRpc(
-            createFailedClaimRpcResponse({
-                code: -1,
-                instructionIndex: 0,
-                name: 'ClaimDeadlinePassed',
-                program: 'auction',
-                programId: AUCTION_PROGRAM_ID,
-            }),
+            createFailedClaimRpcResponse(
+                {
+                    code: -1,
+                    instructionIndex: 0,
+                    name: 'ClaimDeadlinePassed',
+                    program: 'auction',
+                    programId: AUCTION_PROGRAM_ID,
+                },
+                999_999,
+            ),
+            999_999,
         );
 
         expect(await screen.findByText('Error')).toBeInTheDocument();
