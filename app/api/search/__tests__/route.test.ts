@@ -17,14 +17,21 @@ const { fetchMock, respondWith } = stubFetch();
 const getAssetBatchMock = vi.mocked(getAssetBatch);
 
 let testSeq = 0;
-function makeRequest(q: string, cluster = 'mainnet-beta') {
-    return new Request(`http://localhost/api/search?q=${encodeURIComponent(q)}-${++testSeq}&cluster=${cluster}`);
+function makeRequest(q: string, cluster = 'mainnet-beta', genesisHash: string = GENESIS_HASHES.MAINNET) {
+    return new Request(
+        `http://localhost/api/search?q=${encodeURIComponent(q)}-${++testSeq}&cluster=${cluster}&genesisHash=${genesisHash}`,
+    );
 }
 
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
-    process.env = { ...originalEnv, JUPITER_API_KEY: 'test-key' };
+    process.env = {
+        ...originalEnv,
+        JUPITER_API_KEY: 'test-key',
+        SOLANA_DEVNET_RPC_URL: 'https://solana-devnet.example',
+        SOLANA_MAINNET_RPC_URL: 'https://solana-mainnet.example',
+    };
     getAssetBatchMock.mockResolvedValue(undefined);
 });
 
@@ -43,9 +50,13 @@ describe('GET /api/search', () => {
             expect(res.headers.get('Cache-Control')).toContain('s-maxage=30');
         });
 
-        it('should return results with cache headers for non-mainnet cluster', async () => {
+        it('should return results with cache headers for non-mainnet Solana cluster', async () => {
             respondWith(200, []);
-            const res = await GET(new Request(`http://localhost/api/search?q=sol-${++testSeq}&cluster=devnet`));
+            const res = await GET(
+                new Request(
+                    `http://localhost/api/search?q=sol-${++testSeq}&cluster=devnet&genesisHash=${GENESIS_HASHES.DEVNET}`,
+                ),
+            );
             expect(res.status).toBe(200);
             const data = await res.json();
             expect(data).toMatchObject({ results: { tokens: [] }, success: true });
@@ -167,6 +178,24 @@ describe('GET /api/search', () => {
             const data = await res.json();
             expect(data.results.tokens[0].icon).toBeUndefined();
             expect(fetchMock).toHaveBeenCalledTimes(1);
+            expect(getAssetBatchMock).toHaveBeenCalledWith(
+                [VALID_ADDRESS],
+                'https://solana-mainnet.example',
+                expect.any(AbortSignal),
+            );
+        });
+
+        it('should skip DAS enrichment and return no-store headers when SOLANA_MAINNET_RPC_URL is unset', async () => {
+            delete process.env.SOLANA_MAINNET_RPC_URL;
+            respondWith(200, [makeJupiterToken({ icon: null })]);
+
+            const res = await GET(makeRequest('sol'));
+            const data = await res.json();
+
+            expect(data.results.tokens).toHaveLength(1);
+            expect(data.results.tokens[0].icon).toBeUndefined();
+            expect(getAssetBatchMock).not.toHaveBeenCalled();
+            expect(res.headers.get('Cache-Control')).toContain('no-store');
         });
     });
 
@@ -270,6 +299,21 @@ describe('GET /api/search', () => {
             const data = await res.json();
             expect(data.results.tokens).toEqual([]);
             expect(res.headers.get('Cache-Control')).toContain('no-store');
+            expect(fetchMock).not.toHaveBeenCalled();
+        });
+
+        it('should return empty with no-store headers for Ambient Kalgan or missing genesisHash', async () => {
+            for (const query of [
+                `q=sol-${++testSeq}&cluster=mainnet-beta`,
+                `q=sol-${++testSeq}&cluster=mainnet-beta&genesisHash=${GENESIS_HASHES.AMBIENT_KALGAN}`,
+                `q=sol-${++testSeq}&cluster=custom&genesisHash=${GENESIS_HASHES.AMBIENT_KALGAN}`,
+            ]) {
+                const res = await GET(new Request(`http://localhost/api/search?${query}`));
+                expect(res.status).toBe(200);
+                const data = await res.json();
+                expect(data).toMatchObject({ results: { tokens: [] }, success: true });
+                expect(res.headers.get('Cache-Control')).toContain('no-store');
+            }
             expect(fetchMock).not.toHaveBeenCalled();
         });
 

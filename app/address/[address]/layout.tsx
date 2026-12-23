@@ -17,6 +17,7 @@ import { ErrorCard } from '@components/common/ErrorCard';
 import { LoadingCard } from '@components/common/LoadingCard';
 import { Header } from '@components/Header';
 import { useRefreshAccount } from '@entities/account';
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 // Deliberately import from `lib/program-address`, NOT from `index`, which pulls the client and pako.
 import { isPmpAccount } from '@entities/pmp-account/lib/program-address';
 import { useSquadsMultisigLookup } from '@entities/squads-multisig';
@@ -56,7 +57,7 @@ import { SOLANA_ATTESTATION_SERVICE_PROGRAM_ADDRESS as SAS_PROGRAM_ID } from '@s
 import type { Address } from '@solana/kit';
 import { PublicKey } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ADDRESS } from '@solana-program/token-2022';
-import { ClusterStatus } from '@utils/cluster';
+import { type Cluster, ClusterStatus } from '@utils/cluster';
 import { FEATURE_PROGRAM_ID } from '@utils/parseFeatureAccount';
 import { redirect, RedirectType } from 'next/navigation';
 import React, { type PropsWithChildren, Suspense, use } from 'react';
@@ -79,6 +80,7 @@ import { type NavigationTab, NavigationTabLink, NavigationTabs } from '@/app/sha
 import { PageLayout, PageSections } from '@/app/shared/ui/page-layout';
 import { isAttestationAccount } from '@/app/utils/attestation-service';
 import { useBuildClusterPath, useClusterPath } from '@/app/utils/url';
+import { supportsVerifiedBuilds } from '@/app/utils/verified-builds-url';
 
 import { AccountDataTab } from './AccountDataTab';
 
@@ -230,6 +232,7 @@ function DetailsSections({
     isTokenInfoLoading: boolean;
 }) {
     const refreshAccount = useRefreshAccount();
+    const { cluster, genesisHash } = useCluster();
     const address = pubkey.toBase58();
 
     if (!info || isTokenInfoLoading) {
@@ -239,7 +242,7 @@ function DetailsSections({
     }
 
     const account = info.data;
-    const navigationTabs = getNavigationTabs(pubkey, account);
+    const navigationTabs = getNavigationTabs(pubkey, account, cluster, genesisHash);
 
     const hasNoAccountData = (!account.data.raw || account.data.raw.length === 0) && !account.data.parsed;
     const authority = (account.data.parsed as UpgradeableLoaderAccountData | undefined)?.programData?.authority;
@@ -384,7 +387,7 @@ function MoreSection({
     );
 }
 
-function getNavigationTabs(pubkey: PublicKey, account: Account): AddressTab[] {
+function getNavigationTabs(pubkey: PublicKey, account: Account, cluster: Cluster, genesisHash?: string): AddressTab[] {
     const address = pubkey.toBase58();
     const parsedData = account.data.parsed;
     const tabs: AddressTab[] = [{ path: '', title: 'History' }];
@@ -396,7 +399,9 @@ function getNavigationTabs(pubkey: PublicKey, account: Account): AddressTab[] {
 
     const programTabs = parsedData && getOwn(TABS_LOOKUP, parsedData.program);
     if (programTabs) {
-        tabs.push(...programTabs);
+        tabs.push(
+            ...programTabs.filter(tab => tab.path !== 'verified-build' || supportsVerifiedBuilds(cluster, genesisHash)),
+        );
     }
 
     const programTypeTabs = getOwn(TABS_LOOKUP, programTypeKey);
@@ -446,7 +451,9 @@ function getNavigationTabs(pubkey: PublicKey, account: Account): AddressTab[] {
 
     if (!isNFToken && showGenericAccountTabs(parsedData, programTypeKey)) {
         tabs.push({ path: 'tokens', title: 'Tokens' });
-        tabs.push({ path: 'domains', title: 'Domains' });
+        if (isSolanaMainnetGenesis(genesisHash)) {
+            tabs.push({ path: 'domains', title: 'Domains' });
+        }
     }
 
     const accountCompressionTabs = getOwn(TABS_LOOKUP, 'spl-account-compression');
@@ -510,8 +517,12 @@ function CompressedNftTabs({ pubkey }: { pubkey: PublicKey }) {
 }
 
 function ProgramMultisigTab({ authority }: { authority: PublicKey | null | undefined }) {
-    const { cluster } = useCluster();
-    const { data: vault } = useSquadsMultisigLookup(authority ? toKitAddress(authority) : undefined, cluster);
+    const { cluster, genesisHash } = useCluster();
+    const { data: vault } = useSquadsMultisigLookup(
+        authority ? toKitAddress(authority) : undefined,
+        cluster,
+        genesisHash,
+    );
 
     if (!vault) {
         return null;

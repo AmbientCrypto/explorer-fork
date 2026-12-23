@@ -40,7 +40,7 @@ export function useProgramIdls(
     programId: string,
     url: string,
     cluster: Cluster,
-    { suspense = false }: { suspense?: boolean } = {},
+    { enabled = true, suspense = false }: { enabled?: boolean; suspense?: boolean } = {},
 ): ProgramIdls {
     const isCustom = shouldUseDirectRpc(cluster, url);
 
@@ -49,7 +49,7 @@ export function useProgramIdls(
         error: serverError,
         isLoading: serverLoading,
     } = useSWRImmutable(
-        !isCustom && (['program-idls', programId, cluster] as const),
+        enabled && !isCustom && (['program-idls', programId, cluster] as const),
         () => fetchProgramIdls(programId, cluster),
         // fetchProgramIdls throws on failure (rather than caching an empty result), so cap the
         // retries SWR makes before giving up on a persistently failing endpoint.
@@ -64,7 +64,7 @@ export function useProgramIdls(
         error: customError,
         isLoading: customLoading,
     } = useSWRImmutable(
-        isCustom && (['program-idls-custom', programId, url] as const),
+        enabled && isCustom && (['program-idls-custom', programId, url] as const),
         () => resolveProgramIdlsClient({ programId, url }),
         // resolveProgramIdlsClient re-throws when nothing resolved and a source errored, so cap the
         // retries (matching the server path) before giving up on a persistently failing local RPC.

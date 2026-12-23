@@ -30,10 +30,14 @@ describe('TransactionNotFoundCard', () => {
     beforeEach(() => {
         vi.useFakeTimers({ advanceTimeDelta: 1, shouldAdvanceTime: true });
         vi.clearAllMocks();
+        vi.stubEnv('NEXT_PUBLIC_MAINNET_RPC_URL', 'https://mainnet.example');
+        vi.stubEnv('NEXT_PUBLIC_DEVNET_RPC_URL', 'https://devnet.example');
+        vi.stubEnv('NEXT_PUBLIC_TESTNET_RPC_URL', 'https://testnet.example');
         mockSend.mockResolvedValue({ value: [null] });
     });
 
     afterEach(() => {
+        vi.unstubAllEnvs();
         vi.useRealTimers();
     });
 

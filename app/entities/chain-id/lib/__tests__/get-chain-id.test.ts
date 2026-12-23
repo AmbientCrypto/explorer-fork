@@ -8,22 +8,25 @@ import { GENESIS_HASHES, GenesisHashFromString } from '../const';
 import { getChainId } from '../get-chain-id';
 
 describe('getChainId', () => {
-    describe('standard clusters', () => {
-        it.each([
-            [Cluster.Mainnet, ChainId.MAINNET],
-            [Cluster.Testnet, ChainId.TESTNET],
-            [Cluster.Devnet, ChainId.DEVNET],
-        ])('should return %s for cluster %s', (cluster, expected) => {
-            expect(getChainId(cluster)).toBe(expected);
-        });
+    describe('Ambient clusters', () => {
+        it.each([Cluster.Mainnet, Cluster.Testnet, Cluster.Devnet, Cluster.Edgenet])(
+            'should return undefined when no Solana genesisHash is present on cluster %s',
+            cluster => {
+                expect(getChainId(cluster)).toBeUndefined();
+                expect(getChainId(cluster, GENESIS_HASHES.AMBIENT_KALGAN)).toBeUndefined();
+            },
+        );
 
         it.each([
-            [Cluster.Mainnet, GENESIS_HASHES.DEVNET, ChainId.MAINNET],
-            [Cluster.Testnet, GENESIS_HASHES.MAINNET, ChainId.TESTNET],
-            [Cluster.Devnet, GENESIS_HASHES.TESTNET, ChainId.DEVNET],
-        ])('should ignore genesisHash for %s cluster', (cluster, genesisHash, expected) => {
-            expect(getChainId(cluster, genesisHash)).toBe(expected);
-        });
+            [Cluster.Mainnet, GENESIS_HASHES.MAINNET, ChainId.MAINNET],
+            [Cluster.Devnet, GENESIS_HASHES.DEVNET, ChainId.DEVNET],
+            [Cluster.Testnet, GENESIS_HASHES.TESTNET, ChainId.TESTNET],
+        ])(
+            'should resolve Solana chainId when a Solana genesisHash is provided on cluster %s',
+            (cluster, genesisHash, expected) => {
+                expect(getChainId(cluster, genesisHash)).toBe(expected);
+            },
+        );
     });
 
     describe('Custom cluster', () => {
@@ -41,7 +44,8 @@ describe('getChainId', () => {
             expect(getChainId(cluster, genesisHash)).toBe(expected);
         });
 
-        it('should return undefined for unknown genesisHash', () => {
+        it('should return undefined for Ambient Kalgan and unknown genesis hashes', () => {
+            expect(getChainId(cluster, GENESIS_HASHES.AMBIENT_KALGAN)).toBeUndefined();
             expect(getChainId(cluster, create(gen.blockhash(), GenesisHashFromString))).toBeUndefined();
         });
     });

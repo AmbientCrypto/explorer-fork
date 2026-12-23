@@ -96,10 +96,13 @@ describe('ClusterMenu deleting the active saved endpoint', () => {
 });
 
 describe('ClusterMenu built-in clusters', () => {
-    it('should list Edgenet and link it with ?cluster=edgenet', () => {
+    it('should list Ambient Mainnet and hide duplicate or Solana-only clusters', () => {
         renderMenu();
 
-        expect(screen.getByRole('link', { name: 'Edgenet' })).toHaveAttribute('href', '/?cluster=edgenet');
+        expect(screen.getByRole('link', { name: 'Ambient Mainnet' })).toHaveAttribute('href', '/');
+        expect(screen.queryByRole('link', { name: 'Testnet' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Devnet' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Edgenet' })).not.toBeInTheDocument();
     });
 });
 
@@ -187,5 +190,17 @@ describe('ClusterMenu trust toggle', () => {
 
         fireEvent.click(screen.getByTestId(answer));
         expect(store.get(customUrlEnabledAtom)).toBe(trusted);
+    });
+});
+
+describe('ClusterMenu cluster hrefs', () => {
+    it('should strip customUrl while preserving unrelated params when switching to Ambient Mainnet', () => {
+        nav.searchParams = new URLSearchParams(`cluster=custom&customUrl=${NEW_URL}&sort=fee`);
+        active.cluster = Cluster.Custom;
+        active.endpoint = new URL(NEW_URL);
+
+        renderMenu();
+
+        expect(screen.getByRole('link', { name: 'Ambient Mainnet' })).toHaveAttribute('href', '/?sort=fee');
     });
 });

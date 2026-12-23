@@ -29,7 +29,11 @@ describe('POST /api/token-info', () => {
     it('should return the token info of the lookup', async () => {
         vi.mocked(lookupTokenInfos).mockResolvedValue(resolved(tokenInfo(MINT_A)));
 
-        const response = await post({ addresses: [MINT_A], cluster: Cluster.Mainnet });
+        const response = await post({
+            addresses: [MINT_A],
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        });
 
         expect(await response.json()).toEqual({ content: [tokenInfo(MINT_A)] });
     });
@@ -37,8 +41,12 @@ describe('POST /api/token-info', () => {
     it.each([
         [
             'each address once, when the repeats exceed the cap',
-            { addresses: [...Array(TOKEN_INFO_REQUEST_LIMIT + 1).fill(MINT_A), MINT_B], cluster: Cluster.Mainnet },
-            { addresses: [MINT_A, MINT_B], cluster: Cluster.Mainnet },
+            {
+                addresses: [...Array(TOKEN_INFO_REQUEST_LIMIT + 1).fill(MINT_A), MINT_B],
+                cluster: Cluster.Mainnet,
+                genesisHash: GENESIS_HASHES.MAINNET,
+            },
+            { addresses: [MINT_A, MINT_B], cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET },
         ],
         [
             'with the genesis hash of a Custom cluster',
@@ -47,20 +55,29 @@ describe('POST /api/token-info', () => {
         ],
         [
             'with the on-chain fallback when the caller opts in',
-            { addresses: [MINT_A], cluster: Cluster.Mainnet, includeOnChainFallback: true },
-            { addresses: [MINT_A], cluster: Cluster.Mainnet, includeOnChainFallback: true },
+            {
+                addresses: [MINT_A],
+                cluster: Cluster.Mainnet,
+                genesisHash: GENESIS_HASHES.MAINNET,
+                includeOnChainFallback: true,
+            },
+            {
+                addresses: [MINT_A],
+                cluster: Cluster.Mainnet,
+                genesisHash: GENESIS_HASHES.MAINNET,
+                includeOnChainFallback: true,
+            },
         ],
         [
             'and ignore a key it does not know',
-            { addresses: [MINT_A], cluster: Cluster.Mainnet, verbose: true },
-            { addresses: [MINT_A], cluster: Cluster.Mainnet },
+            { addresses: [MINT_A], cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET, verbose: true },
+            { addresses: [MINT_A], cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET },
         ],
     ])('should look up %s', async (_, body, lookup) => {
         const response = await post(body);
 
         expect(response.status).toBe(200);
         expect(lookupTokenInfos).toHaveBeenCalledWith({
-            genesisHash: undefined,
             includeOnChainFallback: false,
             ...lookup,
         });
@@ -74,9 +91,16 @@ describe('POST /api/token-info', () => {
     });
 
     it.each([
-        ['a body without addresses', { cluster: Cluster.Mainnet }],
-        ['a malformed address', { addresses: [MINT_A, 'not-a-pubkey'], cluster: Cluster.Mainnet }],
+        ['a body without addresses', { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET }],
+        [
+            'a malformed address',
+            { addresses: [MINT_A, 'not-a-pubkey'], cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET },
+        ],
         ['an unsupported cluster', { addresses: [MINT_A], cluster: 999 }],
+        [
+            'Ambient Kalgan genesis hash',
+            { addresses: [MINT_A], cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.AMBIENT_KALGAN },
+        ],
         ['a cluster that is not a number', { addresses: [MINT_A], cluster: '0' }],
         ['a genesis hash that is not a string', { addresses: [MINT_A], cluster: Cluster.Custom, genesisHash: 42 }],
         [
@@ -84,6 +108,7 @@ describe('POST /api/token-info', () => {
             {
                 addresses: Array.from({ length: TOKEN_INFO_REQUEST_LIMIT + 1 }, (_, index) => gen.address(index)),
                 cluster: Cluster.Mainnet,
+                genesisHash: GENESIS_HASHES.MAINNET,
             },
         ],
     ])('should return 400 without a lookup for %s', async (_, body) => {
@@ -95,7 +120,11 @@ describe('POST /api/token-info', () => {
     });
 
     it('should answer an empty list without a lookup for no addresses', async () => {
-        const response = await post({ addresses: [], cluster: Cluster.Mainnet });
+        const response = await post({
+            addresses: [],
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
+        });
 
         expect(await response.json()).toEqual({ content: [] });
         expect(lookupTokenInfos).not.toHaveBeenCalled();

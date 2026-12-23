@@ -1,14 +1,14 @@
 'use client';
 
+import { isSolanaMainnetGenesis } from '@entities/chain-id/@x/domain';
 import { useCluster } from '@providers/cluster';
-import { Cluster } from '@utils/cluster';
 import useSWR, { type SWRResponse } from 'swr';
 
 import type { DomainInfo } from './types';
 
 export function useUserSnsDomains(userAddress: string): SWRResponse<DomainInfo[], Error, { revalidateOnFocus: false }> {
-    const { cluster } = useCluster();
-    const enabled = userAddress && (cluster === Cluster.Mainnet || cluster === Cluster.Custom);
+    const { genesisHash } = useCluster();
+    const enabled = Boolean(userAddress) && isSolanaMainnetGenesis(genesisHash);
 
     return useSWR(enabled ? ['user-sns-domains', userAddress] : null, ([, address]) => fetchSnsDomains(address), {
         revalidateOnFocus: false,

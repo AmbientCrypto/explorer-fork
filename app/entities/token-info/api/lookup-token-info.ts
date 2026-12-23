@@ -2,7 +2,7 @@ import { type GenesisHash, getChainId } from '@entities/chain-id/@x/token-info';
 import { chunk } from '@shared/lib/array';
 import { ROUTE_TIMEOUT_MS } from '@shared/lib/timeouts';
 import { isAddress } from '@solana/kit';
-import { Cluster } from '@utils/cluster';
+import type { Cluster } from '@utils/cluster';
 import { fetchAll } from '@utils/fetch-all';
 import { array, is, type } from 'superstruct';
 
@@ -143,7 +143,7 @@ function toFetchArgs({ addresses, cluster, genesisHash, includeOnChainFallback }
     const [address] = addresses;
     if (address !== undefined && addresses.length === 1 && !includeOnChainFallback) {
         const query = new URLSearchParams({ cluster: String(cluster) });
-        if (cluster === Cluster.Custom && genesisHash) query.set('genesisHash', genesisHash);
+        if (genesisHash) query.set('genesisHash', genesisHash);
         return {
             init: { method: 'GET' },
             url: `/api/token-info/${encodeURIComponent(address)}?${query.toString()}`,

@@ -1,3 +1,4 @@
+import { isSolanaDevnetGenesis } from '@entities/chain-id';
 import { getAnchorAccountIdls, useAnchorProgram } from '@entities/idl';
 import { hashProgramBytes, orderVerifiedEntries, TRUSTED_SIGNERS } from '@explorer/entity-inspector/verification';
 import { PublicKey } from '@solana/web3.js';
@@ -10,7 +11,7 @@ import { Logger } from '@/app/shared/lib/logger';
 
 import { useCluster } from '../providers/cluster';
 import type { ProgramBufferAccountInfo, ProgramDataAccountInfo } from '../validators/accounts/upgradeable-program';
-import { Cluster } from './cluster';
+import type { Cluster } from './cluster';
 import {
     composeOnchainRepoUrl,
     getOsecRegistryUrl,
@@ -109,8 +110,8 @@ export function useVerifiedProgramRegistry({
     options?: { suspense: boolean } | undefined;
     programData?: ProgramDataAccountInfo | undefined;
 }) {
-    const { cluster } = useCluster();
-    const registryUrl = getOsecRegistryUrl(cluster);
+    const { cluster, genesisHash } = useCluster();
+    const registryUrl = getOsecRegistryUrl(cluster, genesisHash);
     const {
         data: registryData,
         error: registryError,
@@ -165,8 +166,8 @@ export function useIsProgramVerified({
     programId: PublicKey;
     programData: ProgramDataAccountInfo;
 }) {
-    const { cluster } = useCluster();
-    const registryUrl = getOsecRegistryUrl(cluster);
+    const { cluster, genesisHash } = useCluster();
+    const registryUrl = getOsecRegistryUrl(cluster, genesisHash);
     return useSWRImmutable(
         registryUrl
             ? [
@@ -198,8 +199,8 @@ export function useIsProgramVerified({
 // (e.g. a buffer whose `data` is unavailable, so no hash could be computed) or the cluster has
 // no registry. The registry URL is part of the cache key, so clusters never share an entry.
 export function useResolveBuildsByHash(hash: string | undefined) {
-    const { cluster } = useCluster();
-    const registryUrl = getOsecRegistryUrl(cluster);
+    const { cluster, genesisHash } = useCluster();
+    const registryUrl = getOsecRegistryUrl(cluster, genesisHash);
     return useSWRImmutable(
         hash && registryUrl ? ['resolve-hash', registryUrl, hash] : null,
         async ([, base, executableHash]) => {
@@ -280,10 +281,12 @@ function useEnrichedOsecInfo({
     options?: { suspense: boolean } | undefined;
     programAuthority: PublicKey | null;
 }) {
-    const { url: clusterUrl, cluster: cluster } = useCluster();
+    const { url: clusterUrl, cluster, genesisHash } = useCluster();
+    const isSupported = supportsVerifiedBuilds(cluster, genesisHash);
 
     const { program: accountAnchorProgram, isLoading: isIdlLoading } = useAnchorProgram({
         cluster,
+        enabled: isSupported,
         programAddress: VERIFY_PROGRAM_ID,
         select: getAnchorAccountIdls,
         url: clusterUrl,
@@ -368,7 +371,13 @@ function useEnrichedOsecInfo({
     }
 
     return {
-        data: buildEnrichedOsecInfo({ cluster, osecInfo, pdaData: pdaError ? null : (pdaData ?? null), programId }),
+        data: buildEnrichedOsecInfo({
+            cluster,
+            genesisHash,
+            osecInfo,
+            pdaData: pdaError ? null : (pdaData ?? null),
+            programId,
+        }),
         isLoading: false,
     };
 }
@@ -378,11 +387,13 @@ function useEnrichedOsecInfo({
 // the OSEC-reported repo URL and a placeholder command so a verified program still renders its status.
 export function buildEnrichedOsecInfo({
     cluster,
+    genesisHash,
     programId,
     osecInfo,
     pdaData,
 }: {
     cluster: Cluster;
+    genesisHash?: string | undefined;
     programId: PublicKey;
     osecInfo: OsecInfo;
     pdaData: OtterVerifyBuildParams | null;
@@ -411,16 +422,21 @@ export function buildEnrichedOsecInfo({
               ? VerificationStatus.PdaUploaded
               : VerificationStatus.NotVerified,
         verify_command: pdaData
-            ? coalesceCommandFromPda(programId, pdaData, cluster)
-            : supportsVerifiedBuilds(cluster)
+            ? coalesceCommandFromPda(programId, pdaData, cluster, genesisHash)
+            : supportsVerifiedBuilds(cluster, genesisHash)
               ? 'Program does not have a verify PDA uploaded.'
               : 'Verify command not available on this cluster.',
     };
 }
 
-function coalesceCommandFromPda(programId: PublicKey, pdaData: OtterVerifyBuildParams, cluster: Cluster) {
+function coalesceCommandFromPda(
+    programId: PublicKey,
+    pdaData: OtterVerifyBuildParams,
+    _cluster: Cluster,
+    genesisHash?: string,
+) {
     // solana-verify targets a cluster with the URL moniker: -ud for Devnet, -um for Mainnet.
-    const clusterFlag = cluster === Cluster.Devnet ? '-ud' : '-um';
+    const clusterFlag = isSolanaDevnetGenesis(genesisHash) ? '-ud' : '-um';
     let verify_command = `solana-verify verify-from-repo ${clusterFlag} --program-id ${programId.toBase58()} ${pdaData.gitUrl}`;
 
     if (pdaData.commit) {

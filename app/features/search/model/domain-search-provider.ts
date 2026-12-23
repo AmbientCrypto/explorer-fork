@@ -1,5 +1,5 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { Domain, ResolvedDomainInfoSchema } from '@entities/domain';
-import { Cluster } from '@utils/cluster';
 import { is } from 'superstruct';
 
 import { Logger } from '@/app/shared/lib/logger';
@@ -14,7 +14,7 @@ export const domainSearchProvider: SearchProvider = {
     name: 'domain',
     priority: 30,
     async search(query: string, ctx: SearchContext): Promise<SearchOptions[]> {
-        if (ctx.cluster !== Cluster.Mainnet || !is(query, Domain)) {
+        if (!isSolanaMainnetGenesis(ctx.genesisHash) || !is(query, Domain)) {
             return [];
         }
 

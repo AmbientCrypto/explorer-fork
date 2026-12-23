@@ -22,7 +22,7 @@ import {
     type GetProgramAccountsApi,
     type Rpc,
 } from '@solana/kit';
-import { Cluster, serverClusterUrl } from '@utils/cluster';
+import { Cluster, solanaServerRpcUrl } from '@utils/cluster';
 
 import {
     ANS_NAME_RECORD_HEADER_SIZE,
@@ -49,7 +49,9 @@ type AnsRpc = Rpc<GetProgramAccountsApi & GetMultipleAccountsApi>;
 const base64Encoder = getBase64Encoder();
 
 export async function fetchAnsDomains(userAddress: string): Promise<AnsDomain[]> {
-    const rpc = createSolanaRpc(serverClusterUrl(Cluster.Mainnet));
+    const rpcUrl = solanaServerRpcUrl(Cluster.Mainnet);
+    if (!rpcUrl) return [];
+    const rpc = createSolanaRpc(rpcUrl);
 
     const [userAccounts, tlds] = await Promise.all([
         fetchAllUserNameAccounts(rpc, address(userAddress)),

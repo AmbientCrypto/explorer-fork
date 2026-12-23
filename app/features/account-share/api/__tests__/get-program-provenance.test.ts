@@ -1,4 +1,5 @@
 import { gen } from '@__fixtures__/gen';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { address } from '@solana/kit';
 import { Cluster, type ServerCluster } from '@utils/cluster';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,8 +25,8 @@ function noIdls() {
     return { anchorIdl: undefined, programMetadataIdl: undefined };
 }
 
-function run(cluster: ServerCluster = Cluster.Mainnet) {
-    return getProgramProvenance(RPC, PROGRAM_ID, cluster, AbortSignal.timeout(1_000));
+function run(cluster: ServerCluster = Cluster.Mainnet, genesisHash: string | null = GENESIS_HASHES.MAINNET) {
+    return getProgramProvenance(RPC, PROGRAM_ID, cluster, AbortSignal.timeout(1_000), genesisHash ?? undefined);
 }
 
 type OsecEntry = Extract<VerifiedLookup, { kind: 'entries' }>['entries'][number];
@@ -113,10 +114,10 @@ describe('verified-build lookup', () => {
         expect(result.verified).toEqual({ entries: [good], kind: 'entries' });
     });
 
-    it('should report no registry on a cluster that has none, without a request', async () => {
-        const result = await run(Cluster.Testnet);
-
-        expect(result.verified).toEqual({ kind: 'none' });
+    it('should report no registry on Ambient Kalgan or a cluster without a Solana genesis hash, without a request', async () => {
+        expect((await run(Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN)).verified).toEqual({ kind: 'none' });
+        expect((await run(Cluster.Mainnet, null)).verified).toEqual({ kind: 'none' });
+        expect((await run(Cluster.Testnet, GENESIS_HASHES.TESTNET)).verified).toEqual({ kind: 'none' });
         expect(fetch).not.toHaveBeenCalled();
     });
 

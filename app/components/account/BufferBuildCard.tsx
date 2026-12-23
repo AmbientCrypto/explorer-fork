@@ -40,7 +40,7 @@ const COLUMN_COUNT = 7;
 // A buffer has no program id to look up in the OSEC registry, so we hash its bytes with the same
 // `hashProgramBuffer` used elsewhere and resolve that hash against `/resolve-hash`.
 export function BufferBuildCard({ buffer }: { buffer: ProgramBufferAccountInfo; pubkey: PublicKey }) {
-    const { cluster } = useCluster();
+    const { cluster, genesisHash } = useCluster();
     const bufferHash = React.useMemo(() => hashProgramBuffer(buffer), [buffer]);
     const { data, error, isLoading } = useResolveBuildsByHash(bufferHash);
 
@@ -50,7 +50,7 @@ export function BufferBuildCard({ buffer }: { buffer: ProgramBufferAccountInfo; 
             bufferHash={bufferHash}
             isLoading={isLoading}
             error={Boolean(error)}
-            clusterSupported={supportsVerifiedBuilds(cluster)}
+            clusterSupported={supportsVerifiedBuilds(cluster, genesisHash)}
         />
     );
 }

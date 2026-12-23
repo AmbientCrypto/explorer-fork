@@ -1,3 +1,4 @@
+import * as clusterServer from '@entities/cluster/server';
 import {
     createSolanaRpc,
     SOLANA_ERROR__JSON_RPC__INTERNAL_ERROR,
@@ -111,8 +112,20 @@ describe('GET /api/auction-activity', () => {
         expect(mocks.getSignaturesForAddress).not.toHaveBeenCalled();
     });
 
-    it('should report a known cluster with no endpoint configured', async () => {
+    it('should fall back to the default endpoint when a server RPC env var is blank', async () => {
         vi.stubEnv('TESTNET_RPC_URL', '');
+
+        const response = await GET(createRequest(Cluster.Testnet));
+
+        expect(response.status).toBe(200);
+        expect(createSolanaRpc).toHaveBeenCalledWith('https://rpc.ambient.xyz');
+    });
+
+    it('should report a known cluster with no endpoint configured', async () => {
+        vi.spyOn(clusterServer, 'resolveServerClusterUrl').mockReturnValueOnce({
+            cluster: Cluster.Testnet,
+            kind: 'unconfigured',
+        });
 
         const response = await GET(createRequest(Cluster.Testnet));
 

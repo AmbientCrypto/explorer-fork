@@ -1,6 +1,6 @@
 import { resolveDomain } from '@entities/domain/server';
 import { address } from '@solana/kit';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Logger } from '@/app/shared/lib/logger';
 
@@ -18,6 +18,22 @@ const mockRequest = new Request('http://localhost:3000/api/domain-info/test.sns'
 describe('GET /api/domain-info/[domain]', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', 'https://solana-mainnet.example');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it('should fail closed with uncached 503 when SOLANA_MAINNET_RPC_URL is unset', async () => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+
+        const response = await GET(mockRequest, { params: Promise.resolve({ domain: 'test.sns' }) });
+
+        expect(response.status).toBe(503);
+        expect(await response.json()).toBeNull();
+        expect(response.headers.get('Cache-Control')).toBe('no-store');
+        expect(resolveDomain).not.toHaveBeenCalled();
     });
 
     it('should return resolved domain info as JSON', async () => {

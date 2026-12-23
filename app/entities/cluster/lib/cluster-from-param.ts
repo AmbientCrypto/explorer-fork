@@ -23,8 +23,7 @@ export type ServerClusterUrl =
 export function resolveServerClusterUrl(value: string): ServerClusterUrl {
     const cluster = clusterFromParam(value);
     if (cluster === undefined || cluster === Cluster.Custom) return { kind: 'refused' };
-    // `|| undefined` keeps the "never an empty string" contract: a `*_RPC_URL` env var set to `""`
-    // survives the `??` fallback in `serverClusterUrl`.
+    // `|| undefined` preserves the non-empty URL contract even if a cluster has no configured endpoint.
     const url = serverClusterUrl(cluster) || undefined;
     return url === undefined ? { cluster, kind: 'unconfigured' } : { cluster, kind: 'ok', url };
 }

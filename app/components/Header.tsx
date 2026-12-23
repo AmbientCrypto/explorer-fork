@@ -1,6 +1,8 @@
 import { AccountHeader } from '@components/account/AccountHeader';
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { isMetaplexNFT } from '@entities/nft';
 import { isTokenProgramData, useMintAccountInfo } from '@providers/accounts';
+import { useCluster } from '@providers/cluster';
 import { type ComponentProps, useMemo } from 'react';
 
 import { TokenMarketData, useTokenMarketData } from '@/app/features/token-market-data';
@@ -11,6 +13,7 @@ import { isNativeMint, isTokenMintByOwner } from '@/app/shared/model/token-progr
 type HeaderProps = ComponentProps<typeof AccountHeader>;
 
 export function Header({ address, account, tokenInfo, isTokenInfoLoading }: HeaderProps) {
+    const { genesisHash } = useCluster();
     const parsedData = account?.data.parsed;
     // isTokenProgramData + parsed.type check gonna be replaced with isTokenMintByOwner(owner, data) at some point
     const isTokenMint =
@@ -19,9 +22,9 @@ export function Header({ address, account, tokenInfo, isTokenInfoLoading }: Head
         isTokenProgramData(parsedData) &&
         parsedData?.parsed.type === 'mint' &&
         isTokenMintByOwner(toKitAddress(account.owner), account.data.raw);
-    // An NFT mint is a token mint too, but verification and market data cover fungible tokens only.
+    // An NFT mint is a token mint too, but verification and market data cover Solana Mainnet fungible tokens only.
     const isNft = isMetaplexNFT(parsedData, useMintAccountInfo(address));
-    const showTokenPanel = !!isTokenMint && !isNft;
+    const showTokenPanel = !!isTokenMint && !isNft && isSolanaMainnetGenesis(genesisHash);
 
     const marketData = useTokenMarketData(address, showTokenPanel);
 

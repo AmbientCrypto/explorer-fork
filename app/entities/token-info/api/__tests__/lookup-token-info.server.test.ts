@@ -60,7 +60,8 @@ describe('lookupTokenInfos', () => {
     });
 
     it.each([
-        ['devnet', Cluster.Devnet, undefined],
+        ['Ambient Kalgan', Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN],
+        ['devnet', Cluster.Devnet, GENESIS_HASHES.DEVNET],
         ['a Custom cluster with no genesis hash', Cluster.Custom, undefined],
     ])('should resolve no tokens without a request on %s', async (_, cluster, genesisHash) => {
         expect(await lookup([MINT_A], { cluster, genesisHash })).toEqual(resolved());
@@ -131,29 +132,70 @@ describe('lookupTokenInfos', () => {
 });
 
 describe('lookupTokenInfos with the on-chain fallback', () => {
+    beforeEach(() => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', 'https://solana-mainnet.example');
+        vi.stubEnv('SOLANA_DEVNET_RPC_URL', 'https://solana-devnet.example');
+    });
+
     it('should add the on-chain token info of the mints Jupiter does not list', async () => {
         jupiterAnswers([jupiterToken(MINT_A)]);
 
         const result = await lookup([MINT_A, MINT_B], { includeOnChainFallback: true });
 
         expect(result).toEqual(resolved(tokenInfo(MINT_A), onChainTokenInfo(MINT_B)));
+        expect(getTokenInfosFromMetaplex).toHaveBeenCalledWith(
+            [MINT_B],
+            'https://solana-mainnet.example',
+            expect.any(Object),
+        );
     });
 
     it('should read on-chain metadata without a Jupiter request on devnet', async () => {
-        const result = await lookup([MINT_A], { cluster: Cluster.Devnet, includeOnChainFallback: true });
+        const result = await lookup([MINT_A], {
+            cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.DEVNET,
+            includeOnChainFallback: true,
+        });
 
         expect(result).toEqual(resolved(onChainTokenInfo(MINT_A)));
         expect(fetchMock).not.toHaveBeenCalled();
+        expect(getTokenInfosFromMetaplex).toHaveBeenCalledWith(
+            [MINT_A],
+            'https://solana-devnet.example',
+            expect.any(Object),
+        );
+    });
+
+    it('should read on-chain metadata via SOLANA_MAINNET_RPC_URL on a Custom cluster with Solana Mainnet genesis', async () => {
+        jupiterAnswers([]);
+
+        const result = await lookup([MINT_A], {
+            cluster: Cluster.Custom,
+            genesisHash: GENESIS_HASHES.MAINNET,
+            includeOnChainFallback: true,
+        });
+
+        expect(result).toEqual(resolved(onChainTokenInfo(MINT_A)));
+        expect(getTokenInfosFromMetaplex).toHaveBeenCalledWith(
+            [MINT_A],
+            'https://solana-mainnet.example',
+            expect.any(Object),
+        );
+    });
+
+    it('should skip on-chain metadata without querying Kalgan when SOLANA_MAINNET_RPC_URL is unset', async () => {
+        vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+        jupiterAnswers([jupiterToken(MINT_A)]);
+
+        const result = await lookup([MINT_A, MINT_B], { includeOnChainFallback: true });
+
+        expect(result).toEqual(resolved(tokenInfo(MINT_A)));
+        expect(getTokenInfosFromMetaplex).not.toHaveBeenCalled();
     });
 
     it.each([
         ['without the option', [], { includeOnChainFallback: false }],
         ['when Jupiter lists every mint', [jupiterToken(MINT_A)], { includeOnChainFallback: true }],
-        [
-            'on a Custom cluster',
-            [],
-            { cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET, includeOnChainFallback: true },
-        ],
     ])('should not read on-chain metadata %s', async (_, listed, options) => {
         jupiterAnswers(listed);
 
@@ -182,7 +224,11 @@ describe('lookupTokenInfo', () => {
     it('should return the lookup of the mint', async () => {
         jupiterAnswers([jupiterToken(MINT_A)]);
 
-        const result = await lookupTokenInfo({ cluster: Cluster.Mainnet, genesisHash: undefined, mint: MINT_A });
+        const result = await lookupTokenInfo({
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
+            mint: MINT_A,
+        });
 
         expect(result).toEqual({ kind: 'listed', token: tokenInfo(MINT_A) });
     });
@@ -270,7 +316,7 @@ function lookup(
     addresses: Address[],
     options: Partial<Parameters<typeof lookupTokenInfos>[0]> = {},
 ): Promise<TokenInfosLookup> {
-    return lookupTokenInfos({ addresses, cluster: Cluster.Mainnet, genesisHash: undefined, ...options });
+    return lookupTokenInfos({ addresses, cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET, ...options });
 }
 
 function lookupVerified(addresses: Address[]): Promise<TokenInfosLookup> {

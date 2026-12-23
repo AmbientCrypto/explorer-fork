@@ -126,6 +126,15 @@ describe('resolveDomain', () => {
             expect(bonkResult).not.toBeNull();
             expect(snsResult?.address).not.toBe(bonkResult?.address);
         });
+
+        it('should fail closed and return null when no RPC is passed and SOLANA_MAINNET_RPC_URL is unset', async () => {
+            vi.stubEnv('SOLANA_MAINNET_RPC_URL', '');
+            try {
+                expect(await resolveDomain('test.sns')).toBeNull();
+            } finally {
+                vi.unstubAllEnvs();
+            }
+        });
     });
 });
 

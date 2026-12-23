@@ -24,11 +24,15 @@ describe('useClusterTransactionSearch', () => {
     beforeEach(() => {
         vi.useFakeTimers({ advanceTimeDelta: 1, shouldAdvanceTime: true });
         vi.clearAllMocks();
+        vi.stubEnv('NEXT_PUBLIC_MAINNET_RPC_URL', 'https://mainnet.example');
+        vi.stubEnv('NEXT_PUBLIC_DEVNET_RPC_URL', 'https://devnet.example');
+        vi.stubEnv('NEXT_PUBLIC_TESTNET_RPC_URL', 'https://testnet.example');
         mockSend.mockResolvedValue(NOT_FOUND);
         vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as ReturnType<typeof useSearchParams>);
     });
 
     afterEach(() => {
+        vi.unstubAllEnvs();
         vi.useRealTimers();
     });
 

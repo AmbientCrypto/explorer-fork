@@ -1,7 +1,8 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id/@x/squads-multisig';
 import { type SquadsVault, SquadsVaultCheckResponse } from '@explorer/decoder-squads/vault-check';
 import { Logger } from '@shared/lib/logger';
 import type { Address } from '@solana/kit';
-import { Cluster } from '@utils/cluster';
+import type { Cluster } from '@utils/cluster';
 import { is } from 'superstruct';
 
 // SWR suspense treats `undefined` data as still loading, so "no multisig" has to be `null`.
@@ -13,9 +14,10 @@ const SQUADS_VAULT_CHECK_TIMEOUT_BUDGET_MS = 10_000;
 
 export async function fetchSquadsMultisigLookup(
     programAuthority: Address | undefined,
-    cluster: Cluster,
+    _cluster: Cluster,
+    genesisHash?: string,
 ): Promise<SquadsVault | null> {
-    if (cluster !== Cluster.Mainnet || !programAuthority) return NO_MULTISIG;
+    if (!isSolanaMainnetGenesis(genesisHash) || !programAuthority) return NO_MULTISIG;
     try {
         const response = await fetch(`/api/squads-vault-check/${programAuthority}`, {
             signal: AbortSignal.timeout(SQUADS_VAULT_CHECK_TIMEOUT_BUDGET_MS),

@@ -107,7 +107,7 @@ export function VerifiedProgramBadge({
     programData: ProgramDataAccountInfo;
     pubkey: PublicKey;
 }) {
-    const { cluster } = useCluster();
+    const { cluster, genesisHash } = useCluster();
     const {
         isLoading,
         data: isVerified,
@@ -121,7 +121,7 @@ export function VerifiedProgramBadge({
     const verifiedBuildTabPath = useClusterPath({ pathname: `/address/${pubkey.toBase58()}/verified-build` });
 
     let state: VerifiedBuildState;
-    if (!supportsVerifiedBuilds(cluster)) {
+    if (!supportsVerifiedBuilds(cluster, genesisHash)) {
         state = 'not-mainnet';
     } else if (isLoading) {
         state = 'loading';

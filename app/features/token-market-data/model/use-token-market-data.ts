@@ -1,9 +1,9 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { is } from 'superstruct';
 import useSWR from 'swr';
 
 import { useCluster } from '@/app/providers/cluster';
 import { Logger } from '@/app/shared/lib/logger';
-import { Cluster } from '@/app/utils/cluster';
 import useTabVisibility from '@/app/utils/use-tab-visibility';
 
 import { MARKET_DATA_SWR_CONFIG } from './market-data-cache';
@@ -11,9 +11,9 @@ import { TokenMarketDataSchema } from './market-data-schema';
 import { type TokenMarketDataResult, TokenMarketDataStatus } from './types';
 
 export function useTokenMarketData(address: string, enabled = true): TokenMarketDataResult | undefined {
-    const { cluster } = useCluster();
+    const { genesisHash } = useCluster();
     const { visible: isTabVisible } = useTabVisibility();
-    const swrKey = getSwrKey(cluster, address, enabled && isTabVisible);
+    const swrKey = getSwrKey(genesisHash, address, enabled && isTabVisible);
     const { data, isLoading } = useSWR(swrKey, fetchTokenMarketData, MARKET_DATA_SWR_CONFIG);
 
     if (isLoading && !data) return { status: TokenMarketDataStatus.Loading };
@@ -22,10 +22,10 @@ export function useTokenMarketData(address: string, enabled = true): TokenMarket
 
 type SwrKey = ['token-market-data', string];
 
-function getSwrKey(cluster: Cluster, address: string, enabled: boolean): SwrKey | null {
+function getSwrKey(genesisHash: string | undefined, address: string, enabled: boolean): SwrKey | null {
     // Allow null for SWR key.
     // eslint-disable-next-line unicorn/no-null
-    if (!enabled || cluster !== Cluster.Mainnet) return null;
+    if (!enabled || !isSolanaMainnetGenesis(genesisHash)) return null;
     return ['token-market-data', address];
 }
 

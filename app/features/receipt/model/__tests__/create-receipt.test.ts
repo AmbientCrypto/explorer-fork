@@ -79,7 +79,7 @@ describe('createReceipt', () => {
                     formatted: '0.000005',
                     raw: 5000,
                 },
-                network: 'Mainnet',
+                network: 'Ambient Mainnet',
                 receiver: {
                     truncated: truncateAddress(RECEIVER.toBase58(), 5),
                 },
@@ -282,7 +282,7 @@ describe('createReceipt', () => {
                     formatted: '0.000005',
                     raw: 5000,
                 },
-                network: 'Mainnet',
+                network: 'Ambient Mainnet',
                 receiver: {
                     truncated: 'Hd3f3..R3bD5',
                 },
@@ -394,7 +394,7 @@ describe('createReceipt', () => {
                     formatted: '0.000005',
                     raw: 5000,
                 },
-                network: 'Mainnet',
+                network: 'Ambient Mainnet',
                 receiver: {
                     truncated: '65MUM..L2Fhk',
                 },
@@ -425,7 +425,7 @@ describe('createReceipt', () => {
                     formatted: '0.000005',
                     raw: 5000,
                 },
-                network: 'Mainnet',
+                network: 'Ambient Mainnet',
                 receiver: {
                     truncated: '65MUM..L2Fhk',
                 },

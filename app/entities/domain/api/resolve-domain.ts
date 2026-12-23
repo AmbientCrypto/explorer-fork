@@ -1,5 +1,5 @@
 import { createSolanaRpc, type GetAccountInfoApi, getBase64Encoder, type Rpc } from '@solana/kit';
-import { Cluster, serverClusterUrl } from '@utils/cluster';
+import { Cluster, solanaServerRpcUrl } from '@utils/cluster';
 
 import { decodeAnsNameRecord, getAnsDomainAddress } from '../lib/ans-name-service';
 import { decodeNameRegistryOwner, getSnsNameAccount, parseSnsLabel } from '../lib/sns-name-service';
@@ -9,17 +9,22 @@ const base64Encoder = getBase64Encoder();
 
 // A new rpc client is cheap — it's just a config object holding the URL, no socket/TCP is opened
 // until an actual RPC call is made. Safe to create per-request in a short-lived API route handler.
-export async function resolveDomain(
-    domain: string,
-    rpc: Rpc<GetAccountInfoApi> = createSolanaRpc(serverClusterUrl(Cluster.Mainnet)),
-): Promise<ResolvedDomainInfo> {
+export async function resolveDomain(domain: string, rpc?: Rpc<GetAccountInfoApi>): Promise<ResolvedDomainInfo> {
+    const resolvedRpc = rpc ?? createSolanaMainnetRpc();
+    if (!resolvedRpc) return null;
+
     // SNS/ANS registries store names hashed in lowercase; mixed-case input must be normalized.
     const normalized = domain.toLowerCase();
     const snsLabel = parseSnsLabel(normalized);
-    if (snsLabel !== undefined) return resolveSnsDomain(snsLabel, rpc);
+    if (snsLabel !== undefined) return resolveSnsDomain(snsLabel, resolvedRpc);
     // `.sol` names are in the Solana Record Service, not in SPL Name Service.
     if (normalized.endsWith('.sol')) return null;
-    return resolveAnsDomain(normalized, rpc);
+    return resolveAnsDomain(normalized, resolvedRpc);
+}
+
+function createSolanaMainnetRpc(): Rpc<GetAccountInfoApi> | undefined {
+    const rpcUrl = solanaServerRpcUrl(Cluster.Mainnet);
+    return rpcUrl ? createSolanaRpc(rpcUrl) : undefined;
 }
 
 async function resolveSnsDomain(label: string, rpc: Rpc<GetAccountInfoApi>): Promise<ResolvedDomainInfo> {
