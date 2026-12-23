@@ -56,7 +56,7 @@ const withMockedOsec = (outcome: OsecOutcome, state?: ClusterState): Decorator =
         );
     };
 
-function connectedState(cluster: Cluster, genesisHash?: string): ClusterState {
+function connectedState(cluster: Cluster, genesisHash?: ClusterState['genesisHash']): ClusterState {
     const selection = clusterSelection(cluster);
     return {
         connectableUrl: toConnectableUrl(clusterUrl(selection)),
