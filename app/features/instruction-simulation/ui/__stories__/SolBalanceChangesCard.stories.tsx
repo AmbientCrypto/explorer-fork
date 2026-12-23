@@ -32,7 +32,7 @@ export const SinglePositiveChange: Story = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
 
-        await expect(canvas.getByText('SOL Balance Changes')).toBeInTheDocument();
+        await expect(canvas.getByText('AMB Balance Changes')).toBeInTheDocument();
         await expect(canvas.getByText('1')).toBeInTheDocument();
 
         // Should show the positive badge
@@ -79,8 +79,8 @@ export const MultipleChanges: Story = {
         // Should render all table headers
         await expect(canvas.getByText('#')).toBeInTheDocument();
         await expect(canvas.getByText('Address')).toBeInTheDocument();
-        await expect(canvas.getByText('Change (SOL)')).toBeInTheDocument();
-        await expect(canvas.getByText('Post Balance (SOL)')).toBeInTheDocument();
+        await expect(canvas.getByText('Change (AMB)')).toBeInTheDocument();
+        await expect(canvas.getByText('Post Balance (AMB)')).toBeInTheDocument();
     },
 };
 

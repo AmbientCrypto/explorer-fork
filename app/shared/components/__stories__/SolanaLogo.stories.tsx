@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import type { Meta, StoryObj } from '@storybook-config/types';
 import { expect, within } from 'storybook/test';
 
@@ -24,7 +25,7 @@ export const Gradient: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const logo = canvas.getByRole('img', { name: 'Solana' });
+        const logo = canvas.getByRole('img', { name: BRAND.networkName });
         expect(logo).toBeInTheDocument();
     },
 };

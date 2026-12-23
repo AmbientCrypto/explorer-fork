@@ -1,4 +1,5 @@
 import { getFeatureInfo } from '@entities/feature-gate';
+import { formatExplorerTitle } from '@shared/lib/brand';
 import { IMAGE_SIZE } from '@shared/lib/og/image-size';
 import type { Metadata } from 'next/types';
 
@@ -12,6 +13,6 @@ export function getFeatureGateOpenGraph(address: string): Metadata['openGraph'] 
 
     return {
         images: [{ ...IMAGE_SIZE, url: `${FEATURE_GATE_BASE_URL}/og/feature-gate/${address}` }],
-        title: `Feature Gate | ${featureInfo.title} | Solana`,
+        title: formatExplorerTitle(`Feature Gate | ${featureInfo.title}`),
     };
 }

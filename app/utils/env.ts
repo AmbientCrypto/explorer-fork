@@ -1,3 +1,5 @@
+import { resolveExplorerBaseUrl } from '@shared/lib/brand';
+
 /**
  * Checks if an environment variable is enabled by verifying if its value is exactly 'true'.
  * This is useful for boolean environment variables that are stored as strings in .env files.
@@ -15,7 +17,7 @@ export function isEnvEnabled(variable: undefined | string) {
     return variable === 'true';
 }
 
-export const EXPLORER_BASE_URL = 'https://explorer.solana.com';
+export const EXPLORER_BASE_URL = resolveExplorerBaseUrl(process.env.NEXT_PUBLIC_EXPLORER_BASE_URL);
 
 /** Returns false in client code, because Next.js inlines only `NEXT_PUBLIC_` variables into the browser bundle. */
 export const isSeoDisallowBots = () => isEnvEnabled(process.env.SEO_DISALLOW_BOTS);

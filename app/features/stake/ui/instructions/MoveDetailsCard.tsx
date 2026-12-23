@@ -1,4 +1,5 @@
 import { address, defineInstructionCard, sol } from '@entities/instruction-card';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import type { MoveLamportsInfo, MoveStakeInfo } from '../../lib/instruction-types';
 
@@ -7,7 +8,7 @@ export const MoveStakeDetailsCard = defineInstructionCard<MoveStakeInfo>({
         address('Stake Source', info.source),
         address('Stake Destination', info.destination),
         address('Authority Address', info.stakeAuthority),
-        sol('Move Amount (SOL)', info.lamports),
+        sol(formatNativeUnitLabel('Move Amount'), info.lamports),
     ],
     title: 'Stake Program: Move Stake',
 });
@@ -17,7 +18,7 @@ export const MoveLamportsDetailsCard = defineInstructionCard<MoveLamportsInfo>({
         address('Source', info.source),
         address('Destination', info.destination),
         address('Authority Address', info.stakeAuthority),
-        sol('Move Amount (SOL)', info.lamports),
+        sol(formatNativeUnitLabel('Move Amount'), info.lamports),
     ],
     title: 'Stake Program: Move Lamports',
 });

@@ -266,7 +266,7 @@ export const ImageFallback: Story = {
         expect(canvas.getByText('Transaction')).toBeInTheDocument();
         expect(canvas.getByTestId('tx-image-signature')).toHaveTextContent(truncateAddress(SIGNATURE, 8));
         expect(canvas.getByTestId('tx-image-fallback')).toHaveTextContent(
-            'See the transaction details on the Solana Explorer.',
+            'See the transaction details on Ambient Explorer.',
         );
         expect(canvas.queryByTestId('tx-image-date')).not.toBeInTheDocument();
         expect(canvas.queryByTestId('tx-image-status')).not.toBeInTheDocument();

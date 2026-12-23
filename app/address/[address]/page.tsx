@@ -1,5 +1,6 @@
 import { getAccountOgImageUrl, getAccountOpenGraph } from '@entities/address';
 import { TransactionHistoryCard } from '@features/transaction-history';
+import { BRAND } from '@shared/lib/brand';
 import { Cluster, clusterFromSlug } from '@utils/cluster';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import type { Metadata } from 'next/types';
@@ -17,8 +18,8 @@ type Props = Readonly<{
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
     const { cluster: clusterParam } = await props.searchParams;
-    const title = `Transaction History | ${await getReadableTitleFromAddress(props)} | Solana`;
-    const description = `History of all transactions involving the address ${address} on Solana`;
+    const title = `Transaction History | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`;
+    const description = `History of all transactions involving the address ${address} on ${BRAND.networkName}`;
 
     const featureGateOpenGraph = getFeatureGateOpenGraph(address);
     if (featureGateOpenGraph) {

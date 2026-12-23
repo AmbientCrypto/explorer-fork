@@ -7,6 +7,7 @@ import { FetchStatus } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
 import { useFetchTransactionStatus, useTransactionDetails, useTransactionStatus } from '@providers/transactions';
 import { useFetchTransactionDetails } from '@providers/transactions/parsed';
+import { BRAND } from '@shared/lib/brand';
 import type { TransactionSignature } from '@solana/web3.js';
 import { Cluster, clusterName, ClusterStatus } from '@utils/cluster';
 import { useClusterPath } from '@utils/url';
@@ -119,7 +120,7 @@ export function messageForReason(reason: ReceiptUnavailabilityReason | undefined
         case 'inner-transfers':
             return 'Receipts are only available for simple transfers. This transaction contains inner program instructions.';
         case 'no-transfers':
-            return 'No transfer instructions found. Receipts are only available for SOL and token transfers.';
+            return `No transfer instructions found. Receipts are only available for ${BRAND.tokenSymbol} and token transfers.`;
         case undefined:
             return undefined;
     }

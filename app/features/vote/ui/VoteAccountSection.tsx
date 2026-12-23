@@ -5,6 +5,7 @@ import { SolBalance } from '@components/common/SolBalance';
 import { useRefreshAccount } from '@entities/account';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { Timestamp } from '@/app/components/shared/ui/timestamp';
 import { type KeyValueRowInput, KeyValueRows, StackedList } from '@/app/shared/ui/key-value';
@@ -60,7 +61,7 @@ export function VoteAccountSection({ account, voteAccount }: { account: Account;
             value: <Address pubkey={voteAccount.info.blockRevenueCollector} raw link />,
         },
         voteAccount.info.pendingDelegatorRewards !== undefined && {
-            label: 'Pending Delegator Rewards (SOL)',
+            label: formatNativeUnitLabel('Pending Delegator Rewards'),
             value: <SolBalance lamports={BigInt(voteAccount.info.pendingDelegatorRewards)} />,
         },
         {

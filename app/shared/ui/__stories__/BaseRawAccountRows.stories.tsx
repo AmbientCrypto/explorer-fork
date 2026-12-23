@@ -36,7 +36,7 @@ export const Default: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(canvas.getByText('Balance (SOL)')).toBeVisible();
+        await expect(canvas.getByText('Balance (AMB)')).toBeVisible();
         await expect(canvas.getByText('Allocated Data Size')).toBeVisible();
         await expect(canvas.getByText('165 byte(s)')).toBeVisible();
     },

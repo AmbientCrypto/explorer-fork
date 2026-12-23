@@ -1,6 +1,7 @@
 import { truncateAddress } from '@entities/address';
 import { getRpc, type SolanaRpc } from '@entities/cluster/server';
 import { hashProgramBytes } from '@explorer/entity-inspector/verification';
+import { BRAND } from '@shared/lib/brand';
 import { formatBytes } from '@shared/lib/format-bytes';
 import { getOwn } from '@shared/lib/object';
 import { type Address, address as toAddress, getAddressDecoder } from '@solana/kit';
@@ -99,7 +100,7 @@ async function buildAccount(args: {
 
     return {
         address,
-        balance: `${lamportsToSolString(value.lamports)} SOL`,
+        balance: `${lamportsToSolString(value.lamports)} ${BRAND.tokenSymbol}`,
         dataSize: formatBytes(space),
         executable: false,
         // A failed activity lookup leaves the count/last-activity absent; flag the card so it caches briefly.

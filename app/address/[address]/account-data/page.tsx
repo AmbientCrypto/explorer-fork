@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import type { Metadata } from 'next/types';
 
@@ -9,8 +10,8 @@ import AccountDataPageClient from './page-client';
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
     return withTraceData({
-        description: `Decoded Program account data for the account with address ${address} on Solana`,
-        title: `Account Data | ${await getReadableTitleFromAddress(props)} | Solana`,
+        description: `Decoded Program account data for the account with address ${address} on ${BRAND.networkName}`,
+        title: `Account Data | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`,
     });
 }
 

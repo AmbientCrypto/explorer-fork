@@ -12,7 +12,7 @@ vi.mock('../use-cluster', () => ({
     useCluster: vi.fn(),
 }));
 
-const BASE = 'https://explorer.solana.com';
+const BASE = 'https://explorer.ambient.xyz';
 
 describe('buildExplorerLink', () => {
     describe('cluster query parameter', () => {

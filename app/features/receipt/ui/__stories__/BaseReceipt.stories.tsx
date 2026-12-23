@@ -36,7 +36,7 @@ export const Default: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const receipt = canvas.getByText('Solana Receipt');
+        const receipt = canvas.getByText('Ambient Receipt');
         expect(receipt).toBeInTheDocument();
     },
 };
@@ -101,7 +101,7 @@ export const MultiTransfer: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        expect(canvas.getByText('Solana Receipt')).toBeInTheDocument();
+        expect(canvas.getByText('Ambient Receipt')).toBeInTheDocument();
         expect(canvas.getAllByText('J8Ha...EpPx')).toHaveLength(7);
     },
 };
@@ -112,7 +112,7 @@ export const MultiTokenTransfer: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        expect(canvas.getByText('Solana Receipt')).toBeInTheDocument();
+        expect(canvas.getByText('Ambient Receipt')).toBeInTheDocument();
         expect(canvas.getAllByText('USDC')).toHaveLength(2);
     },
 };

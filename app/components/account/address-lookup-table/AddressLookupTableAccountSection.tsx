@@ -4,6 +4,7 @@ import { SolBalance } from '@components/common/SolBalance';
 import { useRefreshAccount } from '@entities/account';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { AddressLookupTableAccount } from '@solana/web3.js';
 import {
     type AddressLookupTableAccountInfo,
@@ -40,7 +41,11 @@ export function AddressLookupTableAccountSection(
 
     const rows: KeyValueRow[] = [
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
-        { label: 'Balance (SOL)', value: <SolBalance lamports={account.lamports} />, valueClassName: 'uppercase' },
+        {
+            label: formatNativeUnitLabel('Balance'),
+            value: <SolBalance lamports={account.lamports} />,
+            valueClassName: 'uppercase',
+        },
         {
             label: 'Activation Status',
             value: lookupTableAccount.isActive() ? 'Active' : 'Deactivated',

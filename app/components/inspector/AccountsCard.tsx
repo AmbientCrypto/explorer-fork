@@ -21,6 +21,7 @@ import {
     useFetchAccountInfo,
 } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import type { PublicKey, VersionedMessage } from '@solana/web3.js';
 import { ClusterStatus } from '@utils/cluster';
 import BN from 'bn.js';
@@ -212,12 +213,12 @@ export function AccountsCard({
                 <div>Address</div>
                 <div>Owner</div>
                 <div className="flex items-center justify-end gap-1.5 text-right">
-                    Change (SOL)
+                    {formatNativeUnitLabel('Change')}
                     {/* "S" badge marks this as a simulation-derived column; hovering it opens a popover
                         with the Simulate control (and the last run's time once one has completed). */}
                     <SimulatedHeaderTag simulation={simulation} simulatedAt={simulatedAt} />
                 </div>
-                <div className="text-right">Post Balance (SOL)</div>
+                <div className="text-right">{formatNativeUnitLabel('Post Balance')}</div>
                 <div className="text-right">Size</div>
             </div>
             {accountRows}

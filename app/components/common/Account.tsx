@@ -1,6 +1,7 @@
 import { SolBalance } from '@components/common/SolBalance';
 import { RefreshButton } from '@components/shared/ui/refresh-button';
 import type { Account } from '@providers/accounts';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { CardHeader, CardTitle } from '@/app/shared/ui/Card';
 import { KeyValue } from '@/app/shared/ui/key-value';
@@ -39,7 +40,7 @@ export function AccountAddressRow({ account }: AccountProps) {
 
 export function AccountBalanceRow({ account }: AccountProps) {
     return (
-        <KeyValue label="Balance (SOL)" valueClassName="uppercase">
+        <KeyValue label={formatNativeUnitLabel('Balance')} valueClassName="uppercase">
             <SolBalance lamports={account.lamports} />
         </KeyValue>
     );

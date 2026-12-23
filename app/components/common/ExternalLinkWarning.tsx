@@ -11,6 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@components/shared/ui/dialog';
+import { BRAND } from '@shared/lib/brand';
 import { AlertCircle, ExternalLink } from 'react-feather';
 
 interface ExternalLinkWarningProps {
@@ -34,7 +35,7 @@ export function ExternalLinkWarning({ href, children }: ExternalLinkWarningProps
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <AlertCircle className="text-destructive" size={16} />
-                        Leaving Solana Explorer
+                        Leaving {BRAND.explorerName}
                     </DialogTitle>
                 </DialogHeader>
                 <div className="space-y-2 pl-6">

@@ -1,6 +1,7 @@
 import { Address } from '@components/common/Address';
 import { BalanceDelta } from '@components/common/BalanceDelta';
 import { SolBalance } from '@components/common/SolBalance';
+import { BRAND, formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { Badge } from '@/app/components/shared/ui/badge';
 import { GridTableCard, type GridTableColumn } from '@/app/shared/ui/grid-table';
@@ -21,11 +22,11 @@ const COLUMNS: ReadonlyArray<GridTableColumn<{ change: SolBalanceChange; index: 
         render: ({ change }) => <Address pubkey={change.pubkey} link fetchTokenLabelInfo />,
     },
     {
-        header: 'Change (SOL)',
+        header: formatNativeUnitLabel('Change'),
         render: ({ change }) => <BalanceDelta delta={change.delta} isSol />,
     },
     {
-        header: 'Post Balance (SOL)',
+        header: formatNativeUnitLabel('Post Balance'),
         render: ({ change }) => <SolBalance lamports={BigInt(change.postBalance.toString())} />,
     },
 ];
@@ -35,8 +36,8 @@ export function SolBalanceChangesCard({ balanceChanges }: { balanceChanges: SolB
 
     return (
         <GridTableCard
-            title="SOL Balance Changes"
-            ariaLabel="SOL balance changes"
+            title={`${BRAND.tokenSymbol} Balance Changes`}
+            ariaLabel={`${BRAND.tokenSymbol} balance changes`}
             gridTemplate="grid-cols-[auto_1fr_auto_auto]"
             columns={COLUMNS}
             rows={rows}

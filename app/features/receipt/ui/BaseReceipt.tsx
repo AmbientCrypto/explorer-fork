@@ -4,6 +4,7 @@ import { Badge } from '@components/shared/ui/badge';
 import { Button } from '@components/shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/shared/ui/tooltip';
 import { cn } from '@components/shared/utils';
+import { BRAND } from '@shared/lib/brand';
 import { displayTimestamp } from '@utils/date';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -65,7 +66,7 @@ export function BaseReceipt({
 
 export function Header({
     date,
-    title = 'Solana Receipt',
+    title = `${BRAND.networkName} Receipt`,
 }: {
     date?: FormattedExtendedReceipt['date'] | undefined;
     title?: string;
@@ -142,7 +143,7 @@ function TransfersTable({
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <span className="whitespace-nowrap text-left font-mono text-gray-400">
-                                {fee.formatted} <span className="text-gray-400">SOL</span>
+                                {fee.formatted} <span className="text-gray-400">{BRAND.tokenSymbol}</span>
                             </span>
                         </TooltipTrigger>
                         <TooltipContent side="top">{fee.raw} lamports</TooltipContent>
@@ -202,7 +203,7 @@ function TransferRowItem({
                     </span>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                    {amount.baseUnits} {amount.unit === 'SOL' ? 'lamports' : 'base units'}
+                    {amount.baseUnits} {amount.unit === BRAND.tokenSymbol ? 'lamports' : 'base units'}
                 </TooltipContent>
             </Tooltip>
         </div>
@@ -274,7 +275,8 @@ export function NoReceipt({
                     <Header date={date} title="No Receipt" />
                     <div className="p-6 text-sm text-gray-400">
                         <p className="m-0">
-                            {message ?? 'Receipts are only available for simple SOL and token transfers.'}
+                            {message ??
+                                `Receipts are only available for simple ${BRAND.tokenSymbol} and token transfers.`}
                         </p>
                         <p className="m-0 mt-4">Forwarding to transaction view in {countdown}...</p>
                     </div>

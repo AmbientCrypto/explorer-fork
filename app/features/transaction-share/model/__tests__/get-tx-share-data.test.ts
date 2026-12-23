@@ -127,7 +127,7 @@ describe('should shape the transaction behind an OG image', () => {
         expect(result).toEqual({
             data: {
                 dateUtc: 'Nov 15, 2023 at 22:13:20 UTC',
-                fee: '0.000005 SOL',
+                fee: '0.000005 AMB',
                 instructions: [],
                 signature: SIGNATURE,
                 signer: SIGNER.toBase58(),

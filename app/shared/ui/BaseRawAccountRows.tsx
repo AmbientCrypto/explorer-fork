@@ -2,6 +2,7 @@ import { Address } from '@components/common/Address';
 import { SolBalance } from '@components/common/SolBalance';
 import { RawDataField } from '@components/shared/RawDataField';
 import type { Account } from '@providers/accounts';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { type KeyValueRowInput, KeyValueRows } from '@/app/shared/ui/key-value';
 
@@ -14,7 +15,7 @@ export type BaseRawAccountRowsProps = {
 export function BaseRawAccountRows({ account, rawData, isLoading }: BaseRawAccountRowsProps) {
     const rows: KeyValueRowInput[] = [
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
-        { label: 'Balance (SOL)', value: <SolBalance lamports={account.lamports} /> },
+        { label: formatNativeUnitLabel('Balance'), value: <SolBalance lamports={account.lamports} /> },
         { label: 'Assigned Program Id', value: <Address pubkey={account.owner} link /> },
         account.space !== undefined && {
             label: 'Allocated Data Size',

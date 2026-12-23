@@ -7,6 +7,7 @@ import { Toaster } from '@components/shared/ui/sonner/toaster';
 import { ClusterModal, PendingCustomUrlConsent } from '@features/cluster-switcher';
 import { ClusterProvider } from '@providers/cluster';
 import { ScrollAnchorProvider } from '@providers/scroll-anchor';
+import { BRAND, formatExplorerTitle } from '@shared/lib/brand';
 import { EXPLORER_BASE_URL, isEnvEnabled } from '@utils/env';
 import { BotIdClient } from 'botid/client';
 import type { Viewport } from 'next';
@@ -20,10 +21,10 @@ import { rubikFont } from '@/app/styles';
 import { botIdProtectedRoutes } from '@/config/botid-middleware.mjs';
 
 export const metadata: Metadata = {
-    description: 'Inspect transactions, accounts, blocks, and more on the Solana blockchain',
+    description: BRAND.description,
     manifest: '/manifest.json',
     metadataBase: new URL(EXPLORER_BASE_URL),
-    title: 'Explorer | Solana',
+    title: formatExplorerTitle('Explorer'),
 };
 
 export const viewport: Viewport = {

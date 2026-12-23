@@ -13,6 +13,7 @@ import { Input } from '@components/shared/ui/input';
 import { Label } from '@components/shared/ui/label';
 import { Switch } from '@components/shared/ui/switch';
 import type { IdlVariant, SupportedIdl } from '@entities/idl';
+import { BRAND } from '@shared/lib/brand';
 import { useMemo, useState } from 'react';
 import { AlertCircle, Code, Download, ExternalLink, Search } from 'react-feather';
 
@@ -107,7 +108,7 @@ export function IdlSection({
                                 <DialogHeader>
                                     <DialogTitle className="flex items-center gap-2">
                                         <AlertCircle className="text-destructive" size={16} />
-                                        Leaving Solana Explorer
+                                        Leaving {BRAND.explorerName}
                                     </DialogTitle>
                                 </DialogHeader>
                                 <div className="space-y-2 pl-6">

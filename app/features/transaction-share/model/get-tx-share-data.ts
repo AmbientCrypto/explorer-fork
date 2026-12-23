@@ -5,6 +5,7 @@ import {
     type InstructionSummary,
     type TransactionWithMeta,
 } from '@entities/transaction-data';
+import { BRAND } from '@shared/lib/brand';
 import { isTimeoutError } from '@shared/lib/http-utils';
 import type { ServerCluster } from '@utils/cluster';
 import { displayTimestampUtc, unixTimestampToMs } from '@utils/date';
@@ -101,7 +102,7 @@ function idlProgramIds(summaries: InstructionSummary[]): string[] {
 function toShareData(signature: string, tx: TransactionWithMeta, instructions: InstructionSummary[]): TxShareData {
     return {
         dateUtc: formatDateUtc(tx.blockTime),
-        fee: tx.meta ? `${lamportsToSolString(tx.meta.fee)} SOL` : undefined,
+        fee: tx.meta ? `${lamportsToSolString(tx.meta.fee)} ${BRAND.tokenSymbol}` : undefined,
         instructions,
         signature,
         // The fee payer is always the first account key, which is what the detail card reads too.

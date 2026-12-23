@@ -134,7 +134,7 @@ describe('account card', () => {
         expect(result).toEqual({
             data: {
                 address: ADDRESS,
-                balance: '2.03928144 SOL',
+                balance: '2.03928144 AMB',
                 dataSize: '165 B',
                 executable: false,
                 incomplete: false,

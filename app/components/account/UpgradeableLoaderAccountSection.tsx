@@ -9,6 +9,7 @@ import { useSquadsMultisigLookup } from '@entities/squads-multisig';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { toKitAddress } from '@shared/lib/web3js-compat';
 import type { PublicKey } from '@solana/web3.js';
 import { addressLabel } from '@utils/tx';
@@ -96,7 +97,7 @@ export function UpgradeableProgramSection({
                         value: label,
                     },
                     {
-                        label: 'Balance (SOL)',
+                        label: formatNativeUnitLabel('Balance'),
                         value: <SolBalance lamports={account.lamports} />,
                     },
                     {
@@ -188,7 +189,7 @@ export function UpgradeableProgramDataSection({
                         value: <Address pubkey={account.pubkey} raw />,
                     },
                     {
-                        label: 'Balance (SOL)',
+                        label: formatNativeUnitLabel('Balance'),
                         value: <SolBalance lamports={account.lamports} />,
                     },
                     account.space !== undefined && {
@@ -240,7 +241,7 @@ export function UpgradeableProgramBufferSection({
                         value: <Address pubkey={account.pubkey} raw />,
                     },
                     {
-                        label: 'Balance (SOL)',
+                        label: formatNativeUnitLabel('Balance'),
                         value: <SolBalance lamports={account.lamports} />,
                     },
                     account.space !== undefined && {

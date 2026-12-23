@@ -7,6 +7,7 @@ import {
 } from '@entities/instruction-card';
 import type { ParsedInstructionInfo } from '@entities/instruction-parser';
 import { formatTokenAmount } from '@entities/token-amount';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import type {
     ComputeBudgetParsed,
@@ -25,7 +26,7 @@ const MICRO_LAMPORT_DECIMALS = 6;
 const RequestUnitsCard = defineInstructionCard<RequestUnitsInfo>({
     fields: info => [
         text('Requested Compute Units', formatUnits(info.units)),
-        sol('Additional Fee (SOL)', info.additionalFee),
+        sol(formatNativeUnitLabel('Additional Fee'), info.additionalFee),
     ],
     title: `${TITLE_PREFIX}: Request Units (Deprecated)`,
 });

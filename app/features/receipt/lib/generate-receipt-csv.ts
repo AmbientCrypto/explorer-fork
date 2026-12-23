@@ -1,4 +1,5 @@
 import { writeToString } from '@fast-csv/format';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { parseUsdNumber, prorateUsd, USD_FALLBACK } from '@/app/entities/token-price';
 import { getReceiptMint } from '@/app/entities/token-receipt';
@@ -15,7 +16,7 @@ const CSV_HEADERS = [
     'Token',
     'Mint',
     'Amount (USD)',
-    'Fee (SOL)',
+    formatNativeUnitLabel('Fee'),
     'Memo',
 ] as const;
 

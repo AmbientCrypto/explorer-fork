@@ -1,16 +1,16 @@
 'use client';
 
+import { AmbientLogo } from '@components/AmbientLogo';
 import { FOCUS_RULE_CLASSES, focusRuleStyle, isKeyboardFocus } from '@components/shared/focus-rule';
 import { cn } from '@components/shared/utils';
-import { BaseChristmasLogo } from '@features/christmas-logo';
+import { BRAND } from '@shared/lib/brand';
 import { useClusterPath } from '@utils/url';
 import Link from 'next/link';
 import { useSelectedLayoutSegment, useSelectedLayoutSegments } from 'next/navigation';
-import { useState } from 'react';
 
 export { FOCUS_RULE_CLASSES, focusRuleStyle, isKeyboardFocus };
 
-export const EXPLORER_REPO_URL = 'https://github.com/solana-foundation/explorer';
+export const EXPLORER_REPO_URL = BRAND.repoUrl;
 
 export const BAR_CLASSES = 'border-0 border-b border-solid border-outer-space-800 bg-heavy-metal-850 text-white';
 export const GUTTER_CLASSES = 'px-4 lg:px-6';
@@ -23,17 +23,9 @@ export const FILLED_CONTROL_CLASSES = cn(OUTLINED_CONTROL_BASE, 'bg-heavy-metal-
 
 export function BrandLockup({ className }: { className?: string }) {
     const homePath = useClusterPath({ pathname: '/' });
-    const [hovered, setHovered] = useState(false);
     return (
-        <Link
-            href={homePath}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            className={cn('flex min-w-0 shrink-0 items-center', className)}
-        >
-            {/* The hat sticks out above and to the right of the wordmark; the negative margins keep the lockup's
-                layout footprint identical to the old 32px logo so the narrow-screen navbar budget still holds. */}
-            <BaseChristmasLogo tree={hovered} className="-mr-[8.4px] -mt-[9.8px] h-[41.8px] w-auto max-w-none" />
+        <Link href={homePath} className={cn('flex min-w-0 shrink-0 items-center no-underline', className)}>
+            <AmbientLogo className="h-8" />
         </Link>
     );
 }

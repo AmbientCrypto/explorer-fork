@@ -34,7 +34,7 @@ export const Default = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        expect(canvas.getByText('Solana Receipt')).toBeInTheDocument();
+        expect(canvas.getByText('Ambient Receipt')).toBeInTheDocument();
         expect(canvas.getByRole('link', { name: 'Transaction' })).toBeInTheDocument();
         // eslint-disable-next-line no-restricted-syntax -- case-insensitive accessible name match for testing-library query
         expect(canvas.getByRole('button', { name: /share/i })).toBeInTheDocument();

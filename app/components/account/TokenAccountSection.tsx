@@ -13,6 +13,7 @@ import { isSome } from '@metaplex-foundation/umi';
 import type { Account, NFTData } from '@providers/accounts';
 import { TOKEN_2022_PROGRAM_ID, useScaledUiAmountMultiplier } from '@providers/accounts/tokens';
 import { useCluster } from '@providers/cluster';
+import { BRAND, formatNativeUnitLabel } from '@shared/lib/brand';
 import { PublicKey } from '@solana/web3.js';
 import { Cluster } from '@utils/cluster';
 import { getCurrentTokenScaledUiAmountMultiplier } from '@utils/token-extension';
@@ -230,7 +231,7 @@ function TokenAccountCard({ account, info }: { account: Account; info: TokenAcco
     const { cluster, genesisHash } = useCluster();
     const label = addressLabel(account.pubkey.toBase58(), cluster);
     const { tokenInfo } = useTokenInfo({ cluster, genesisHash, mint: info.mint.toBase58() });
-    const symbol = info.isNative ? 'SOL' : tokenInfo?.symbol;
+    const symbol = info.isNative ? BRAND.tokenSymbol : tokenInfo?.symbol;
     const accountExtensions = info.extensions?.slice();
     accountExtensions?.sort(cmpExtension);
 
@@ -259,7 +260,7 @@ function TokenAccountCard({ account, info }: { account: Account; info: TokenAcco
         },
         { label: 'Status', value: <StatusBadge status={info.state} /> },
         info.rentExemptReserve && {
-            label: 'Rent-exempt reserve (SOL)',
+            label: formatNativeUnitLabel('Rent-exempt reserve'),
             value: <SolBalance lamports={info.rentExemptReserve.amount} />,
         },
         info.delegate && {

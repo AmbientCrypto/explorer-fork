@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import type { Metadata } from 'next/types';
 
 import EpochDetailsPageClient from './page-client';
@@ -12,8 +13,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const { epoch } = await props.params;
 
     return {
-        description: `Summary of ${epoch} on Solana`,
-        title: `Epoch | ${epoch} | Solana`,
+        description: `Summary of ${epoch} on ${BRAND.networkName}`,
+        title: `Epoch | ${epoch} | ${BRAND.titleSuffix}`,
     };
 }
 

@@ -1,6 +1,7 @@
 import { truncateAddress } from '@entities/address';
 import { formatTokenAmount, toUiAmount } from '@entities/token-amount';
 import type { TransactionWithMeta } from '@entities/transaction-data';
+import { BRAND } from '@shared/lib/brand';
 import { lamportsToSolString } from '@utils/index';
 
 import { type Cluster, clusterName } from '@/app/utils/cluster';
@@ -73,7 +74,7 @@ export function formatReceiptData(receipt: Receipt, cluster: Cluster): Formatted
             baseUnits: String(lamports),
             formatted: lamportsToSolString(lamports),
             raw: lamports,
-            unit: 'SOL',
+            unit: BRAND.tokenSymbol,
         }),
         receipt,
     });

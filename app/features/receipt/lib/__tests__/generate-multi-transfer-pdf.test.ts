@@ -45,12 +45,12 @@ describe('generateMultiTransferPdf', () => {
 
         const allText = collectText();
 
-        expect(allText).toContain('Solana Payment Receipt');
+        expect(allText).toContain('Ambient Payment Receipt');
         expect(allText).toContain('Transaction details');
         expect(allText).toContain('Payment date');
         expect(allText).toContain('2023-11-14 22:13:20 UTC');
         expect(allText).toContain('Network fee');
-        expect(allText).toContain('0.000005 SOL');
+        expect(allText).toContain('0.000005 AMB');
         expect(allText).toContain('Signature');
         expect(allText).toContain(SIGNATURE);
     });
@@ -207,7 +207,7 @@ describe('generateMultiTransferPdf', () => {
         expect(qrCall).toBeDefined();
 
         const allText = collectText();
-        expect(allText).toContain('Verify on Solana Explorer');
+        expect(allText).toContain('Verify on Ambient Explorer');
     });
 
     it.each([
@@ -231,7 +231,7 @@ describe('generateMultiTransferPdf', () => {
 
             expect(mockSave).toHaveBeenCalledWith(`solana-receipt-${SIGNATURE}.pdf`);
             expect(mockOnError).toHaveBeenCalledWith(SVG_RASTERIZATION_ERROR);
-            expect(collectText()).toContain('Solana Explorer');
+            expect(collectText()).toContain('Ambient Explorer');
         });
 
         it('should call onError when the warning-icon SVG fails on a multi-transfer receipt', async () => {

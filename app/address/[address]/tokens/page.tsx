@@ -1,5 +1,6 @@
 import { OwnedTokensCard } from '@components/account/OwnedTokensCard';
 import { TokenHistoryCard } from '@components/account/TokenHistoryCard';
+import { BRAND } from '@shared/lib/brand';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import type { Metadata } from 'next/types';
 
@@ -15,8 +16,8 @@ type Props = Readonly<{
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
     return {
-        description: `All tokens owned by the address ${address} on Solana`,
-        title: `Tokens | ${await getReadableTitleFromAddress(props)} | Solana`,
+        description: `All tokens owned by the address ${address} on ${BRAND.networkName}`,
+        title: `Tokens | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`,
     };
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@components/shared/ui/button';
+import { BRAND } from '@shared/lib/brand';
 import type { TransactionSignature } from '@solana/web3.js';
 import Link from 'next/link';
 import { Download, FileText, Share2, Table } from 'react-feather';
@@ -45,7 +46,7 @@ export function ReceiptView({
     async function handleNativeShare() {
         try {
             const shareData = {
-                title: 'Solana Transaction Receipt',
+                title: `${BRAND.networkName} Transaction Receipt`,
                 url: globalThis.location.href,
             };
 

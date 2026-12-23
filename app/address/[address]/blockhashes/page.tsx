@@ -1,3 +1,5 @@
+import { BRAND } from '@shared/lib/brand';
+
 import { AddressTabContent } from '@/app/address/[address]/AddressTabContent';
 
 import RecentBlockhashesPageClient from './page-client';
@@ -9,8 +11,8 @@ type Props = Readonly<{
 }>;
 
 export const metadata = {
-    description: `Recent blockhashes on Solana`,
-    title: `Recent Blockhashes | Solana`,
+    description: `Recent blockhashes on ${BRAND.networkName}`,
+    title: `Recent Blockhashes | ${BRAND.titleSuffix}`,
 };
 
 export default async function RecentBlockhashesPage(props: Props) {

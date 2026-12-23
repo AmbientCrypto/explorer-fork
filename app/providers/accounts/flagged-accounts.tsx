@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import { getOwn } from '@shared/lib/object';
 import Link from 'next/link';
 import React from 'react';
@@ -62,8 +63,8 @@ const INCIDENTS: Record<IncidentId, IncidentDescription> = {
     'known-scam': (
         <>
             <Alert variant="scam">
-                Warning! This account has been flagged by the community as a scam account. Please be cautious sending
-                SOL to this account.
+                Warning! This account has been flagged by the community as a scam account. Please be cautious sending{' '}
+                {BRAND.tokenSymbol} to this account.
             </Alert>
         </>
     ),

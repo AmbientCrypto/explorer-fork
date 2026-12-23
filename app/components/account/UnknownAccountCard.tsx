@@ -6,6 +6,7 @@ import { AdjacentClusterLink, SearchingClusterIndicator, useClusterResourceSearc
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { address as createAddress, createSolanaRpc } from '@solana/kit';
 import { addressLabel } from '@utils/tx';
 
@@ -19,7 +20,7 @@ export function UnknownAccountCard({ account }: { account: Account }) {
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
         label && { label: 'Address Label', value: label },
         {
-            label: 'Balance (SOL)',
+            label: formatNativeUnitLabel('Balance'),
             value:
                 account.lamports === 0 ? (
                     <AccountNofFound account={account} />

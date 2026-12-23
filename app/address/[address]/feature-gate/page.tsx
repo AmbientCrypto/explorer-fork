@@ -1,5 +1,6 @@
 import { FeatureGateCard } from '@components/account/FeatureGateCard';
 import { FeatureGateMarkdown } from '@components/account/FeatureGateMarkdown';
+import { BRAND } from '@shared/lib/brand';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import type { Metadata } from 'next/types';
 
@@ -16,9 +17,9 @@ type Props = Readonly<{
 
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
-    const title = `Feature Gate | ${await getReadableTitleFromAddress(props)} | Solana`;
+    const title = `Feature Gate | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`;
     return {
-        description: `Feature information for address ${address} on Solana`,
+        description: `Feature information for address ${address} on ${BRAND.networkName}`,
         openGraph: getFeatureGateOpenGraph(address),
         title,
     };

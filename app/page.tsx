@@ -15,6 +15,7 @@ import {
     usePerformanceInfo,
     useStatsProvider,
 } from '@providers/stats/solanaClusterStats';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { ClusterStatus } from '@utils/cluster';
 import { abbreviatedNumber, lamportsToSol, slotsToHumanString } from '@utils/index';
@@ -94,10 +95,11 @@ function HomeStatsCards() {
 
 function SupplyCard() {
     const supplyState = useSupply();
+    const supplyTitle = formatNativeUnitLabel('Circulating Supply');
 
     if (supplyState.kind === 'loading') {
         return (
-            <CollapsibleSection title="Circulating Supply" collapsible={false} fill>
+            <CollapsibleSection title={supplyTitle} collapsible={false} fill>
                 <LoadingStatsCard title="Loading supply data" />
             </CollapsibleSection>
         );
@@ -105,7 +107,7 @@ function SupplyCard() {
 
     if (supplyState.kind === 'failed') {
         return (
-            <CollapsibleSection title="Circulating Supply" collapsible={false} fill>
+            <CollapsibleSection title={supplyTitle} collapsible={false} fill>
                 <StatsMessage retry={supplyState.retry}>Failed to fetch supply</StatsMessage>
             </CollapsibleSection>
         );
@@ -113,7 +115,7 @@ function SupplyCard() {
 
     if (supplyState.kind === 'unavailable') {
         return (
-            <CollapsibleSection title="Circulating Supply" collapsible={false} fill>
+            <CollapsibleSection title={supplyTitle} collapsible={false} fill>
                 <StatsMessage>Supply is unavailable for this cluster</StatsMessage>
             </CollapsibleSection>
         );
@@ -128,7 +130,7 @@ function SupplyCard() {
     const circulatingPercentage = percentage(supply.circulating, supply.total, 2).toFixed(1);
 
     return (
-        <CollapsibleSection title="Circulating Supply" collapsible={false} fill>
+        <CollapsibleSection title={supplyTitle} collapsible={false} fill>
             <div className="flex flex-col gap-2 px-3 py-4">
                 <div className="text-3xl leading-none">
                     {displayLamports(supply.circulating)}{' '}

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // The receipt env is read once, when the module loads, and a local `.env` may set any of it.
 const BASE_URL = vi.hoisted(() => {
-    const baseUrl = 'https://explorer.solana.com';
+    const baseUrl = 'https://explorer.ambient.xyz';
     vi.stubEnv('NEXT_PUBLIC_RECEIPT_ENABLED', 'true');
     vi.stubEnv('RECEIPT_BASE_URL', baseUrl);
     vi.stubEnv('RECEIPT_OG_IMAGE_VERSION', '');
@@ -68,8 +68,8 @@ describe('should generate transaction page metadata', () => {
         });
 
         expect(metadata.openGraph).toMatchObject({
-            description: `Details of the Solana transaction with signature ${SIGNATURE}`,
-            title: `Transaction | ${SIGNATURE.slice(0, 16)}... | Solana`,
+            description: `Details of the Ambient transaction with signature ${SIGNATURE}`,
+            title: `Transaction | ${SIGNATURE.slice(0, 16)}... | Ambient`,
             type: 'website',
             url: `${BASE_URL}/tx/${SIGNATURE}`,
         });

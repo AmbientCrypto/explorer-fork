@@ -89,7 +89,7 @@ describe('createReceipt', () => {
                 total: {
                     formatted: '0.3',
                     raw: 300000000,
-                    unit: 'SOL',
+                    unit: 'AMB',
                 },
             });
             expect(receipt.date).toBeDefined();
@@ -107,20 +107,20 @@ describe('createReceipt', () => {
 
             expect(receipt).toMatchObject({
                 kind: 'sol',
-                total: { formatted: '0.14', raw: 140000000, unit: 'SOL' },
+                total: { formatted: '0.14', raw: 140000000, unit: 'AMB' },
                 transfers: [
                     {
-                        amount: { formatted: '0.08', raw: 80000000, unit: 'SOL' },
+                        amount: { formatted: '0.08', raw: 80000000, unit: 'AMB' },
                         receiver: { address: RECEIVER.toBase58() },
                         sender: { address: SENDER.toBase58() },
                     },
                     {
-                        amount: { formatted: '0.05', raw: 50000000, unit: 'SOL' },
+                        amount: { formatted: '0.05', raw: 50000000, unit: 'AMB' },
                         receiver: { address: RECEIVER_2.toBase58() },
                         sender: { address: SENDER.toBase58() },
                     },
                     {
-                        amount: { formatted: '0.01', raw: 10000000, unit: 'SOL' },
+                        amount: { formatted: '0.01', raw: 10000000, unit: 'AMB' },
                         receiver: { address: RECEIVER.toBase58() },
                         sender: { address: SENDER.toBase58() },
                     },
@@ -150,7 +150,7 @@ describe('createReceipt', () => {
                 total: {
                     formatted: '0.5',
                     raw: 500000000,
-                    unit: 'SOL',
+                    unit: 'AMB',
                 },
             });
         });
@@ -220,7 +220,7 @@ describe('createReceipt', () => {
                 kind: 'sol',
                 receiver: { address: RECEIVER.toBase58() },
                 sender: { address: derived.toBase58() },
-                total: { formatted: '0.05', raw: 50000000, unit: 'SOL' },
+                total: { formatted: '0.05', raw: 50000000, unit: 'AMB' },
             });
         });
 
@@ -250,15 +250,15 @@ describe('createReceipt', () => {
             const receipt = unwrap(await createReceipt(mockSignature));
 
             expect(receipt.kind).toBe('sol');
-            expect(receipt.total).toMatchObject({ formatted: '0.13', raw: 130000000, unit: 'SOL' });
+            expect(receipt.total).toMatchObject({ formatted: '0.13', raw: 130000000, unit: 'AMB' });
             expect(receipt.transfers).toHaveLength(2);
             expect(receipt.transfers?.[0]).toMatchObject({
-                amount: { raw: 80000000, unit: 'SOL' },
+                amount: { raw: 80000000, unit: 'AMB' },
                 receiver: { address: RECEIVER.toBase58() },
                 sender: { address: SENDER.toBase58() },
             });
             expect(receipt.transfers?.[1]).toMatchObject({
-                amount: { raw: 50000000, unit: 'SOL' },
+                amount: { raw: 50000000, unit: 'AMB' },
                 receiver: { address: RECEIVER_2.toBase58() },
                 sender: { address: derived.toBase58() },
             });
@@ -529,10 +529,10 @@ describe('createReceipt', () => {
             const receipt = unwrap(await createReceipt(mockSignature));
 
             expect(receipt.kind).toBe('sol');
-            expect(receipt.total).toMatchObject({ formatted: '0.14', raw: 140000000, unit: 'SOL' });
+            expect(receipt.total).toMatchObject({ formatted: '0.14', raw: 140000000, unit: 'AMB' });
             expect(receipt.transfers).toHaveLength(3);
             expect(receipt.transfers?.[0]).toMatchObject({
-                amount: { formatted: '0.08', raw: 80000000, unit: 'SOL' },
+                amount: { formatted: '0.08', raw: 80000000, unit: 'AMB' },
                 receiver: { address: RECEIVER.toBase58() },
                 sender: { address: SENDER.toBase58() },
             });
@@ -653,7 +653,7 @@ describe('createReceipt', () => {
             const receipt = unwrap(await createReceipt(mockSignature));
 
             expect(receipt.kind).toBe('sol');
-            expect(receipt.total).toMatchObject({ formatted: '0.001', raw: 1000000, unit: 'SOL' });
+            expect(receipt.total).toMatchObject({ formatted: '0.001', raw: 1000000, unit: 'AMB' });
             expect(receipt.sender.address).toBe(feePayer.toBase58());
             expect(receipt.receiver.address).toBe(recipient.toBase58());
             expect(receipt.transfers).toBeUndefined();

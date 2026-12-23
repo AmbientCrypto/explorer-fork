@@ -10,6 +10,7 @@ import { useAccountSizes } from '@entities/account';
 import type { TransactionAccount, TypedSignature } from '@explorer/parsers/transaction';
 import { useTransactionDetails } from '@providers/transactions';
 import { useRawTransactionDetails } from '@providers/transactions/raw';
+import { BRAND } from '@shared/lib/brand';
 import { invariant } from '@shared/lib/invariant';
 import type { SignatureProps } from '@utils/index';
 import { BigNumber } from 'bignumber.js';
@@ -242,7 +243,7 @@ export function AccountsCard({ signature }: SignatureProps) {
     );
 
     return (
-        <DataListCard id="accounts" title="Accounts &amp; SOL balance" className="mb-6" footer={footer}>
+        <DataListCard id="accounts" title={`Accounts & ${BRAND.tokenSymbol} balance`} className="mb-6" footer={footer}>
             {accountRows}
         </DataListCard>
     );

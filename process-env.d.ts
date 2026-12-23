@@ -31,6 +31,7 @@ declare namespace NodeJS {
         NEXT_PUBLIC_DEVNET_RPC_URL?: string;
         NEXT_PUBLIC_DISABLE_TOKEN_SEARCH?: string;
         NEXT_PUBLIC_EDGENET_RPC_URL?: string;
+        NEXT_PUBLIC_EXPLORER_BASE_URL?: string;
         NEXT_PUBLIC_GOOGLE_ANALYTICS_ID?: string;
         NEXT_PUBLIC_GOOGLE_TAG_ID?: string;
         NEXT_PUBLIC_IBRL_EXPLORER_URL?: string;

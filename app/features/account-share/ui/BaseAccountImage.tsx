@@ -1,4 +1,5 @@
 import { truncateAddress } from '@entities/address';
+import { BRAND } from '@shared/lib/brand';
 import { getOwn } from '@shared/lib/object';
 
 import { Logo } from '@/app/shared/components/SolanaLogo';
@@ -475,7 +476,7 @@ function NoAccount() {
             }}
         >
             <span style={{ color: COLORS.secondary, fontSize: '48px', fontWeight: 400, textAlign: 'center' }}>
-                See the account details on the Solana Explorer.
+                See the account details on {BRAND.explorerName}.
             </span>
         </div>
     );

@@ -22,6 +22,7 @@ import {
     useProgramIdls,
 } from '@entities/idl';
 import { useCluster } from '@providers/cluster';
+import { BRAND } from '@shared/lib/brand';
 import type { Address } from '@solana/kit';
 import { useState } from 'react';
 import { AlertCircle, AlertTriangle, ExternalLink as ExternalLinkIcon } from 'react-feather';
@@ -86,7 +87,7 @@ export function IdlCard({ programId }: { programId: string }) {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <AlertCircle className="text-destructive" size={16} />
-                            Leaving Solana Explorer
+                            Leaving {BRAND.explorerName}
                         </DialogTitle>
                     </DialogHeader>
                     <div className="space-y-2 pl-6">

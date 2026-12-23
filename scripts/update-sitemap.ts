@@ -20,6 +20,7 @@ import { readFile, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
+import { BRAND } from '../app/shared/lib/brand';
 import { Cluster } from '../app/utils/cluster';
 import { LOADER_IDS, PROGRAM_INFO_BY_ID, SPECIAL_IDS, SYSVAR_IDS, TOKEN_IDS } from '../app/utils/programs';
 
@@ -27,7 +28,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const resolvePath = (relativePath: string) => join(__dirname, ...relativePath.split('/'));
 
-const BASE_URL = 'https://explorer.solana.com';
+const BASE_URL = BRAND.defaultExplorerUrl;
 const BUILD_MD_PATH = resolvePath('../bench/BUILD.md');
 const SITEMAP_INDEX_PATH = resolvePath('../public/sitemap.xml');
 const DEFAULT_SITEMAP_PATH = resolvePath('../public/default-sitemap.xml');

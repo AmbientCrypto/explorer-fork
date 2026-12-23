@@ -15,6 +15,7 @@ import {
     type StakeProgramData,
     type UpgradeableLoaderAccountData,
 } from '@providers/accounts';
+import { BRAND } from '@shared/lib/brand';
 import type { ParsedAddressLookupTableAccount } from '@validators/accounts/address-lookup-table';
 import type { NonceAccount } from '@validators/accounts/nonce';
 import { MintAccountInfo, MultisigAccountInfo, TokenAccountInfo } from '@validators/accounts/token';
@@ -39,7 +40,7 @@ export function TokenAccountSection({ info }: { info: TokenAccountInfo }) {
             <DetailRow label="Status">
                 <StatusBadge status={info.state} />
             </DetailRow>
-            {info.isNative && <DetailRow label="Native Wrapped SOL">Yes</DetailRow>}
+            {info.isNative && <DetailRow label={`Native Wrapped ${BRAND.tokenSymbol}`}>Yes</DetailRow>}
             {info.rentExemptReserve && (
                 <DetailRow label="Rent-Exempt Reserve">
                     <SolBalance lamports={info.rentExemptReserve.amount} />

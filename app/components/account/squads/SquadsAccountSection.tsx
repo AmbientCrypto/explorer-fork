@@ -3,6 +3,7 @@ import { SolBalance } from '@components/common/SolBalance';
 import { useSquadsMultisigAddresses } from '@entities/squads-multisig';
 import type { SquadsAccountType } from '@explorer/decoder-squads/detection';
 import type { Account } from '@providers/accounts';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import Link from 'next/link';
 import { Search } from 'react-feather';
 
@@ -21,7 +22,11 @@ export function SquadsAccountSection({ account, accountType }: { account: Accoun
 
     const rows: KeyValueRow[] = [
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
-        { label: 'Balance (SOL)', value: <SolBalance lamports={account.lamports} />, valueClassName: 'uppercase' },
+        {
+            label: formatNativeUnitLabel('Balance'),
+            value: <SolBalance lamports={account.lamports} />,
+            valueClassName: 'uppercase',
+        },
         { label: 'Owner', value: <Address pubkey={account.owner} link /> },
         ...(multisigAddresses
             ? [

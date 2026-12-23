@@ -80,7 +80,7 @@ function openCastawayUrl(): URL {
     fireEvent.click(screen.getByRole('button', { name: 'Download' }));
     fireEvent.click(screen.getByRole('button', { name: 'Generate SDK' }));
 
-    expect(screen.getByText('Leaving Solana Explorer')).toBeInTheDocument();
+    expect(screen.getByText('Leaving Ambient Explorer')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(windowOpenSpy).toHaveBeenCalledTimes(1);
@@ -315,7 +315,7 @@ describe('IdlCard', () => {
         fireEvent.click(await screen.findByRole('button', { name: /MCP & API/i }));
 
         // The interstitial names the destination and shows the full URL before anything opens.
-        expect(screen.getByText('Leaving Solana Explorer')).toBeInTheDocument();
+        expect(screen.getByText('Leaving Ambient Explorer')).toBeInTheDocument();
         expect(screen.getByText(/going to Orquestra/)).toBeInTheDocument();
         expect(windowOpenSpy).not.toHaveBeenCalled();
 
@@ -339,7 +339,7 @@ describe('IdlCard', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         await waitFor(() => {
-            expect(screen.queryByText('Leaving Solana Explorer')).not.toBeInTheDocument();
+            expect(screen.queryByText('Leaving Ambient Explorer')).not.toBeInTheDocument();
         });
         expect(windowOpenSpy).not.toHaveBeenCalled();
         windowOpenSpy.mockRestore();

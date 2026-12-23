@@ -45,7 +45,7 @@ describe('SummaryCard SIMD-0553 fee projection', () => {
 
         // Requested cost 1,481 - 150 + 1,000 = 2,331. Terminal rate: 2,500 + ceil(2331/2) = 3,666
         // lamports, against the 5,000 the transaction actually paid.
-        expect(await screen.findByText('◎0.000003666')).toBeInTheDocument();
+        expect(await screen.findByText('0.000003666 AMB')).toBeInTheDocument();
     });
 
     it('should charge a loose compute budget on what it requested, not what it used', async () => {
@@ -56,8 +56,8 @@ describe('SummaryCard SIMD-0553 fee projection', () => {
         // Same transfer, same 1,481 executed cost, but 200,000 units requested: 201,331 requested
         // cost, so 2,500 + ceil(201331/2) = 103,166 lamports at the terminal rate. Projecting off
         // the executed cost instead would have shown ◎0.000003241 here.
-        expect(await screen.findByText('◎0.000103166')).toBeInTheDocument();
-        expect(screen.queryByText('◎0.000003241')).not.toBeInTheDocument();
+        expect(await screen.findByText('0.000103166 AMB')).toBeInTheDocument();
+        expect(screen.queryByText('0.000003241 AMB')).not.toBeInTheDocument();
     });
 
     it('should project a v1 transaction that declares no limit on its executed cost', async () => {
@@ -65,7 +65,7 @@ describe('SummaryCard SIMD-0553 fee projection', () => {
 
         renderSummaryCard({ parsed: MOCK_PARSED_V1_NO_LIMIT_TX, raw: MOCK_RAW_V1_NO_LIMIT_TX });
 
-        expect(await screen.findByText('◎0.000003166')).toBeInTheDocument();
+        expect(await screen.findByText('0.000003166 AMB')).toBeInTheDocument();
     });
 
     it('should add the priority fee a legacy transaction paid to the 1/2 rate projection', async () => {
@@ -73,6 +73,6 @@ describe('SummaryCard SIMD-0553 fee projection', () => {
 
         renderSummaryCard({ parsed: MOCK_PARSED_PRIORITY_FEE_TX, raw: MOCK_RAW_TIGHT_BUDGET_TX });
 
-        expect(await screen.findByText('◎0.000013666')).toBeInTheDocument();
+        expect(await screen.findByText('0.000013666 AMB')).toBeInTheDocument();
     });
 });

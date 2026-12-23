@@ -159,17 +159,17 @@ describe('TransactionInspectorPage with Squads Transaction', () => {
         renderWithContext();
 
         await waitFor(() => {
-            expect(readCell('Transfer Amount (SOL)')).toMatch('0.000000001');
+            expect(readCell('Transfer Amount (AMB)')).toMatch('0.000000001');
         });
         // A click before the Account List's mount-time fetches settle lands their updates outside act.
         await waitFor(() => expect(screen.queryByText('Loading')).not.toBeInTheDocument());
         await userEvent.click(screen.getByRole('button', { name: 'Raw' }));
-        expect(readCell('Transfer Amount (SOL)')).toBe('');
+        expect(readCell('Transfer Amount (AMB)')).toBe('');
 
         await userEvent.click(screen.getByRole('button', { name: '2' }));
 
         await waitFor(() => {
-            expect(readCell('Transfer Amount (SOL)')).toMatch('0.005');
+            expect(readCell('Transfer Amount (AMB)')).toMatch('0.005');
         });
     });
 });
@@ -245,7 +245,7 @@ describe('TransactionInspectorPage with a ?message= param', () => {
         });
         expect(readCell('From Address')).toMatch(/paykgcZ547qCd1sm3kBn83t9Fnr2hxM6anLBXhV7Fhn/);
         expect(readCell('New Address')).toMatch(/recvKuUhe9nsQ4QzrW68rTnzFT2S2dGmBKFNRfQB4Lp/);
-        expect(readCell('Transfer Amount (SOL)')).toMatch(/0.001/);
+        expect(readCell('Transfer Amount (AMB)')).toMatch(/0.001/);
         expect(readCell('Allocated Data Size')).toMatch(/100 byte\(s\)/);
         expect(readCell('Assigned Program Id')).toMatch(/Associated Token Program/);
     });

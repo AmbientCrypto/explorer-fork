@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { getTxOgImageUrl, getTxOpenGraph } from '../get-tx-open-graph';
 
 const SIGNATURE = gen.signature(1);
-const BASE_URL = 'https://explorer.solana.com';
+const BASE_URL = 'https://explorer.ambient.xyz';
 
 describe('getTxOpenGraph', () => {
     it('should set type and url, the two tags whose absence stops Slack unfurling', () => {

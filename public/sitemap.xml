@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://explorer.solana.com/default-sitemap.xml</loc>
+    <loc>https://explorer.ambient.xyz/default-sitemap.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://explorer.solana.com/accounts-sitemap.xml</loc>
+    <loc>https://explorer.ambient.xyz/accounts-sitemap.xml</loc>
   </sitemap>
 </sitemapindex>

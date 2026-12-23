@@ -1,5 +1,6 @@
 import { Epoch } from '@components/common/Epoch';
 import { SolBalance } from '@components/common/SolBalance';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import type { StakeHistoryEntry, SysvarStakeHistoryAccount } from '@validators/accounts/sysvar';
 
 import { GridTableCard, type GridTableColumn } from '@/app/shared/ui/grid-table';
@@ -12,17 +13,17 @@ const COLUMNS: ReadonlyArray<GridTableColumn<StakeHistoryEntry>> = [
     },
     {
         cell: { font: 'mono' },
-        header: 'Effective (SOL)',
+        header: formatNativeUnitLabel('Effective'),
         render: entry => <SolBalance lamports={entry.stakeHistory.effective} />,
     },
     {
         cell: { font: 'mono' },
-        header: 'Activating (SOL)',
+        header: formatNativeUnitLabel('Activating'),
         render: entry => <SolBalance lamports={entry.stakeHistory.activating} />,
     },
     {
         cell: { font: 'mono' },
-        header: 'Deactivating (SOL)',
+        header: formatNativeUnitLabel('Deactivating'),
         render: entry => <SolBalance lamports={entry.stakeHistory.deactivating} />,
     },
 ];
