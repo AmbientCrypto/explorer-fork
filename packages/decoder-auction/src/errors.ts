@@ -1,0 +1,163 @@
+export interface AuctionProgramErrorInfo {
+    code: number;
+    message: string;
+    name: string;
+}
+
+// Derived directly from src/idl/ambient-auction-v2.json; unit tests assert zero drift against the Codama IDL.
+export const AUCTION_PROGRAM_ERRORS: Readonly<Record<number, AuctionProgramErrorInfo>> = {
+    0: { code: 0, message: 'Unknown auction error', name: 'Unknown' },
+    1: { code: 1, message: 'Auction state is invalid for this operation', name: 'UnexpectedState' },
+    10: { code: 10, message: 'Account pubkey is invalid', name: 'InvalidAccountId' },
+    11: { code: 11, message: 'Auction account does not match request', name: 'IncorrectAuction' },
+    12: { code: 12, message: 'Auction status is invalid for this instruction', name: 'InvalidAuctionStatus' },
+    13: { code: 13, message: 'Auction has expired', name: 'AuctionIsExpired' },
+    14: { code: 14, message: 'Request account is invalid', name: 'InvalidRequestId' },
+    15: { code: 15, message: 'Open bundle escrow v2 arguments are invalid', name: 'InvalidOpenBundleEscrowV2Args' },
+    16: { code: 16, message: 'Request bundle state is invalid', name: 'InvalidRequestBundleState' },
+    17: { code: 17, message: 'Failed to append job request to bundle', name: 'UnableToAddNewJobReqToBundle' },
+    18: { code: 18, message: 'Bundle already has the maximum number of jobs', name: 'TooManyJobsInBundle' },
+    19: { code: 19, message: 'Failed to decode request bundle', name: 'DecodeRequestBundleFailed' },
+    2: { code: 2, message: 'Request state is invalid for this operation', name: 'UnexpectedRequestState' },
+    20: { code: 20, message: 'Child bundle pubkey is incorrect', name: 'IncorrectChildBundlePubkey' },
+    21: { code: 21, message: 'Child auction pubkey is incorrect', name: 'IncorrectChildAuctionPubkey' },
+    22: { code: 22, message: 'Bundle status is invalid for this instruction', name: 'InvalidBundleStatus' },
+    23: { code: 23, message: 'Bundle has not expired', name: 'BundleNotExpired' },
+    24: { code: 24, message: 'Child request bundle state is invalid', name: 'InvalidChildRequestBundleState' },
+    25: { code: 25, message: 'Verifier is not assigned to this bundle', name: 'VerifierNotAssigned' },
+    26: { code: 26, message: 'No bids were found', name: 'NoBidsFound' },
+    27: {
+        code: 27,
+        message: 'Not enough bundle auction accounts were provided',
+        name: 'NotEnoughBundleAuctionAccounts',
+    },
+    28: { code: 28, message: 'No supplied bundle can accept the request', name: 'FailedToFindAValidBundle' },
+    29: { code: 29, message: 'Bundle is not auctioned', name: 'BundleNotAuctioned' },
+    3: { code: 3, message: 'Bid state is invalid for this operation', name: 'UnexpectedBidState' },
+    30: { code: 30, message: 'Bundle registry is invalid', name: 'InvalidRegistry' },
+    31: { code: 31, message: 'Metadata account is invalid', name: 'InvalidMetadata' },
+    32: { code: 32, message: 'Latest bundle cannot be canceled', name: 'LatestBundleCanceled' },
+    33: { code: 33, message: 'Not enough accounts were provided', name: 'NotEnoughAccounts' },
+    34: { code: 34, message: 'Config account data is invalid', name: 'InvalidConfigData' },
+    35: { code: 35, message: 'Config account owner is invalid', name: 'IllegalConfigOwner' },
+    36: { code: 36, message: 'Job verification state is invalid', name: 'InvalidJobVerificationState' },
+    37: { code: 37, message: 'Token range is already verified', name: 'AlreadyVerified' },
+    38: { code: 38, message: 'Bundle escrow v2 state is invalid', name: 'InvalidBundleEscrowV2State' },
+    39: {
+        code: 39,
+        message: 'Bundle escrow v2 status is invalid for this instruction',
+        name: 'InvalidBundleEscrowV2Status',
+    },
+    4: { code: 4, message: 'Auction has not expired', name: 'AuctionNotExpired' },
+    40: { code: 40, message: 'Coordinator does not match bundle escrow', name: 'InvalidCoordinator' },
+    41: { code: 41, message: 'Vote account does not match the expected node identity', name: 'InvalidVoteAccount' },
+    42: { code: 42, message: 'Winner cannot be selected as a verifier', name: 'WinnerCannotBeVerifier' },
+    43: { code: 43, message: 'Verifier quorum is invalid', name: 'InvalidVerifierQuorum' },
+    44: { code: 44, message: 'Ed25519 verification instruction is invalid', name: 'InvalidEd25519Instruction' },
+    45: { code: 45, message: 'Reward has already been claimed', name: 'RewardAlreadyClaimed' },
+    46: { code: 46, message: 'Bundle escrow v2 result has not been posted', name: 'ResultNotPosted' },
+    47: { code: 47, message: 'Bundle escrow v2 settlement has not been committed', name: 'SettlementNotCommitted' },
+    48: { code: 48, message: 'Bundle escrow v2 deadline has not been reached', name: 'DeadlineNotReached' },
+    49: { code: 49, message: 'Bundle escrow v2 claim window is still open', name: 'ClaimWindowStillOpen' },
+    5: { code: 5, message: 'Auction balance is incorrect', name: 'IncorrectBalance' },
+    50: {
+        code: 50,
+        message: 'Accepted output tokens exceed posted output tokens',
+        name: 'AcceptedOutputExceedsPosted',
+    },
+    51: { code: 51, message: 'Posted output tokens exceed the allowed maximum', name: 'PostedOutputExceedsMax' },
+    52: { code: 52, message: 'Authority is not allowed to post this result', name: 'UnauthorizedResultPoster' },
+    53: { code: 53, message: 'Escrow balance is insufficient for payout', name: 'InsufficientEscrowBalance' },
+    54: { code: 54, message: 'Bundle verifier page v2 state is invalid', name: 'InvalidBundleVerifierPageV2State' },
+    55: { code: 55, message: 'Config policy v2 account data is invalid', name: 'InvalidConfigPolicyV2Data' },
+    56: { code: 56, message: 'Config policy v2 account owner is invalid', name: 'IllegalConfigPolicyV2Owner' },
+    57: {
+        code: 57,
+        message: 'Authority is not allowed to update config policy v2',
+        name: 'UnauthorizedConfigPolicyAuthority',
+    },
+    58: {
+        code: 58,
+        message: 'Configured account layout version is invalid or unsupported',
+        name: 'InvalidAccountLayoutVersion',
+    },
+    59: {
+        code: 59,
+        message: 'Authority is not allowed to use this account layout version',
+        name: 'UnauthorizedAccountLayoutVersion',
+    },
+    6: { code: 6, message: 'Account balance must be zero to close', name: 'NonZeroBalance' },
+    60: { code: 60, message: 'Verifier count is invalid', name: 'InvalidVerifierCount' },
+    61: { code: 61, message: 'Tier config is invalid', name: 'InvalidTierConfig' },
+    62: { code: 62, message: 'Settlement deadline has passed', name: 'SettlementDeadlinePassed' },
+    63: { code: 63, message: 'Auction credits exceed the configured maximum', name: 'AuctionCreditsExceedMax' },
+    64: { code: 64, message: 'Config policy v2 init arguments are invalid', name: 'InvalidConfigPolicyV2Args' },
+    65: { code: 65, message: 'Auction settlement v2 arguments are invalid', name: 'InvalidSettlementV2Args' },
+    66: { code: 66, message: 'Result deadline has passed', name: 'ResultDeadlinePassed' },
+    67: { code: 67, message: 'Verification deadline has passed', name: 'VerificationDeadlinePassed' },
+    68: { code: 68, message: 'Claim deadline has passed', name: 'ClaimDeadlinePassed' },
+    69: { code: 69, message: 'Winner node account does not match bundle escrow', name: 'InvalidWinnerNode' },
+    7: { code: 7, message: 'Solana RPC request failed', name: 'SolanaRpc' },
+    70: { code: 70, message: 'Refund recipient account does not match bundle escrow', name: 'InvalidRefundRecipient' },
+    71: { code: 71, message: 'Bundle verifier page v2 input is invalid', name: 'InvalidVerifierPageV2Input' },
+    72: { code: 72, message: 'Verifier reward data is invalid', name: 'InvalidVerifierRewardV2' },
+    73: { code: 73, message: 'Verification verdict is invalid', name: 'InvalidVerificationVerdict' },
+    74: { code: 74, message: 'Posted result data is invalid', name: 'InvalidPostedResultV2' },
+    75: { code: 75, message: 'Page-backed verification summary is invalid', name: 'InvalidVerifierPagesSummary' },
+    76: {
+        code: 76,
+        message: 'Bundle verification dispute v2 state is invalid',
+        name: 'InvalidBundleVerificationDisputeV2State',
+    },
+    77: {
+        code: 77,
+        message: 'Bundle verification dispute v2 kind is invalid',
+        name: 'InvalidBundleVerificationDisputeV2Kind',
+    },
+    78: { code: 78, message: 'Verification dispute window is not open', name: 'VerificationDisputeWindowClosed' },
+    79: { code: 79, message: 'Verifier selection is pending', name: 'VerifierSelectionPending' },
+    8: { code: 8, message: 'Account was not found', name: 'AccountNotFound' },
+    80: { code: 80, message: 'Verifier selection account list is invalid', name: 'InvalidVerifierSelectionAccounts' },
+    81: { code: 81, message: 'Insufficient eligible verifiers', name: 'InsufficientEligibleVerifiers' },
+    82: { code: 82, message: 'Exact-replay policy is invalid', name: 'InvalidReplayPolicy' },
+    83: { code: 83, message: 'Replay anchor is invalid', name: 'InvalidReplayAnchor' },
+    84: { code: 84, message: 'Replay anchor must follow the latest anchored span', name: 'ReplayAnchorOutOfOrder' },
+    9: { code: 9, message: 'Internal auction bug encountered', name: 'Bug' },
+    9000: {
+        code: 9000,
+        message: 'Account status does not match the expected status',
+        name: 'PostconditionStatusTransition',
+    },
+    9001: { code: 9001, message: 'Account owner, size, or data layout is invalid', name: 'PostconditionAccountShape' },
+    9002: { code: 9002, message: 'Lamport balance changed by an unexpected amount', name: 'PostconditionLamportDelta' },
+    9003: { code: 9003, message: 'Account balance is below the required minimum', name: 'PostconditionRentFloor' },
+    9004: {
+        code: 9004,
+        message: 'Escrow cannot cover rent and outstanding payouts',
+        name: 'PostconditionEscrowSolvency',
+    },
+    9005: {
+        code: 9005,
+        message: 'Account data does not record the expected result',
+        name: 'PostconditionRecordedEffect',
+    },
+    9006: {
+        code: 9006,
+        message: 'Token mint or account does not match the expected result',
+        name: 'PostconditionTokenDelta',
+    },
+    9007: {
+        code: 9007,
+        message: 'Instruction did not create or close the account as expected',
+        name: 'PostconditionAccountLifecycle',
+    },
+};
+
+export function decodeAuctionProgramError(code: number): AuctionProgramErrorInfo | undefined {
+    if (!Number.isInteger(code) || code < 0) {
+        return undefined;
+    }
+    return Object.prototype.hasOwnProperty.call(AUCTION_PROGRAM_ERRORS, code)
+        ? AUCTION_PROGRAM_ERRORS[code]
+        : undefined;
+}

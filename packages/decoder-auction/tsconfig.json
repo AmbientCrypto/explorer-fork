@@ -1,0 +1,15 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "module": "esnext",
+        "resolveJsonModule": true,
+        "declaration": true,
+        "isolatedDeclarations": true,
+        "declarationMap": true,
+        "sourceMap": true,
+        "outDir": "dist",
+        "rootDir": "src"
+    },
+    "include": ["src", "src/idl/*.json"],
+    "exclude": ["node_modules", "dist"]
+}
