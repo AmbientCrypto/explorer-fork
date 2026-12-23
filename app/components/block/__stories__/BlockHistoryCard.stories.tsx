@@ -1,24 +1,71 @@
-import type { VersionedBlockResponse } from '@solana/web3.js';
-import { nextjsParameters, withCluster } from '@storybook-config/decorators';
+import { makeBlock, makeBlockTransaction } from '@entities/block-data/__fixtures__/block-builders';
+import { address, lamports } from '@solana/kit';
+import { withCluster } from '@storybook-config/decorators';
 import type { Meta, StoryObj } from '@storybook-config/types';
 
 import { BlockHistoryCard } from '../BlockHistoryCard';
 
-// Real block decoding requires a fully-formed VersionedBlockResponse with compiled instructions,
-// account keys, and meta — heavy fixture work. Empty-transactions case exercises the
-// "no transactions" ErrorCard fallback and is the natural prop-driven story for this card.
-const emptyBlock = {
-    blockTime: null,
-    blockhash: 'GnPnX9Y6w6vYi3iWQGfh',
-    parentSlot: 0,
-    previousBlockhash: 'GnPnX9Y6w6vYi3iWQGfh',
-    transactions: [],
-} as unknown as VersionedBlockResponse;
+// Programs the synthetic transactions invoke.
+// Vote is last so it can be added only as a secondary program, never alone.
+// Otherwise the card's default "All Except Votes" filter would hide those rows.
+const PROGRAM_IDS = [
+    '11111111111111111111111111111111',
+    'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+    'Stake11111111111111111111111111111111111111',
+    'Vote111111111111111111111111111111111111111',
+];
+const VOTE_INDEX = 3;
+
+// Standard-shaped program logs so `parseProgramLogs` can extract compute units. Each invocation emits the
+// runtime's invoke / consumed / success triplet; the consumed amount varies per program and position so
+// per-row Compute totals differ. A failed tx ends its last instruction with an error line instead of
+// success. Only when *every* rendered tx yields compute units does the optional Compute column appear.
+function logsForTx(programIdxs: number[], failed: boolean): string[] {
+    const logs: string[] = [];
+    programIdxs.forEach((idx, n) => {
+        const id = PROGRAM_IDS[idx];
+        const consumed = 450 + (((idx + 1) * (n + 1) * 175) % 4_000);
+        const isLast = n === programIdxs.length - 1;
+        logs.push(`Program ${id} invoke [1]`);
+        logs.push(`Program ${id} consumed ${consumed} of 200000 compute units`);
+        logs.push(failed && isLast ? `Program ${id} failed: custom program error: 0x1` : `Program ${id} success`);
+    });
+    return logs;
+}
+
+function blockWithTransactions(txCount: number) {
+    const keys = PROGRAM_IDS.map(address);
+    return makeBlock(
+        Array.from({ length: txCount }, (_, k) => {
+            const failed = k % 4 === 0;
+            const primary = k % VOTE_INDEX;
+            const primaryCount = 1 + (k % 12);
+            const programIdxs = [
+                ...Array.from({ length: primaryCount }, () => primary),
+                ...(k % 2 === 0 ? [VOTE_INDEX] : []),
+            ];
+            return makeBlockTransaction({
+                index: k,
+                message: {
+                    instructions: programIdxs.map(idx => ({ data: new Uint8Array(), programAddressIndex: idx })),
+                    staticAccounts: keys,
+                    version: 'legacy',
+                },
+                meta: {
+                    costUnits: BigInt(1_000 + (k % 7) * 350),
+                    err: failed ? { InstructionError: [0, { Custom: 1 }] } : null,
+                    fee: lamports(5_000n),
+                    innerInstructions: [],
+                    logMessages: logsForTx(programIdxs, failed),
+                },
+            });
+        }),
+    );
+}
 
 const meta = {
     component: BlockHistoryCard,
     decorators: [withCluster],
-    parameters: nextjsParameters,
     tags: ['autodocs', 'test'],
     title: 'Components/Block/BlockHistoryCard',
 } satisfies Meta<typeof BlockHistoryCard>;
@@ -26,6 +73,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// A handful of transactions — a mix of Success / Failed rows and invoked programs.
+export const WithTransactions: Story = {
+    args: { block: blockWithTransactions(8), epoch: 500n },
+};
+
+// More than one page (PAGE_SIZE = 25) so the "Load More" footer shows.
+export const ManyTransactions: Story = {
+    args: { block: blockWithTransactions(30), epoch: 500n },
+};
+
+// No transactions → the "This block has no transactions" ErrorCard fallback.
 export const EmptyBlock: Story = {
-    args: { block: emptyBlock, epoch: 500n },
+    args: { block: makeBlock([]), epoch: 500n },
 };

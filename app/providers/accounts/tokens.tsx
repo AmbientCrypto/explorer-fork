@@ -1,25 +1,26 @@
 'use client';
 
-import { useAccountInfo, useFetchAccountInfo } from '@providers/accounts';
+import { getRpc } from '@entities/cluster';
+import { useAccountInfo, useFetchAccountInfo, useMintAccountInfo } from '@providers/accounts';
 import * as Cache from '@providers/cache';
 import { ActionType, FetchStatus } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
-import { Connection, PublicKey } from '@solana/web3.js';
+import { getOwn } from '@shared/lib/object';
+import { PublicKey } from '@solana/web3.js';
 import { Cluster } from '@utils/cluster';
 import { TokenAccountInfo } from '@validators/accounts/token';
+import { FEE_AMOUNT_KEYS } from '@validators/accounts/token-extension';
 import React from 'react';
 import { create } from 'superstruct';
 
+import { withNumbersInsteadOfBigInts } from '@/app/shared/lib/bigint-to-number';
 import { Logger } from '@/app/shared/lib/logger';
-import { getCurrentTokenScaledUiAmountMultiplier, getTokenInfos } from '@/app/utils/token-info';
-import { MintAccountInfo } from '@/app/validators/accounts/token';
+import { toKitAddress, toLegacyPublicKey } from '@/app/shared/lib/web3js-compat';
+import { getCurrentTokenScaledUiAmountMultiplier } from '@/app/utils/token-extension';
 
 export type TokenInfoWithPubkey = {
     info: TokenAccountInfo;
     pubkey: PublicKey;
-    logoURI?: string;
-    symbol?: string;
-    name?: string;
 };
 
 interface AccountTokens {
@@ -66,51 +67,30 @@ async function fetchAccountTokens(dispatch: Dispatch, pubkey: PublicKey, cluster
     let status;
     let data;
     try {
-        const { value: tokenAccounts } = await new Connection(url, 'processed').getParsedTokenAccountsByOwner(pubkey, {
-            programId: TOKEN_PROGRAM_ID,
-        });
-        const { value: token2022Accounts } = await new Connection(url, 'processed').getParsedTokenAccountsByOwner(
-            pubkey,
-            {
-                programId: TOKEN_2022_PROGRAM_ID,
-            },
-        );
+        const rpc = getRpc(url);
+        const owner = toKitAddress(pubkey);
+        const fetchByProgram = (programId: PublicKey) =>
+            rpc
+                .getTokenAccountsByOwner(
+                    owner,
+                    { programId: toKitAddress(programId) },
+                    { commitment: 'processed', encoding: 'jsonParsed' },
+                )
+                .send();
 
-        const tokens: TokenInfoWithPubkey[] = tokenAccounts
-            .concat(token2022Accounts)
-            .slice(0, 101)
-            .map(accountInfo => {
-                const parsedInfo = accountInfo.account.data.parsed.info;
-                const info = create(parsedInfo, TokenAccountInfo);
-                return { info, pubkey: accountInfo.pubkey };
-            });
+        const [{ value: tokenAccounts }, { value: token2022Accounts }] = await Promise.all([
+            fetchByProgram(TOKEN_PROGRAM_ID),
+            fetchByProgram(TOKEN_2022_PROGRAM_ID),
+        ]);
 
-        // Fetch symbols and logos for tokens
-        const tokenMintInfos = await getTokenInfos(
-            tokens.map(t => t.info.mint),
-            cluster,
-            url,
-        );
-        if (tokenMintInfos) {
-            const mappedTokenInfos = Object.fromEntries(
-                tokenMintInfos.map(t => [
-                    t.address,
-                    {
-                        logoURI: t.logoURI,
-                        name: t.name,
-                        symbol: t.symbol,
-                    },
-                ]),
+        // Raw holdings only, uncapped. Consumers resolve symbol/logo/name themselves.
+        const tokens: TokenInfoWithPubkey[] = [...tokenAccounts, ...token2022Accounts].map(accountInfo => {
+            const info = create(
+                withNumbersInsteadOfBigInts(accountInfo.account.data.parsed.info, { exceptKeys: FEE_AMOUNT_KEYS }),
+                TokenAccountInfo,
             );
-            tokens.forEach(t => {
-                const tokenInfo = mappedTokenInfos[t.info.mint.toString()];
-                if (tokenInfo) {
-                    t.logoURI = tokenInfo.logoURI ?? undefined;
-                    t.symbol = tokenInfo.symbol;
-                    t.name = tokenInfo.name;
-                }
-            });
-        }
+            return { info, pubkey: toLegacyPublicKey(accountInfo.pubkey) };
+        });
 
         data = {
             tokens,
@@ -118,7 +98,7 @@ async function fetchAccountTokens(dispatch: Dispatch, pubkey: PublicKey, cluster
         status = FetchStatus.Fetched;
     } catch (error) {
         if (cluster !== Cluster.Custom) {
-            Logger.error(error, { url });
+            Logger.error(new Error('Failed to fetch token accounts', { cause: error }), { url });
         }
         status = FetchStatus.FetchFailed;
     }
@@ -132,7 +112,7 @@ export function useAccountOwnedTokens(address: string): Cache.CacheEntry<Account
         throw new Error(`useAccountOwnedTokens must be used within a AccountsProvider`);
     }
 
-    return context.entries[address];
+    return getOwn(context.entries, address);
 }
 
 export function useFetchAccountOwnedTokens() {
@@ -150,8 +130,12 @@ export function useFetchAccountOwnedTokens() {
     );
 }
 
-export function useScaledUiAmountForMint(address: string | undefined, rawAmount: string): [string, string] {
+export type ScaledUiAmountMultiplier =
+    { multiplier: string | undefined; status: 'known' } | { status: 'loading' } | { status: 'unknown' };
+
+export function useScaledUiAmountMultiplier(address: string | undefined): ScaledUiAmountMultiplier {
     const mint = useAccountInfo(address);
+    const mintInfo = useMintAccountInfo(address);
     const refresh = useFetchAccountInfo();
 
     React.useEffect(() => {
@@ -160,17 +144,16 @@ export function useScaledUiAmountForMint(address: string | undefined, rawAmount:
         }
     }, [address, refresh, mint]);
 
-    if (!mint) {
-        return [rawAmount, '1'];
+    if (mintInfo) {
+        return { multiplier: getCurrentTokenScaledUiAmountMultiplier(mintInfo.extensions), status: 'known' };
     }
-
-    const infoParsed = mint?.data?.data.parsed;
-    const mintInfo = infoParsed && create(infoParsed?.parsed.info, MintAccountInfo);
-    const scaledUiAmountMultiplier = getCurrentTokenScaledUiAmountMultiplier(mintInfo?.extensions);
-
-    if (scaledUiAmountMultiplier === '1') {
-        return [rawAmount, '1'];
+    if (!mint || mint.status === FetchStatus.Fetching) {
+        return { status: 'loading' };
     }
+    return { status: 'unknown' };
+}
 
-    return [(Number(rawAmount) * Number(scaledUiAmountMultiplier)).toString(), scaledUiAmountMultiplier];
+// An amount stays raw when the multiplier is not known.
+export function getAmountMultiplier(scaledUiAmountMultiplier: ScaledUiAmountMultiplier): string | undefined {
+    return scaledUiAmountMultiplier.status === 'known' ? scaledUiAmountMultiplier.multiplier : undefined;
 }

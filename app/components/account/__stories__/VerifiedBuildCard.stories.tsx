@@ -1,4 +1,5 @@
-import { nextjsParameters, withClusterAndAccounts, withTokenInfoBatch } from '@storybook-config/decorators';
+import { makeProgramAccountData, makeProgramDataInfo } from '@entities/account/__fixtures__/account';
+import { withClusterAndAccounts } from '@storybook-config/decorators';
 import type { Meta, StoryObj } from '@storybook-config/types';
 
 import type { OsecRegistryInfo } from '@/app/utils/verified-builds';
@@ -10,13 +11,7 @@ import { BaseVerifiedBuildCard } from '../VerifiedBuildCard';
 // calls useVerifiedProgram (verify.osec.io + RPC PDA fetch); Base takes the resolved data as
 // props so stories can drive every variant without mocking the network or the SWR cache.
 
-const PROGRAM_DATA = {
-    programData: {
-        authority: '5vJwnLeyjV8uNJSp1zn7VLW8GwiQbcsQbGaVSwRmkE4r',
-        data: ['', 'base64'],
-        slot: 0,
-    },
-} as any;
+const PROGRAM_DATA = makeProgramAccountData(makeProgramDataInfo());
 
 const VERIFIED_FIXTURE: OsecRegistryInfo = {
     executable_hash: '0000000000000000000000000000000000000000000000000000000000000000',
@@ -30,6 +25,13 @@ const VERIFIED_FIXTURE: OsecRegistryInfo = {
     verification_status: VerificationStatus.Verified,
     verify_command:
         'solana-verify verify-from-repo -um --program-id TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA https://github.com/example/verified-program --commit-hash abc1234',
+};
+
+// A verified program whose on-chain Otter Verify PDA couldn't be resolved still renders as
+// verified, falling back to the OSEC-reported repo URL and a placeholder verify command.
+const VERIFIED_WITHOUT_PDA_FIXTURE: OsecRegistryInfo = {
+    ...VERIFIED_FIXTURE,
+    verify_command: 'Program does not have a verify PDA uploaded.',
 };
 
 const NOT_VERIFIED_FIXTURE: OsecRegistryInfo = {
@@ -49,8 +51,7 @@ const PDA_UPLOADED_FIXTURE: OsecRegistryInfo = {
 
 const meta = {
     component: BaseVerifiedBuildCard,
-    decorators: [withClusterAndAccounts, withTokenInfoBatch],
-    parameters: nextjsParameters,
+    decorators: [withClusterAndAccounts],
     tags: ['autodocs', 'test'],
     title: 'Components/Account/VerifiedBuildCard',
 } satisfies Meta<typeof BaseVerifiedBuildCard>;
@@ -87,6 +88,14 @@ export const Verified: Story = {
         data: PROGRAM_DATA,
         isLoading: false,
         registryInfo: VERIFIED_FIXTURE,
+    },
+};
+
+export const VerifiedWithoutPda: Story = {
+    args: {
+        data: PROGRAM_DATA,
+        isLoading: false,
+        registryInfo: VERIFIED_WITHOUT_PDA_FIXTURE,
     },
 };
 

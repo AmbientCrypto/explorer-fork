@@ -1,45 +1,44 @@
 import { Address } from '@components/common/Address';
 import { AuctionJobId } from '@components/common/AuctionJobId';
 import { VerifierBitmap } from '@components/common/VerifierBitmap';
-import { InstructionDetailsProps } from '@features/transaction/ui/InstructionsSection';
+import {
+    InstructionCardView,
+    type InstructionNode,
+    ProgramField,
+    UnknownDetailsCard,
+} from '@entities/instruction-card';
 import { PublicKey } from '@solana/web3.js';
 import { camelToTitleCase, snakeToTitleCase } from '@utils/index';
 import { ParsedInfo } from '@validators/index';
 import React from 'react';
 import { create } from 'superstruct';
 
-import { InstructionCard } from '../InstructionCard';
-import { UnknownDetailsCard } from '../UnknownDetailsCard';
+import { BaseTable } from '@/app/shared/ui/Table';
 
-type AuctionDetailsProps = InstructionDetailsProps & {
-    InstructionCardComponent?: React.FC<Parameters<typeof InstructionCard>[0]>;
+type AuctionDetailsProps = {
+    node: InstructionNode;
+    parsed: unknown;
 };
 
-export function AuctionDetailsCard(props: AuctionDetailsProps) {
+export function AuctionDetailsCard({ node, parsed }: AuctionDetailsProps) {
     try {
-        const parsed = create(props.ix.parsed, ParsedInfo);
-        const Card = props.InstructionCardComponent ?? InstructionCard;
+        const parsedInfo = create(parsed, ParsedInfo);
         return (
-            <Card {...props} title={`Auction: ${snakeToTitleCase(parsed.type)}`}>
-                <tr>
-                    <td>Program</td>
-                    <td className="text-lg-end">
-                        <Address pubkey={props.ix.programId} alignRight link />
-                    </td>
-                </tr>
-                {Object.entries(parsed.info).map(([key, value]) => (
-                    <tr key={key}>
-                        <td>{snakeToTitleCase(key)}</td>
-                        <td className="text-lg-end">{renderValue(key, value)}</td>
-                    </tr>
+            <InstructionCardView node={node} title={`Auction: ${snakeToTitleCase(parsedInfo.type)}`}>
+                <ProgramField programId={node.programId} />
+                {Object.entries(parsedInfo.info).map(([key, value]) => (
+                    <BaseTable.Row key={key}>
+                        <BaseTable.Cell>{snakeToTitleCase(key)}</BaseTable.Cell>
+                        <BaseTable.Cell align="right">{renderValue(key, value)}</BaseTable.Cell>
+                    </BaseTable.Row>
                 ))}
-            </Card>
+            </InstructionCardView>
         );
     } catch {
         // Fall through to the generic parsed-instruction view.
     }
 
-    return <UnknownDetailsCard {...props} InstructionCardComponent={props.InstructionCardComponent} />;
+    return <UnknownDetailsCard node={node} />;
 }
 
 function renderValue(key: string, value: unknown): React.ReactNode {
@@ -110,11 +109,11 @@ function PageEntriesTable({ entries }: { entries: Record<string, unknown>[] }) {
             <tbody>
                 {entries.map((entry, index) => (
                     <tr key={index}>
-                        <td>{renderValue('job_id', entry.job_id)}</td>
-                        <td>{renderValue('posted_output_tokens', entry.posted_output_tokens)}</td>
-                        <td>{renderValue('accepted_output_tokens', entry.accepted_output_tokens)}</td>
-                        <td>{renderValue('verdict', entry.verdict)}</td>
-                        <td>{renderValue('verifier_claimed_bitmap', entry.verifier_claimed_bitmap)}</td>
+                        <td>{renderValue('job_id', entry['job_id'])}</td>
+                        <td>{renderValue('posted_output_tokens', entry['posted_output_tokens'])}</td>
+                        <td>{renderValue('accepted_output_tokens', entry['accepted_output_tokens'])}</td>
+                        <td>{renderValue('verdict', entry['verdict'])}</td>
+                        <td>{renderValue('verifier_claimed_bitmap', entry['verifier_claimed_bitmap'])}</td>
                     </tr>
                 ))}
             </tbody>
@@ -140,9 +139,9 @@ function TierConfigsTable({ configs }: { configs: Record<string, unknown>[] }) {
                 {configs.map((config, index) => (
                     <tr key={index}>
                         <td>{index}</td>
-                        <td>{renderValue('requests_per_bundle', config.requests_per_bundle)}</td>
-                        <td>{renderValue('max_context_length_tokens', config.max_context_length_tokens)}</td>
-                        <td>{renderValue('claim_window_slots', config.claim_window_slots)}</td>
+                        <td>{renderValue('requests_per_bundle', config['requests_per_bundle'])}</td>
+                        <td>{renderValue('max_context_length_tokens', config['max_context_length_tokens'])}</td>
+                        <td>{renderValue('claim_window_slots', config['claim_window_slots'])}</td>
                     </tr>
                 ))}
             </tbody>

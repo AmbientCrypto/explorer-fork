@@ -1,0 +1,140 @@
+// The right ("Logs") column of the inspector's Programs & Logs row: the Simulation control sits above
+// its own results (Logs, then CU profiling), so the simulation lives TOGETHER with the logs it produces
+// — mirroring the transaction details page's ProgramLogSection + CUProfilingSection sticky panel. Each
+// block keeps its own anchor id (`simulation` / `logs` / `cu-profiling`) for tab navigation. Simulation
+// state is owned by the page (LoadedView) and passed in, so this panel and the Account List's "Change"
+// column react to the same run.
+import { CollapsibleSection } from '@components/shared/ui/collapsible-section';
+import { cn } from '@components/shared/utils';
+import { ProgramLogs } from '@entities/program-logs';
+import React from 'react';
+
+import { Badge } from '@/app/components/shared/ui/badge';
+import type { SimulationState } from '@/app/features/instruction-simulation/model/use-simulation';
+import { useSimulationInstructionNames } from '@/app/features/instruction-simulation/model/use-simulation-instruction-names';
+import { useSimulationLogRows } from '@/app/features/instruction-simulation/model/use-simulation-log-rows';
+import { BaseSimulatorCUProfilingCard } from '@/app/features/instruction-simulation/ui/BaseSimulatorCUProfilingCard';
+import { LastSimulatedAt } from '@/app/features/instruction-simulation/ui/LastSimulatedAt';
+import { SIM_ZONE_STYLE } from '@/app/features/instruction-simulation/ui/sim-zone-style';
+import { SimulateButton } from '@/app/features/instruction-simulation/ui/SimulateButton';
+
+import { simulationFailureMessage } from './simulation-changes';
+
+function SimulatedTitle({ children }: { children: React.ReactNode }) {
+    return (
+        <span className="inline-flex items-center gap-1.5">
+            {children}
+            <Badge ui="dashkit" className="border-accent/50 border border-solid !text-[10px] text-accent">
+                Simulated
+            </Badge>
+        </span>
+    );
+}
+
+const OUTLINE_ONLY_CARD = 'rounded-lg border border-solid border-outer-space-800';
+
+const NO_LOGS_HINT = 'The simulation produced no logs.';
+
+// Empty state for a Logs / CU profiling card with no simulation logs to show: the card exists so its tab
+// has a scroll target. The Simulate button is revealed on hover/focus of the enclosing card (the `group`).
+function SimEmptyHint({ children, simulation }: { children: React.ReactNode; simulation: SimulationState }) {
+    return (
+        <div className="flex items-center justify-between gap-3 px-3 py-4 text-left text-sm text-outer-space-300">
+            <span>{children}</span>
+            <SimulateButton
+                simulation={simulation}
+                size="sm"
+                className="shrink-0 px-4 opacity-0 transition-opacity focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
+            />
+        </div>
+    );
+}
+
+export function InspectorSimulationPanel({ simulation }: { simulation: SimulationState }) {
+    const result = simulation.status === 'done' ? simulation.result : undefined;
+    const failureMessage = simulationFailureMessage(simulation);
+
+    const namedInstructions = useSimulationInstructionNames(result?.transaction);
+    const logRows = useSimulationLogRows(result, namedInstructions);
+
+    return (
+        <div className="flex flex-col space-y-9 lg:space-y-12">
+            {/* Simulation — the heading sits OUTSIDE the card; the guidance + Simulate button live INSIDE a
+                card carrying the green noise backing (SIM_ZONE_STYLE) and outer-space border.
+                `overflow-hidden` keeps the tiled noise and the full-bleed failure band within the rounded
+                corners. */}
+            <section id="simulation" aria-label="Simulation" className="flex flex-col gap-3">
+                <h2 className="m-0 text-lg font-normal text-white">Simulation</h2>
+                <div
+                    style={SIM_ZONE_STYLE}
+                    className="flex flex-col gap-3 overflow-hidden rounded-lg border border-solid border-outer-space-800 p-4 lg:p-6"
+                >
+                    {/* Guidance stays between the heading and the button at all times — it is not cleared
+                        once a simulation has run. */}
+                    <div className="m-0 space-y-1 text-sm text-outer-space-300">
+                        <p className="m-0">
+                            Simulation is free and will run this transaction against the latest confirmed ledger state.
+                        </p>
+                        <p className="m-0">
+                            No state changes will be persisted and all signature checks will be disabled.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <SimulateButton simulation={simulation} className="px-4" />
+                        <LastSimulatedAt simulation={simulation} />
+                    </div>
+                    {failureMessage && (
+                        // Full-bleed to the card edges (negative margins cancel the card padding, incl. the
+                        // bottom so it reaches the rounded corner). A top border draws the full-width divider;
+                        // below it sits the failure text.
+                        <div className="-mx-4 -mb-4 mt-1 border-0 border-t border-solid border-outer-space-800 px-4 py-3 lg:-mx-6 lg:-mb-6 lg:mt-3 lg:px-6">
+                            <span className="text-sm text-white">Simulation Failure:</span>
+                            <span className="ml-2 break-all text-sm text-yellow-500">{failureMessage}</span>
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* Logs and CU profiling are always present so their tabs have a scroll target; before a
+                simulation runs they show an empty-state prompt instead of results. The "Simulated" badge is
+                only added once real content is in the card. */}
+            <div id="logs">
+                <CollapsibleSection
+                    title={logRows ? <SimulatedTitle>Logs</SimulatedTitle> : 'Logs'}
+                    className={cn(OUTLINE_ONLY_CARD, !logRows && 'group')}
+                >
+                    {logRows ? (
+                        <ProgramLogs rows={logRows} instructions={namedInstructions} density="dense" />
+                    ) : (
+                        <SimEmptyHint simulation={simulation}>
+                            {result ? NO_LOGS_HINT : 'Run the simulation to view the program logs.'}
+                        </SimEmptyHint>
+                    )}
+                </CollapsibleSection>
+            </div>
+
+            <div id="cu-profiling">
+                {result?.logs ? (
+                    <CollapsibleSection
+                        title={<SimulatedTitle>CU profiling</SimulatedTitle>}
+                        className={OUTLINE_ONLY_CARD}
+                    >
+                        <BaseSimulatorCUProfilingCard
+                            instructions={namedInstructions}
+                            logs={result.logs}
+                            outcome={result.outcome}
+                            unitsConsumed={result.unitsConsumed}
+                            headerless
+                        />
+                    </CollapsibleSection>
+                ) : (
+                    <CollapsibleSection title="CU profiling" className={cn(OUTLINE_ONLY_CARD, 'group')}>
+                        <SimEmptyHint simulation={simulation}>
+                            {result ? NO_LOGS_HINT : 'Run the simulation to view CU profiling.'}
+                        </SimEmptyHint>
+                    </CollapsibleSection>
+                )}
+            </div>
+        </div>
+    );
+}

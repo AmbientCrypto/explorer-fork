@@ -7,12 +7,12 @@ import { Slot } from '@components/common/Slot';
 import { TableCardBody } from '@components/common/TableCardBody';
 import { VerifierBitmap } from '@components/common/VerifierBitmap';
 import { Badge } from '@components/shared/ui/badge';
-import { Account, useAccountInfos, useFetchAccountInfo } from '@providers/accounts';
+import { type Account, useAccountInfos, useFetchAccountInfo } from '@providers/accounts';
 import { FetchStatus } from '@providers/cache';
 import { PublicKey } from '@solana/web3.js';
 import { findBundleVerifierPageV2 } from '@utils/auction-v2';
 import { camelToTitleCase, snakeToTitleCase } from '@utils/index';
-import {
+import type {
     AuctionAccount,
     AuctionEnum,
     AuctionTierConfig,
@@ -115,9 +115,9 @@ function BundleEscrowCard({ account, info }: { account: Account; info: BundleEsc
                     refresh={refreshAll}
                 />
 
+                <AccountAddressRow account={account} />
+                <AccountBalanceRow account={account} />
                 <TableCardBody>
-                    <AccountAddressRow account={account} />
-                    <AccountBalanceRow account={account} />
                     <TextRow label="Layout Version" value={info.layoutVersion} />
                     <EnumRow label="Status" value={info.status} />
                     <EnumRow label="Reward Tier" value={info.rewardTier} />
@@ -193,9 +193,9 @@ function BundleVerifierPageCard({
                     refresh={onRefresh ?? (() => refresh(account.pubkey, 'parsed'))}
                 />
 
+                <AccountAddressRow account={account} />
+                <AccountBalanceRow account={account} />
                 <TableCardBody>
-                    <AccountAddressRow account={account} />
-                    <AccountBalanceRow account={account} />
                     <TextRow label="Layout Version" value={info.layoutVersion} />
                     <AddressRow label="Bundle Escrow" value={info.bundleEscrow} />
                     <TextRow label="Page Index" value={info.pageIndex} />
@@ -218,9 +218,9 @@ function ConfigPolicyCard({ account, info }: { account: Account; info: ConfigPol
                     refresh={() => refresh(account.pubkey, 'parsed')}
                 />
 
+                <AccountAddressRow account={account} />
+                <AccountBalanceRow account={account} />
                 <TableCardBody>
-                    <AccountAddressRow account={account} />
-                    <AccountBalanceRow account={account} />
                     <TextRow label="Bump" value={info.bump} />
                     <TextRow label="Minimum Bundle Auction Pairs" value={info.minimumBundleAuctionPairs} />
                     <TextRow label="Policy Flag Bits" value={info.policyFlags?.bits} />
@@ -401,9 +401,9 @@ function HashRow({
     placeholder,
 }: {
     label: string;
-    base58?: string;
-    base64?: string;
-    placeholder?: string;
+    base58?: string | undefined;
+    base64?: string | undefined;
+    placeholder?: string | undefined;
 }) {
     return (
         <tr>
@@ -448,7 +448,7 @@ function BitmapRow({ label, value }: { label: string; value: number }) {
     );
 }
 
-function PubkeyList({ values, indexes }: { values: string[] | undefined; indexes?: number[] }) {
+function PubkeyList({ values, indexes }: { values: string[] | undefined; indexes?: number[] | undefined }) {
     const indexed = valuesWithIndexes(values, indexes);
     if (indexed.length === 0) {
         return <Muted>None</Muted>;
@@ -471,7 +471,14 @@ function PubkeyValue({ value, link, alignRight }: { value: string | undefined; l
     if (!pubkey) {
         return <Muted>None</Muted>;
     }
-    return <Address pubkey={pubkey} link={link} alignRight={alignRight} raw />;
+    return (
+        <Address
+            pubkey={pubkey}
+            {...(link !== undefined ? { link } : {})}
+            {...(alignRight !== undefined ? { alignRight } : {})}
+            raw
+        />
+    );
 }
 
 function EnumBadge({ value }: { value: AuctionEnum | undefined }) {
@@ -544,7 +551,7 @@ function valuesWithIndexes(values: string[] | undefined, indexes: number[] | und
         return [];
     }
     const selected = indexes?.length
-        ? indexes.map(index => ({ index, value: values[index] }))
+        ? indexes.map(index => ({ index, value: values.at(index) }))
         : values.map((value, index) => ({ index, value }));
     return selected.filter(({ value }) => Boolean(toPubkey(value)));
 }
@@ -577,19 +584,19 @@ function layoutVersionText(value: ConfigPolicyV2Info['v2AccountLayoutVersion']) 
     return `Invalid (${value.raw})`;
 }
 
-function lifecycleHashPlaceholder(info: BundleEscrowV2Info, hash: 'auction' | 'result' | 'verification') {
+function lifecycleHashPlaceholder(info: BundleEscrowV2Info, stage: 'auction' | 'result' | 'verification') {
     const status = info.status?.value;
-    if (!isZeroLifecycleHash(info, hash)) {
+    if (!isZeroLifecycleHash(info, stage)) {
         return undefined;
     }
 
-    if (hash === 'auction') {
+    if (stage === 'auction') {
         if (status === BUNDLE_STATUS.open) return 'Settlement not committed yet';
         if (status === BUNDLE_STATUS.expired) return 'Expired before settlement';
         return 'Zero hash';
     }
 
-    if (hash === 'result') {
+    if (stage === 'result') {
         if (status === BUNDLE_STATUS.open || status === BUNDLE_STATUS.awarded) return 'Result not posted yet';
         if (status === BUNDLE_STATUS.expired) {
             return isZeroLifecycleHash(info, 'auction') ? 'Expired before settlement' : 'Expired before result';
@@ -608,8 +615,8 @@ function lifecycleHashPlaceholder(info: BundleEscrowV2Info, hash: 'auction' | 'r
     return 'Zero hash';
 }
 
-function isZeroLifecycleHash(info: BundleEscrowV2Info, hash: 'auction' | 'result' | 'verification') {
-    switch (hash) {
+function isZeroLifecycleHash(info: BundleEscrowV2Info, stage: 'auction' | 'result' | 'verification') {
+    switch (stage) {
         case 'auction':
             return isZeroHash(info.auctionHashBase58, info.auctionHash);
         case 'result':

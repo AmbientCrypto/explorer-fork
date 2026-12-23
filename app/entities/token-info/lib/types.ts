@@ -1,13 +1,13 @@
-import type { Token as SdkToken } from '@solflare-wallet/utl-sdk';
+import { boolean, type Infer, number, optional, string, type } from 'superstruct';
 
-/**
- * Token information interface.
- * Extends the Solflare UTL SDK Token type to ensure compatibility.
- */
-export interface TokenInfo extends SdkToken {}
+export const TokenInfoStruct = type({
+    address: string(),
+    decimals: optional(number()),
+    logoURI: optional(string()),
+    name: optional(string()),
+    symbol: optional(string()),
+    verified: boolean(),
+    website: optional(string()),
+});
 
-export type FetchConfig = {
-    signal?: AbortSignal;
-    next?: NextFetchRequestConfig;
-    onError?: (error: unknown) => void;
-};
+export type TokenInfo = Infer<typeof TokenInfoStruct>;

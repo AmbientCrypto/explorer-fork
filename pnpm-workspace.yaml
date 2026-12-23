@@ -1,29 +1,47 @@
 packages:
-  - 'packages/*'
-catalogs:
-  storybook:
-    '@storybook/addon-a11y': 10.2.6
-    '@storybook/addon-docs': 10.2.6
-    '@storybook/addon-vitest': 10.2.6
-    '@storybook/nextjs-vite': 10.2.6
-    '@storybook/react': 10.2.6
-    eslint-plugin-storybook: 10.2.6
-    storybook: 10.2.6
-  tooling:
-    typescript: '5.7.3'
-  vitest:
-    '@vitest/browser': 4.1.8
-    '@vitest/browser-playwright': 4.1.8
-    '@vitest/coverage-v8': 4.1.8
-    vitest: 4.1.8
+  - packages/*
+  - packages/idl-decode/test-anchor-programs/*
+  - packages/idl-decode/test-codama-programs/*
+
 autoInstallPeers: true
+
+frozenLockfile: true
+
+catalogs:
+  oxc:
+    oxfmt: ^0.56.0
+    oxlint: ^1.71.0
+  storybook:
+    '@storybook/addon-a11y': 10.6.3
+    '@storybook/addon-docs': 10.6.3
+    '@storybook/addon-vitest': 10.6.3
+    '@storybook/nextjs-vite': 10.6.3
+    '@storybook/react': 10.6.3
+    eslint-plugin-storybook: 10.6.3
+    storybook: 10.6.3
+  tooling:
+    '@eslint/js': 9.39.4
+    eslint: 9.39.4
+    markdownlint-cli2: 0.23.2
+    prettier: 3.9.6
+    typescript: 5.7.3
+  vitest:
+    '@vitest/browser': 4.1.12
+    '@vitest/browser-playwright': 4.1.12
+    '@vitest/coverage-v8': 4.1.12
+    jsdom: 31.0.0
+    vitest: 4.1.12
+
 ignoreScripts: true
+
 minimumReleaseAge: 20160
+
 minimumReleaseAgeExclude:
-  - '@codama/*'
+  # 0.4.0 (2026-12-22) adds `followUrlSources: false`, which the Explorer needs so it never
+  # fetches owner-chosen IDL URLs. Clears the quarantine window on 2027-01-05; remove then.
   - '@solana/idl'
-  - '@solana/security-txt'
-  - codama
-  - '@solana-program/token'
-  - '@solana-program/program-metadata'
-  - '@solana/kit'
+
+# Pin resolution to the public npm registry so it can't silently inherit a
+# global/org .npmrc mirror. Scoped keys (e.g. '@my-org') can be added here.
+registries:
+  default: https://registry.npmjs.org/

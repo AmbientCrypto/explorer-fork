@@ -1,9 +1,9 @@
-import { ChainId } from '@solflare-wallet/utl-sdk';
 import { Cluster } from '@utils/cluster';
 
-import { GENESIS_HASHES } from './const';
+import { ChainId } from './chain-id';
+import { GENESIS_HASHES, type GenesisHash } from './const';
 
-function getChainIdFromGenesisHash(genesisHash: string): ChainId | undefined {
+function getChainIdFromGenesisHash(genesisHash: GenesisHash): ChainId | undefined {
     switch (genesisHash) {
         case GENESIS_HASHES.MAINNET:
             return ChainId.MAINNET;
@@ -16,15 +16,14 @@ function getChainIdFromGenesisHash(genesisHash: string): ChainId | undefined {
     }
 }
 
-export function getChainId(cluster: Cluster, genesisHash?: string): ChainId | undefined {
+export function getChainId(cluster: Cluster, genesisHash?: GenesisHash): ChainId | undefined {
     switch (cluster) {
-        case Cluster.MainnetBeta:
+        case Cluster.Mainnet:
             return ChainId.MAINNET;
         case Cluster.Testnet:
             return ChainId.TESTNET;
         case Cluster.Devnet:
             return ChainId.DEVNET;
-        case Cluster.Simd296:
         case Cluster.Custom:
             return genesisHash ? getChainIdFromGenesisHash(genesisHash) : undefined;
         default:

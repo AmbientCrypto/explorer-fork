@@ -3,6 +3,8 @@
 // by re-`fetch`ing the same proxied URL and reading `response.status`. See
 // `model/useImageFailureReason` for the React wiring.
 
+import { getOwn } from '@shared/lib/object';
+
 export type ImageFailure = {
     /** Proxy HTTP status, or 0 when it couldn't be read (network/opaque/abort). */
     status: number;
@@ -21,15 +23,19 @@ const REASON_BY_STATUS: Record<number, string> = {
     400: GENERIC_REASON,
     403: 'Image access denied',
     404: 'Image not found',
+    410: 'Image removed',
     413: 'Image exceeds maximum size',
     415: 'Unsupported image type',
+    429: 'Image source is rate-limited',
+    451: 'Image unavailable for legal reasons',
     500: GENERIC_REASON,
     502: 'Image source unavailable',
+    503: 'Image source unavailable',
     504: 'Image source timed out',
 };
 
 export function reasonForStatus(status: number): string {
-    return REASON_BY_STATUS[status] ?? GENERIC_REASON;
+    return getOwn(REASON_BY_STATUS, status) ?? GENERIC_REASON;
 }
 
 // Only the same-origin proxy returns a status we can read; a raw cross-origin
@@ -58,7 +64,7 @@ export async function probeImageFailure(src: string, signal?: AbortSignal): Prom
     if (cached) return cached;
 
     try {
-        const response = await fetch(src, { signal });
+        const response = await fetch(src, { ...(signal && { signal }) });
         const failure: ImageFailure = { reason: reasonForStatus(response.status), status: response.status };
         verdicts.set(src, failure);
         return failure;

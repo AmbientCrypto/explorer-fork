@@ -1,19 +1,7 @@
 import { IX_TITLES, TokenInstructionType } from '@components/instruction/token/types';
-import {
-    isTokenLendingInstruction,
-    parseTokenLendingInstructionTitle,
-} from '@components/instruction/token-lending/types';
-import { isTokenSwapInstruction, parseTokenSwapInstructionTitle } from '@components/instruction/token-swap/types';
-import { isSerumInstruction, parseSerumInstructionTitle } from '@explorer/decoder-serum/detection';
-import { isTokenProgramId } from '@providers/accounts/tokens';
-import {
-    ConfirmedSignatureInfo,
-    ParsedInstruction,
-    ParsedTransactionWithMeta,
-    PartiallyDecodedInstruction,
-} from '@solana/web3.js';
-import { isTokenProgram } from '@utils/programs';
-import { intoTransactionInstruction } from '@utils/tx';
+import type { TransactionWithMeta } from '@entities/transaction-data';
+import { getOwn } from '@shared/lib/object';
+import type { ConfirmedSignatureInfo, ParsedInstruction, PartiallyDecodedInstruction } from '@solana/web3.js';
 import { ParsedInfo } from '@validators/index';
 import { create } from 'superstruct';
 
@@ -32,11 +20,11 @@ export interface InstructionItem {
 export class InstructionContainer {
     readonly instructions: InstructionItem[];
 
-    static create(transactionWithMeta: ParsedTransactionWithMeta) {
+    static create(transactionWithMeta: TransactionWithMeta) {
         return new InstructionContainer(transactionWithMeta);
     }
 
-    constructor(transactionWithMeta: ParsedTransactionWithMeta) {
+    constructor(transactionWithMeta: TransactionWithMeta) {
         this.instructions = transactionWithMeta.transaction.message.instructions.map(instruction => {
             if ('parsed' in instruction) {
                 if (typeof instruction.parsed === 'object') {
@@ -54,7 +42,11 @@ export class InstructionContainer {
 
         if (transactionWithMeta.meta?.innerInstructions) {
             for (const inner of transactionWithMeta.meta.innerInstructions) {
-                this.instructions[inner.index].inner.push(...inner.instructions);
+                const outer = this.instructions[inner.index];
+                if (!outer) {
+                    throw new Error('Unexpected inner instruction index');
+                }
+                outer.inner.push(...inner.instructions);
             }
         }
     }
@@ -65,80 +57,9 @@ export function getTokenProgramInstructionName(ix: ParsedInstruction, signatureI
         const parsed = create(ix.parsed, ParsedInfo);
         const { type: rawType } = parsed;
         const type = create(rawType, TokenInstructionType);
-        return IX_TITLES[type];
+        return getOwn(IX_TITLES, type);
     } catch (err) {
         Logger.error(err, { signature: signatureInfo.signature });
         return 'Unknown';
     }
-}
-
-export function getTokenInstructionName(
-    transactionWithMeta: ParsedTransactionWithMeta,
-    ix: ParsedInstruction | PartiallyDecodedInstruction,
-    signatureInfo: ConfirmedSignatureInfo,
-) {
-    let name = 'Unknown';
-
-    let transactionInstruction;
-    if (transactionWithMeta?.transaction) {
-        transactionInstruction = intoTransactionInstruction(transactionWithMeta.transaction, ix);
-    }
-
-    if ('parsed' in ix) {
-        if (isTokenProgram(ix.program)) {
-            return getTokenProgramInstructionName(ix, signatureInfo);
-        } else {
-            return undefined;
-        }
-    }
-
-    if (transactionInstruction) {
-        try {
-            // Mango is intentionally absent: its resolver lives in the modern NAME_SOURCES chain; consolidating this legacy resolver is a follow-up.
-            if (isSerumInstruction(transactionInstruction)) {
-                return parseSerumInstructionTitle(transactionInstruction);
-            } else if (isTokenSwapInstruction(transactionInstruction)) {
-                return parseTokenSwapInstructionTitle(transactionInstruction);
-            } else if (isTokenLendingInstruction(transactionInstruction)) {
-                return parseTokenLendingInstructionTitle(transactionInstruction);
-            }
-        } catch (error) {
-            Logger.error(error, { signature: signatureInfo.signature });
-            return undefined;
-        }
-    }
-
-    if (ix.accounts.findIndex(account => isTokenProgramId(account)) >= 0) {
-        name = 'Unknown (Inner)';
-    } else {
-        return undefined;
-    }
-
-    return name;
-}
-
-export function getTokenInstructionType(
-    transactionWithMeta: ParsedTransactionWithMeta,
-    ix: ParsedInstruction | PartiallyDecodedInstruction,
-    signatureInfo: ConfirmedSignatureInfo,
-    index: number,
-): InstructionType | undefined {
-    const innerInstructions: (ParsedInstruction | PartiallyDecodedInstruction)[] = [];
-
-    if (transactionWithMeta.meta?.innerInstructions) {
-        transactionWithMeta.meta.innerInstructions.forEach(ix => {
-            if (ix.index === index) {
-                ix.instructions.forEach(inner => {
-                    innerInstructions.push(inner);
-                });
-            }
-        });
-    }
-
-    const name = getTokenInstructionName(transactionWithMeta, ix, signatureInfo) || 'Unknown';
-
-    return {
-        innerInstructions,
-        name,
-    };
 }

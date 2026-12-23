@@ -1,5 +1,6 @@
 import { getTokenIxValidator } from '@components/instruction/token/types';
-import type { ParserProgramLabel } from '@entities/instruction-parser';
+import { toUiAmount } from '@entities/token-amount';
+import { isParsedInstructionProgram, type ParserProgramLabel } from '@explorer/parsers';
 import { type ParsedInstruction, PublicKey } from '@solana/web3.js';
 import {
     identifyTokenInstruction,
@@ -10,7 +11,6 @@ import {
     parseTransferInstruction,
     TokenInstruction,
 } from '@solana-program/token';
-import { normalizeTokenAmount } from '@utils/index';
 import { create } from 'superstruct';
 
 import type { KitInstruction } from '@/app/shared/lib/web3js-compat';
@@ -24,7 +24,7 @@ export const TOKEN_PROGRAM_LABEL = 'spl-token' satisfies ParserProgramLabel;
  * instruction types; consumers narrow via the existing per-type superstruct
  * validators in `app/components/instruction/token/types.ts`. `type` is a
  * free-form string because the RPC layer reports types as strings and the
- * compat wrap erases the discriminator before cards read it anyway.
+ * router passes `parsed` to the Token card as `unknown` anyway.
  */
 export type TokenParsed = { type: string; info: unknown };
 
@@ -88,7 +88,7 @@ export function parseTokenInstruction(ix: KitInstruction): TokenParsed | undefin
                         tokenAmount: {
                             amount,
                             decimals,
-                            uiAmountString: normalizeTokenAmount(amount, decimals).toString(),
+                            uiAmountString: toUiAmount({ amount: parsed.data.amount, decimals }).toFixed(),
                         },
                     },
                     type: 'transferChecked',
@@ -108,7 +108,7 @@ export function parseTokenInstruction(ix: KitInstruction): TokenParsed | undefin
  * and keeps slices independent (no feature-to-feature import).
  */
 export function parseTokenRpcInstruction(ix: ParsedInstruction): TokenParsed | undefined {
-    if (ix.program !== TOKEN_PROGRAM_LABEL) return undefined;
+    if (!isParsedInstructionProgram(ix, TOKEN_PROGRAM_LABEL)) return undefined;
     const validator = getTokenIxValidator(ix.parsed.type);
     if (!validator) return undefined;
     try {

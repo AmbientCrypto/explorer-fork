@@ -1,5 +1,7 @@
-import getReadableTitleFromAddress, { AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
-import { Metadata } from 'next/types';
+import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
+import type { Metadata } from 'next/types';
+
+import { AddressTabContent } from '@/app/address/[address]/AddressTabContent';
 
 import VerifiedBuildClient from './page-client';
 
@@ -19,5 +21,9 @@ type Props = Readonly<{
 
 export default async function VerifiedBuildPage(props: Props) {
     const params = await props.params;
-    return <VerifiedBuildClient params={params} />;
+    return (
+        <AddressTabContent>
+            <VerifiedBuildClient params={params} />
+        </AddressTabContent>
+    );
 }

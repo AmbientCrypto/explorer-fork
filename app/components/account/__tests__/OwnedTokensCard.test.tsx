@@ -1,0 +1,381 @@
+import { gen } from '@__fixtures__/gen';
+import {
+    ownedToken,
+    ownedTokensEntry,
+    OWNER,
+    TOKEN_ACCOUNT,
+    USDC_HOLDING,
+    USDC_MINT,
+    USDC_TOKEN_INFO,
+} from '@components/account/__fixtures__/owned-tokens';
+import { GENESIS_HASHES } from '@entities/chain-id';
+import type { TokenInfo } from '@entities/token-info';
+import { tokenInfo } from '@entities/token-info/__fixtures__/token-info';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Cluster } from '@utils/cluster';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { OwnedTokensCard } from '../OwnedTokensCard';
+
+// next/navigation is used by OwnedTokensCard's display dropdown, which selects the summary vs detail body.
+const { useSearchParamsMock } = vi.hoisted(() => ({ useSearchParamsMock: vi.fn() }));
+vi.mock('next/navigation', () => ({
+    usePathname: vi.fn(() => '/address/x/tokens'),
+    useSearchParams: useSearchParamsMock,
+}));
+
+const { useAccountOwnedTokensMock, useFetchAccountOwnedTokensMock } = vi.hoisted(() => ({
+    useAccountOwnedTokensMock: vi.fn(),
+    useFetchAccountOwnedTokensMock: vi.fn(() => vi.fn()),
+}));
+vi.mock('@providers/accounts/tokens', () => ({
+    useAccountOwnedTokens: useAccountOwnedTokensMock,
+    useFetchAccountOwnedTokens: useFetchAccountOwnedTokensMock,
+}));
+
+const { useClusterMock } = vi.hoisted(() => ({ useClusterMock: vi.fn() }));
+vi.mock('@providers/cluster', async importOriginal => {
+    const actual = await importOriginal<typeof import('@providers/cluster')>();
+    return { ...actual, useCluster: useClusterMock };
+});
+
+// Only the lookups are stubbed. `orderMintsByVerification` and `deriveScaledUiAmountMultiplier`
+// stay real, so these specs exercise the actual ordering rather than a re-statement of it.
+const { useTokenInfoMock, useVerifiedTokenInfosMock } = vi.hoisted(() => ({
+    useTokenInfoMock: vi.fn(),
+    useVerifiedTokenInfosMock: vi.fn(),
+}));
+vi.mock('@entities/token-info', async importOriginal => ({
+    ...(await importOriginal<typeof import('@entities/token-info')>()),
+    useTokenInfo: useTokenInfoMock,
+    useVerifiedTokenInfos: useVerifiedTokenInfosMock,
+}));
+
+// Stub Address so we can assert props without dragging in nickname/visibility/cluster-path machinery.
+vi.mock('@components/common/Address', () => ({
+    Address: ({ pubkey, tokenLabelInfo }: any) => (
+        <span data-testid="address" data-has-token-label-info={String(tokenLabelInfo !== undefined)}>
+            {pubkey.toBase58()}
+        </span>
+    ),
+}));
+
+// Stub ProxiedImage to echo the uri (or its absence) so we can assert the logo column and fallback branch.
+vi.mock('@/app/features/metadata', () => ({
+    ProxiedImage: ({ uri, alt }: any) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img data-testid="token-logo" data-uri={uri ?? ''} alt={alt} />
+    ),
+}));
+
+// Stub the tooltip to echo its props - Radix only mounts content on hover, and the values are what we assert on.
+vi.mock('@components/account/token-extensions/ScaledUiAmountMultiplierTooltip', () => ({
+    default: ({ rawAmount, scaledUiAmountMultiplier }: any) => (
+        <span
+            data-testid="scaled-tooltip"
+            data-multiplier={scaledUiAmountMultiplier.multiplier}
+            data-raw-amount={String(rawAmount.amount)}
+        />
+    ),
+}));
+
+const LOGO = 'https://example.test/usdc.png';
+const TOKEN_ACCOUNT_B = 'SysvarC1ock11111111111111111111111111111111';
+const USDC: TokenInfo = { ...USDC_TOKEN_INFO, logoURI: LOGO };
+
+/** One base unit at zero decimals, for specs that assert on order rather than on balances. */
+const UNIT_AMOUNT = { amount: 1n, decimals: 0, uiAmountString: '1' };
+
+beforeEach(() => {
+    useClusterMock.mockReturnValue({
+        cluster: Cluster.Mainnet,
+        genesisHash: GENESIS_HASHES.MAINNET,
+        url: 'http://rpc',
+    });
+    listVerified();
+    listTokens();
+});
+
+afterEach(() => {
+    vi.clearAllMocks();
+});
+
+describe('should render OwnedTokensCard', () => {
+    beforeEach(() => {
+        useAccountOwnedTokensMock.mockReturnValue(ownedTokensEntry([USDC_HOLDING]));
+        useSearchParamsMock.mockReturnValue(searchParams(null));
+    });
+
+    it('should render a verified mint from the verified lookup, without a token info request of its own', () => {
+        listVerified(USDC);
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(grid().getByTestId('token-logo').getAttribute('data-uri')).toBe(LOGO);
+        expect(grid().getByText('USDC', { exact: false })).toBeInTheDocument();
+        expect(lookedUpMints()).toEqual(new Set());
+        expect(grid().getByTestId('address').getAttribute('data-has-token-label-info')).toBe('true');
+    });
+
+    it('should render an unverified mint from its own token info request', () => {
+        listTokens({ ...USDC, verified: false });
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(grid().getByTestId('token-logo').getAttribute('data-uri')).toBe(LOGO);
+        expect(grid().getByText('USDC', { exact: false })).toBeInTheDocument();
+        expect(useTokenInfoMock).toHaveBeenCalledWith({
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
+            mint: USDC_MINT,
+        });
+        expect(grid().getByTestId('address').getAttribute('data-has-token-label-info')).toBe('true');
+    });
+
+    it('should still render the logo column with a fallback when token info is unavailable', () => {
+        render(<OwnedTokensCard address={OWNER} />);
+
+        // The logo cell is present and the uri is empty, so ProxiedImage shows its Solana fallback.
+        const logo = grid().getByTestId('token-logo');
+        expect(logo.getAttribute('data-uri')).toBe('');
+        // No symbol text when info is missing.
+        expect(screen.queryByText('USDC')).not.toBeInTheDocument();
+    });
+
+    it('should hold the loading state until the verified lookup settles, rather than paint an unsorted list', () => {
+        useVerifiedTokenInfosMock.mockReturnValue({ isLoading: true, tokenInfos: new Map() });
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(screen.getByText('Loading token holdings')).toBeInTheDocument();
+        expect(screen.queryAllByTestId('address')).toHaveLength(0);
+    });
+
+    it('should render the pre-scaling raw amount without u64 precision loss', () => {
+        // 2^53 + 1 base units: Number() rounds this to ...992, dropping the trailing 3 from the displayed amount.
+        useAccountOwnedTokensMock.mockReturnValue(
+            ownedTokensEntry([
+                ownedToken({ amount: 9007199254740993n, decimals: 6, uiAmountString: '18014398509.481986' }),
+            ]),
+        );
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        const tooltip = grid().getByTestId('scaled-tooltip');
+        expect(tooltip.getAttribute('data-multiplier')).toBe('2');
+        expect(tooltip.getAttribute('data-raw-amount')).toBe('9007199254740993');
+    });
+
+    it('should sum rawAmount across token accounts of the same mint in summary display', () => {
+        useAccountOwnedTokensMock.mockReturnValue(twoAccountsOfOneMint());
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(grid().getByText('8')).toBeInTheDocument();
+        const tooltip = grid().getByTestId('scaled-tooltip');
+        expect(tooltip.getAttribute('data-multiplier')).toBe('2');
+        expect(tooltip.getAttribute('data-raw-amount')).toBe('4000000');
+    });
+
+    it('should sum rawAmount across token accounts of the same mint in detail display', () => {
+        useSearchParamsMock.mockReturnValue(searchParams('detail'));
+        useAccountOwnedTokensMock.mockReturnValue(twoAccountsOfOneMint());
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(grid().getByText('8')).toBeInTheDocument();
+        const tooltip = grid().getByTestId('scaled-tooltip');
+        expect(tooltip.getAttribute('data-multiplier')).toBe('2');
+        expect(tooltip.getAttribute('data-raw-amount')).toBe('4000000');
+    });
+});
+
+describe('should order holdings by verification', () => {
+    it('should render the verified mints first, then the rest in RPC order', () => {
+        const [first, second, third, fourth] = [gen.address(1), gen.address(2), gen.address(3), gen.address(4)];
+        useSearchParamsMock.mockReturnValue(searchParams(null));
+        useAccountOwnedTokensMock.mockReturnValue(
+            ownedTokensEntry([first, second, third, fourth].map(mint => ownedToken(UNIT_AMOUNT, TOKEN_ACCOUNT, mint))),
+        );
+        listVerified(tokenInfo(fourth, true), tokenInfo(second, true));
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(visibleMints()).toEqual([second, fourth, first, third]);
+        expect(useVerifiedTokenInfosMock).toHaveBeenCalledWith({
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
+            mints: [first, second, third, fourth],
+        });
+    });
+});
+
+describe('should page the ordered holdings', () => {
+    // 25 mints so the 20-row first page leaves a remainder, with the verified ones last in RPC order.
+    const allMints = Array.from({ length: 25 }, (_, index) => gen.address(index + 10));
+    const verifiedMints = allMints.slice(-5);
+
+    beforeEach(() => {
+        useSearchParamsMock.mockReturnValue(searchParams(null));
+        useAccountOwnedTokensMock.mockReturnValue(
+            ownedTokensEntry(allMints.map(mint => ownedToken(UNIT_AMOUNT, TOKEN_ACCOUNT, mint))),
+        );
+        listVerified(...verifiedMints.map(mint => tokenInfo(mint, true)));
+    });
+
+    it('should fill the first page from the top of the ordered list, not from RPC order', () => {
+        render(<OwnedTokensCard address={OWNER} />);
+
+        const firstPage = visibleMints();
+        expect(firstPage).toHaveLength(20);
+        // Last five by RPC order, first five once ordered.
+        expect(firstPage.slice(0, 5)).toEqual(verifiedMints);
+    });
+
+    it('should look up token info only for the unverified mints on screen', async () => {
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(lookedUpMints()).toEqual(new Set(allMints.slice(0, 15)));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Load More (20 of 25)' }));
+
+        expect(lookedUpMints()).toEqual(new Set(allMints.slice(0, 20)));
+    });
+
+    it('should count unique mints in the footer, not token accounts', () => {
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(loadMoreButton()).toHaveTextContent('Load More (20 of 25)');
+    });
+
+    it('should append the next page without moving the rows already on screen', async () => {
+        render(<OwnedTokensCard address={OWNER} />);
+        const firstPage = visibleMints();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Load More (20 of 25)' }));
+
+        expect(visibleMints()).toHaveLength(25);
+        expect(visibleMints().slice(0, 20)).toEqual(firstPage);
+        expect(loadMoreButton()).toBeUndefined();
+    });
+});
+
+describe('should render the account address column only in detail display', () => {
+    beforeEach(() => {
+        useAccountOwnedTokensMock.mockReturnValue(ownedTokensEntry([USDC_HOLDING]));
+    });
+
+    it('should render the account address ahead of the mint in detail display', () => {
+        useSearchParamsMock.mockReturnValue(searchParams('detail'));
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(grid().getByText('Account Address')).toBeInTheDocument();
+        expect(
+            grid()
+                .getAllByTestId('address')
+                .map(node => node.textContent),
+        ).toEqual([TOKEN_ACCOUNT, USDC_MINT]);
+    });
+
+    it('should omit the account address in summary display', () => {
+        useSearchParamsMock.mockReturnValue(searchParams(null));
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(screen.queryByText('Account Address')).not.toBeInTheDocument();
+        expect(visibleMints()).toEqual([USDC_MINT]);
+    });
+
+    // One row per mint, so a mint held twice shows a summed balance against a single account.
+    it('should show the last account of a mint held in several', () => {
+        useSearchParamsMock.mockReturnValue(searchParams('detail'));
+        useAccountOwnedTokensMock.mockReturnValue(twoAccountsOfOneMint());
+
+        render(<OwnedTokensCard address={OWNER} />);
+
+        expect(
+            grid()
+                .getAllByTestId('address')
+                .map(node => node.textContent),
+        ).toEqual([TOKEN_ACCOUNT_B, USDC_MINT]);
+    });
+});
+
+describe('should project holdings into the mobile stack', () => {
+    beforeEach(() => {
+        useSearchParamsMock.mockReturnValue(searchParams(null));
+        useAccountOwnedTokensMock.mockReturnValue(ownedTokensEntry([USDC_HOLDING]));
+        listTokens(USDC);
+    });
+
+    // `mobile="stack"` renders the desktop grid and the mobile stack together, so counting occurrences
+    // across both layouts shows the mobile projection without reaching into the DOM.
+    it('should inline the logo into the Mint field and drop the standalone Logo field on mobile', () => {
+        render(<OwnedTokensCard address={OWNER} />);
+
+        // The Logo column is hidden on mobile (desktop only) but the logo is inlined into the mobile Mint
+        // field, so exactly two logos render: one more than desktop-only, one fewer than a visible column.
+        expect(screen.getAllByTestId('token-logo').map(logo => logo.getAttribute('data-uri'))).toEqual([LOGO, LOGO]);
+        // The 'Logo' header is desktop-only; the mobile Mint field is labelled 'Mint' (not 'Mint Address').
+        expect(screen.getAllByText('Logo')).toHaveLength(1);
+        expect(screen.getByText('Mint')).toBeInTheDocument();
+    });
+});
+
+function searchParams(display: string | null) {
+    return { get: vi.fn(() => display), has: vi.fn(), toString: () => '' };
+}
+
+// One mint held in two accounts, each scaled by 2: the row totals 8, so the tooltip must show 4 pre-scaling.
+function twoAccountsOfOneMint() {
+    return ownedTokensEntry([
+        ownedToken({ amount: 1000000n, decimals: 6, uiAmountString: '2' }, TOKEN_ACCOUNT),
+        ownedToken({ amount: 3000000n, decimals: 6, uiAmountString: '6' }, TOKEN_ACCOUNT_B),
+    ]);
+}
+
+function listVerified(...tokens: TokenInfo[]) {
+    useVerifiedTokenInfosMock.mockImplementation(({ mints }: { mints: readonly string[] }) => ({
+        isLoading: false,
+        tokenInfos: new Map(tokens.filter(token => mints.includes(token.address)).map(token => [token.address, token])),
+    }));
+}
+
+function listTokens(...tokens: TokenInfo[]) {
+    useTokenInfoMock.mockImplementation(({ mint }: { mint: string }) => {
+        const tokenInfo = tokens.find(token => token.address === mint);
+        return tokenInfo
+            ? { isLoading: false, kind: 'listed', tokenInfo }
+            : { isLoading: false, kind: 'not-listed', tokenInfo: undefined };
+    });
+}
+
+// GridTable renders the desktop grid (role="table") and a label-stacked mobile copy (also role="table")
+// at once, so every value appears twice in jsdom. Scope row/content assertions to the desktop table,
+// which renders first.
+function grid() {
+    const [table] = screen.getAllByRole('table');
+    assert.isDefined(table);
+    return within(table);
+}
+
+/**
+ * Mints in the order they are on screen. Summary display only — detail display renders an
+ * account Address ahead of the mint on every row, so this would return both.
+ */
+function visibleMints() {
+    return grid()
+        .getAllByTestId('address')
+        .map(node => node.textContent);
+}
+
+function lookedUpMints() {
+    return new Set(useTokenInfoMock.mock.calls.map(([{ mint }]) => mint).filter(mint => mint !== undefined));
+}
+
+/** Undefined once every holding is on screen, since the footer renders nothing then. */
+function loadMoreButton() {
+    return screen.queryAllByRole('button').find(button => button.textContent?.startsWith('Load More'));
+}

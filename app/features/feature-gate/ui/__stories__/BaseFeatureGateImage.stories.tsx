@@ -1,7 +1,7 @@
+import { withOgImageFrame } from '@storybook-config/decorators';
 import type { Meta, StoryObj } from '@storybook-config/types';
 import { expect, within } from 'storybook/test';
 
-import { IMAGE_SIZE } from '../../constants';
 import { BaseFeatureGateImage, MAX_TITLE_LENGTH } from '../BaseFeatureGateImage';
 
 const meta: Meta<typeof BaseFeatureGateImage> = {
@@ -16,13 +16,7 @@ const meta: Meta<typeof BaseFeatureGateImage> = {
         },
     },
     component: BaseFeatureGateImage,
-    decorators: [
-        Story => (
-            <div style={{ height: IMAGE_SIZE.height, width: IMAGE_SIZE.width }}>
-                <Story />
-            </div>
-        ),
-    ],
+    decorators: [withOgImageFrame],
     tags: ['autodocs', 'test'],
     title: 'Features/FeatureGate/BaseFeatureGateImage',
 };

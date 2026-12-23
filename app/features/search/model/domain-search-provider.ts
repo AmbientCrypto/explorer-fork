@@ -9,24 +9,12 @@ import type { SearchContext, SearchOptions, SearchProvider } from '../lib/types'
 
 const SEARCH_TIMEOUT_MS = 5_000;
 
-/**
- * Remote search provider that resolves Solana domain names (SNS / Bonfida).
- *
- * When the query looks like a valid `.sol` domain and the cluster is
- * mainnet-beta, this provider fetches the domain info from the API and
- * returns links to both the domain owner's account and the name-service
- * account itself.
- *
- * @example
- * // Type a .sol domain into the search bar (mainnet only):
- * // toly.sol
- */
 export const domainSearchProvider: SearchProvider = {
     kind: 'remote',
     name: 'domain',
     priority: 30,
     async search(query: string, ctx: SearchContext): Promise<SearchOptions[]> {
-        if (ctx.cluster !== Cluster.MainnetBeta || !is(query, Domain)) {
+        if (ctx.cluster !== Cluster.Mainnet || !is(query, Domain)) {
             return [];
         }
 
@@ -71,7 +59,10 @@ export const domainSearchProvider: SearchProvider = {
                 // },
             ];
         } catch (error) {
-            Logger.error(new Error('Domain search request failed', { cause: error }), { query, sentry: true });
+            Logger.error(new Error('Domain search request failed', { cause: error }), {
+                sentry: true,
+                sentryExtras: { query },
+            });
             return [];
         } finally {
             clearTimeout(timeoutId);

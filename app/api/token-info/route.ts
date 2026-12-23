@@ -1,22 +1,61 @@
-import { getTokenInfos, isValidCluster } from '@entities/token-info';
-import { Cluster } from '@utils/cluster';
+import { GenesisHashFromString } from '@entities/chain-id/server';
+import { isValidCluster, lookupTokenInfos, TOKEN_INFO_REQUEST_LIMIT } from '@entities/token-info/server';
+import type { Address } from '@solana/kit';
+import { AddressFromString } from '@validators/pubkey';
 import { NextResponse } from 'next/server';
+import { array, boolean, is, number, optional, type } from 'superstruct';
 
-const CACHE_MAX_AGE = 3600; // 1 hour
+import { invalidRequest, toTokenInfosResponse } from './responses';
+
+// `maxDuration` must exceed the Jupiter timeout plus `LOGO_BUDGET_MS`.
+// The RPC reads of the on-chain fallback have no timeout, so `maxDuration` is their only bound.
+export const maxDuration = 30;
+
+/**
+ * An accepted request body; unknown keys are ignored.
+ *
+ * Two rules stay outside the struct because they are not shape checks: `cluster` is validated
+ * here only as a number, since `isValidCluster` decides whether it resolves a chain id, and the
+ * address cap applies after de-duplication.
+ */
+const RequestStruct = type({
+    addresses: array(AddressFromString),
+    cluster: number(),
+    genesisHash: optional(GenesisHashFromString),
+    includeOnChainFallback: optional(boolean()),
+});
 
 export async function POST(request: Request) {
-    const { address, cluster, genesisHash } = await request.json();
-
-    const maybeGenesisHash = typeof genesisHash === 'string' ? genesisHash : undefined;
-
-    if (typeof address !== 'string' || !isValidCluster(cluster, maybeGenesisHash)) {
-        return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+    let payload: unknown;
+    try {
+        payload = await request.json();
+    } catch {
+        return invalidRequest();
     }
 
-    // Allow to resolve chainId with genesisHash as the request does not use Connection instance
-    // For requests that use Connection, Custom cluster should be disabled
-    const tokens = await getTokenInfos([address], cluster as Cluster, maybeGenesisHash, {
-        next: { revalidate: CACHE_MAX_AGE },
+    if (!is(payload, RequestStruct)) return invalidRequest();
+
+    const { cluster, genesisHash, includeOnChainFallback } = payload;
+    const addresses = distinctAddresses(payload.addresses);
+
+    if (!addresses || !isValidCluster(cluster, genesisHash)) {
+        return invalidRequest();
+    }
+
+    if (addresses.length === 0) {
+        return NextResponse.json({ content: [] });
+    }
+
+    const lookup = await lookupTokenInfos({
+        addresses,
+        cluster,
+        genesisHash,
+        includeOnChainFallback: includeOnChainFallback === true,
     });
-    return NextResponse.json({ content: tokens[0] });
+    return toTokenInfosResponse(lookup);
+}
+
+function distinctAddresses(addresses: Address[]): Address[] | undefined {
+    const unique = Array.from(new Set(addresses));
+    return unique.length > TOKEN_INFO_REQUEST_LIMIT ? undefined : unique;
 }

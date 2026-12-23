@@ -2,43 +2,35 @@
 // If generators proliferate, consider replacing with `fast-check` arbitraries
 // (e.g. fc.bigInt(), fc.sample()) for composability and shrinking support.
 
+import { addressFromSeed, blockhashFromSeed, signatureFromSeed } from '@explorer/utils/testing';
+import { getBase58Decoder, getBase58Encoder, type ReadonlyUint8Array } from '@solana/kit';
 import type { SecurityTxtFields, SecurityTxtSource } from '@solana/security-txt';
 import { PublicKey } from '@solana/web3.js';
-import bs58 from 'bs58';
+
+const BASE58_ENCODER = getBase58Encoder();
+const BASE58_DECODER = getBase58Decoder();
 
 export const gen = {
     /** base58 32-byte address; deterministic when seed provided so story fixtures stay pixel-stable. */
     address: (seed?: number) => {
+        if (seed !== undefined) return addressFromSeed(seed);
         const bytes = new Uint8Array(32);
-        if (seed === undefined) {
-            for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-        } else {
-            for (let i = 0; i < bytes.length; i++) bytes[i] = (seed * 19 + i * 23 + 5) & 0xff;
-        }
-        return bs58.encode(bytes);
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        return BASE58_DECODER.decode(bytes);
     },
     bigint: (max = 1_000_000n) => BigInt(Math.floor(Math.random() * Number(max))),
-    blockHeight: () => gen.bigint(250_000_000n),
     /** Deterministic blockhash (same seed → same value) so story fixtures stay pixel-stable. */
-    blockhash: (seed = 0) => {
-        const bytes = new Uint8Array(32);
-        for (let i = 0; i < bytes.length; i++) bytes[i] = (seed * 7 + i * 13) & 0xff;
-        return bs58.encode(bytes);
-    },
-    epoch: () => gen.bigint(1_000n),
+    blockhash: (seed = 0) => blockhashFromSeed(seed),
     /** Same as `address` but returns a `PublicKey` so callers needn't wrap it. */
     publicKey: (seed?: number) => new PublicKey(gen.address(seed)),
     /** Bare resolved security.txt for hook mocks; pass `fields` (e.g. name, version) for the case at hand. */
     securityTxt: (fields: SecurityTxtFields = {}, type: SecurityTxtSource = 'pmp') => ({ fields, type }),
     /** Deterministic when seed provided (same seed → same value) so story fixtures stay pixel-stable. */
     signature: (seed?: number) => {
+        if (seed !== undefined) return signatureFromSeed(seed);
         const bytes = new Uint8Array(64);
-        if (seed === undefined) {
-            for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-        } else {
-            for (let i = 0; i < bytes.length; i++) bytes[i] = (seed * 11 + i * 17) & 0xff;
-        }
-        return bs58.encode(bytes);
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        return BASE58_DECODER.decode(bytes);
     },
     /** Deterministic when seed provided (same seed → same value) so story fixtures stay pixel-stable. */
     slot: (seed?: number) =>
@@ -55,9 +47,9 @@ export const gen = {
     vanityAddress: (prefix: string) => {
         for (let pad = 0; pad <= 44; pad++) {
             const candidate = prefix + '1'.repeat(pad);
-            let bytes: Uint8Array;
+            let bytes: ReadonlyUint8Array;
             try {
-                bytes = bs58.decode(candidate);
+                bytes = BASE58_ENCODER.encode(candidate);
             } catch {
                 break; // a non-base58 character in `prefix` — more padding won't help
             }
@@ -79,5 +71,5 @@ export const DEFAULT_SLOT = Number(gen.slot(0));
 /** Stable single-placeholder signature (base58, 64 bytes). */
 export const DEFAULT_SIGNATURE = gen.signature(0);
 
-/** Stable single-placeholder unix timestamp (seconds since epoch). */
-export const DEFAULT_TIMESTAMP = gen.timestamp(0);
+/** Stable rpc url placeholder. */
+export const DEFAULT_RPC_URL = 'https://rpc.example.com';

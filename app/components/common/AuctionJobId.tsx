@@ -1,5 +1,4 @@
 import { bundleVerifierJobIdToUuid } from '@utils/auction-v2';
-import React from 'react';
 
 export function AuctionJobId({ value }: { value: string }) {
     const uuid = bundleVerifierJobIdToUuid(value);

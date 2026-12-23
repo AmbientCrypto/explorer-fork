@@ -1,7 +1,10 @@
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
+import sdl from '@microsoft/eslint-plugin-sdl';
 import vitest from '@vitest/eslint-plugin';
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import boundaries from 'eslint-plugin-boundaries';
+import noUnsanitized from 'eslint-plugin-no-unsanitized';
+import security from 'eslint-plugin-security';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import sortKeysFix from 'eslint-plugin-sort-keys-fix';
 import storybook from 'eslint-plugin-storybook';
@@ -19,19 +22,166 @@ const TEST_AND_STORY_FILES = [
     '**/*.stories.[jt]s?(x)',
 ];
 
+// Flat config replaces `no-restricted-syntax` options wholesale, so every override must spread these
+// back in or it silently drops the RegExp ban for its own files.
+const NO_REGEXP_SELECTORS = [
+    {
+        selector: 'Literal[regex]',
+        message:
+            'RegExps are not recommended. If you sure regexp is needed - please use eslint-disable-next no-restricted-syntax -- %comment%  to explain why',
+    },
+    {
+        selector: 'RegExpLiteral',
+        message:
+            'RegExps are not recommended. If you sure regexp is needed - please use eslint-disable-next no-restricted-syntax -- %comment%  to explain why',
+    },
+];
+
+// `'use client'` turns the module into a client reference, which silently neutralises `client-only`:
+// the pair reads as guarded while a server caller still fails at runtime instead of at build time.
+const CLIENT_MARKER_CONFLICT = {
+    selector:
+        "Program:has(ExpressionStatement > Literal[value='use client']):has(ImportDeclaration[source.value='client-only'])",
+    message:
+        "Do not combine 'use client' with `import 'client-only'` — the directive makes the module a client reference, so the marker stops failing the build and a server caller degrades to a runtime error instead. Keep the directive for components; keep only the marker for hooks and plain modules.",
+};
+
+// Hooks still on `'use client'`. Per-file so any *new* hook is subject to the rule. This list only
+// ever shrinks — a PR that adds an entry is opting a new hook out of the one guard that catches a
+// server caller at build time. Removing an entry means swapping the directive for
+// `import 'client-only'` and confirming `next build` still passes; a failure names a barrel that
+// re-exports the hook onto a server path.
+const HOOKS_PENDING_CLIENT_ONLY = [
+    'app/entities/account/model/use-account-query.ts',
+    'app/entities/cluster/model/use-cluster-connection-failed.ts',
+    'app/entities/cluster/model/use-cluster-info.ts',
+    'app/entities/cluster/model/use-cluster-modal.ts',
+    'app/entities/cluster/model/use-cluster-resource-search.ts',
+    'app/entities/cluster/model/use-cluster-url.ts',
+    'app/entities/cluster/model/use-cluster.ts',
+    'app/entities/cluster/model/use-solana-rpc.ts',
+    'app/entities/domain/model/use-user-ans-domains.ts',
+    'app/entities/domain/model/use-user-sns-domains.ts',
+    'app/entities/idl/model/anchor/use-anchor-program.ts',
+    'app/entities/idl/model/anchor/use-format-anchor-idl.ts',
+    'app/entities/idl/model/use-format-codama-idl.ts',
+    'app/entities/idl/model/use-program-idl-names.ts',
+    'app/entities/idl/model/use-program-idls.ts',
+    'app/entities/slot-time/model/use-slot-time.ts',
+    'app/entities/transaction-data/model/use-resolved-instruction-names.ts',
+    'app/features/cluster-switcher/model/use-cluster-href.ts',
+    'app/features/cluster-switcher/model/use-custom-url-draft.ts',
+    'app/features/cookie/model/use-analytics-consent.ts',
+    'app/features/decode-account-pmp/model/use-decode-metadata-payload.ts',
+    'app/features/decode-account-pmp/model/use-resolve-buffer-config-from-bytes.ts',
+    'app/features/decode-account-pmp/model/use-resolve-buffer-config-onchain.ts',
+    'app/features/idl/interactive-idl/model/transaction/use-execute-transaction.ts',
+    'app/features/idl/interactive-idl/model/transaction/use-simulate-transaction.ts',
+    'app/features/idl/interactive-idl/model/use-instruction.ts',
+    'app/features/idl/model/use-tabs.tsx',
+    'app/features/instruction-simulation/model/use-simulation.ts',
+    'app/features/nicknames/model/use-nickname.ts',
+    'app/features/receipt/lib/use-primary-domain.ts',
+    'app/features/stake/model/use-total-reward.ts',
+    'app/features/supply/model/use-supply.ts',
+    'app/features/token-batch/model/use-sub-instruction-mint-info.ts',
+    'app/features/transaction-history/model/use-account-history.ts',
+    'app/features/transaction-history/model/use-fetch-account-history.ts',
+    'app/features/transaction/model/use-cluster-transaction-search.ts',
+    'app/providers/wallet/use-logged-wallet-error.ts',
+    'app/providers/wallet/use-wallet.ts',
+    'app/shared/lib/use-auto-refresh.ts',
+    'app/shared/lib/use-breakpoint.ts',
+    'app/shared/lib/use-can-native-share.ts',
+    'app/shared/lib/use-hydrated.ts',
+    'app/shared/lib/use-reduced-motion.ts',
+];
+
+// `recommended` of eslint-plugin-security only warns, and a warning does not fail CI.
+const SECURITY_RECOMMENDED_RULES = Object.fromEntries(
+    Object.keys(security.configs.recommended.rules).map(rule => [rule, 'error']),
+);
+
+// SDL's `recommended` cannot be spread: it registers its own `security` and `react` plugins under keys
+// this config already uses, so ESLint rejects the redefinition.
+const SDL_RECOMMENDED_RULES = Object.assign({}, ...sdl.configs.recommended.map(config => config.rules));
+const SDL_NODE_PLUGIN = sdl.configs.recommended.find(config => config.plugins?.n).plugins.n;
+
+// A hook is never a component, so it never needs to *be* a client boundary — and `'use client'` costs
+// it the only build-time guard available: a server caller of a directive-carrying module gets a
+// client reference and fails at runtime, while `client-only` fails `next build` with an import trace.
+const clientBoundaryPlugin = {
+    rules: {
+        'prefer-client-only-in-hooks': {
+            create(context) {
+                return {
+                    Program(node) {
+                        for (const statement of node.body) {
+                            // Directives only count in the leading prologue, so stop at the first real statement.
+                            if (statement.type !== 'ExpressionStatement' || statement.expression.type !== 'Literal') {
+                                return;
+                            }
+                            if (statement.expression.value !== 'use client') continue;
+                            context.report({
+                                messageId: 'preferClientOnly',
+                                node: statement,
+                            });
+                            return;
+                        }
+                    },
+                };
+            },
+            meta: {
+                docs: { description: "Suggest `import 'client-only'` over 'use client' for hook modules." },
+                messages: {
+                    preferClientOnly:
+                        "Prefer `import 'client-only'` over 'use client' in a hook module: a server caller then fails `next build` with an import trace instead of throwing at runtime. Verify with a build — a failure means something in the server graph reaches this module, usually a barrel re-export worth splitting.",
+                },
+                schema: [],
+                type: 'suggestion',
+            },
+        },
+        // The selector matches the module prologue and a function-body prologue, and both declare an action.
+        'no-server-actions': {
+            create(context) {
+                return {
+                    "ExpressionStatement[directive='use server']"(node) {
+                        context.report({ messageId: 'noServerActions', node });
+                    },
+                };
+            },
+            meta: {
+                docs: { description: "Disallow 'use server' Server Actions." },
+                messages: {
+                    noServerActions:
+                        'Do not add a Server Action. Its arguments are serialized over HTTP, so a callback among them reaches the server as a proxy that throws when called. Send the data to a route handler as JSON and parse it with superstruct.',
+                },
+                schema: [],
+                type: 'problem',
+            },
+        },
+    },
+};
+
 export default tseslint.config(
     // Global ignores.
     // packages/* are intentionally not ignored: root `eslint .` (like prettier's `**/*.ts` glob) lints their source with this shared config — only built output is excluded.
+    // Exception: packages/idl-decode, packages/entity-inspector and packages/parsers lint themselves with oxlint (see their .oxlintrc.json), wired into root `pnpm lint`.
     {
         ignores: [
             '**/dist/**',
+            'packages/idl-decode/**',
             'lib/**',
             '.next/**',
             '.next-dev/**',
             'node_modules/**',
-            'coverage/**',
+            '**/coverage/**',
+            'playwright-report/**',
+            'test-results/**',
             '.claude/**',
             '.worktrees/**',
+            'packages/entity-inspector/**',
+            'packages/parsers/**',
             'storybook-static/**',
             'storybook-static-*/**',
             'public/mockServiceWorker.js',
@@ -75,6 +225,7 @@ export default tseslint.config(
                 'error',
                 { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
             ],
+            '@typescript-eslint/no-import-type-side-effects': 'error',
             '@typescript-eslint/no-unused-vars': [
                 'error',
                 {
@@ -95,19 +246,7 @@ export default tseslint.config(
             'no-unused-vars': 'off',
             'simple-import-sort/imports': 'error',
             'no-restricted-globals': ['error', 'RegExp'],
-            'no-restricted-syntax': [
-                'error',
-                {
-                    selector: 'Literal[regex]',
-                    message:
-                        'RegExps are not recommended. If you sure regexp is needed - please use eslint-disable-next no-restricted-syntax -- %comment%  to explain why',
-                },
-                {
-                    selector: 'RegExpLiteral',
-                    message:
-                        'RegExps are not recommended. If you sure regexp is needed - please use eslint-disable-next no-restricted-syntax -- %comment%  to explain why',
-                },
-            ],
+            'no-restricted-syntax': ['error', ...NO_REGEXP_SELECTORS, CLIENT_MARKER_CONFLICT],
             'sort-keys-fix/sort-keys-fix': 'error',
             '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
             'no-console': 'error',
@@ -183,8 +322,8 @@ export default tseslint.config(
     // subject to the rule. Remove a path once its titles have been migrated.
     {
         files: [
-            'app/entities/idl/model/converters/type-handlers/leaf-tuple-type-handler.spec.ts',
-            'app/entities/idl/model/converters/type-handlers/tuple-type-handlers.spec.ts',
+            'app/entities/idl/model/converters/type-handlers/leaf-tuple-type-handler.test.ts',
+            'app/entities/idl/model/converters/type-handlers/tuple-type-handlers.test.ts',
         ],
         rules: {
             'vitest/valid-title': 'off',
@@ -207,9 +346,15 @@ export default tseslint.config(
         },
     },
 
-    // Allow console in logger, scripts, standalone files, pnpmfile
+    // Allow console in logger, scripts, standalone files
     {
-        files: ['app/shared/lib/logger.ts', 'scripts/**', '**/*.mjs', '**/*.cjs'],
+        files: [
+            'app/shared/lib/logger.ts',
+            'packages/entity-inspector/src/logger.ts',
+            'scripts/**',
+            '**/*.mjs',
+            '**/*.cjs',
+        ],
         rules: {
             'no-console': 'off',
         },
@@ -217,15 +362,7 @@ export default tseslint.config(
 
     // Relax sort-keys in config/tooling files (not linted by next lint before)
     {
-        files: [
-            '*.config.*',
-            '**/*.mjs',
-            '**/*.cjs',
-            '.storybook/**',
-            'storybook-design/.storybook/**',
-            'scripts/**',
-            '.prettierrc.cjs',
-        ],
+        files: ['*.config.*', '**/*.mjs', '**/*.cjs', '.storybook/**', 'scripts/**', '.prettierrc.cjs'],
         rules: {
             'sort-keys-fix/sort-keys-fix': 'off',
         },
@@ -237,19 +374,7 @@ export default tseslint.config(
     {
         files: [
             // app/components (pre-FSD legacy)
-            'app/components/ClusterModalDeveloperSettings.tsx',
             'app/components/account/token-extensions/ScaledUiAmountMultiplierTooltip.tsx',
-            'app/components/instruction/AnchorDetailsCard.tsx',
-            'app/components/instruction/pyth/AddMappingDetailsCard.tsx',
-            'app/components/instruction/pyth/AddPriceDetailsCard.tsx',
-            'app/components/instruction/pyth/AddProductDetailsCard.tsx',
-            'app/components/instruction/pyth/AggregatePriceDetailsCard.tsx',
-            'app/components/instruction/pyth/BasePublisherOperationCard.tsx',
-            'app/components/instruction/pyth/InitMappingDetailsCard.tsx',
-            'app/components/instruction/pyth/InitPriceDetailsCard.tsx',
-            'app/components/instruction/pyth/SetMinPublishersDetailsCard.tsx',
-            'app/components/instruction/pyth/UpdatePriceDetailsCard.tsx',
-            'app/components/instruction/pyth/UpdateProductDetailsCard.tsx',
 
             // app/providers (pre-FSD legacy)
             'app/providers/accounts/flagged-accounts.tsx',
@@ -300,7 +425,6 @@ export default tseslint.config(
 
             // Storybook
             '.storybook/**',
-            'storybook-design/.storybook/**',
             '**/*.stories.[jt]s?(x)',
 
             // Generic config files (including nested ones, e.g. packages/*/vitest.config.ts)
@@ -318,6 +442,10 @@ export default tseslint.config(
         plugins: { boundaries },
         settings: {
             'boundaries/elements': [
+                // Route handlers only. Pages are excluded on purpose: a server page may import a
+                // client component to render it, which is the intended RSC pattern, while a handler
+                // renders nothing and only ever calls what it imports.
+                { type: 'route', pattern: 'app/**/route.[jt]s?(x)', mode: 'file' },
                 { type: 'feature', pattern: 'app/features/*', mode: 'folder', capture: ['name'] },
                 // Must precede the broader `entity` pattern — element types are matched in
                 // declaration order, so `@x` folders would otherwise be classified as `entity`.
@@ -338,11 +466,34 @@ export default tseslint.config(
                     default: 'disallow',
                     rules: [
                         {
+                            // Only through `server.ts` — that barrel exists to declare what a slice
+                            // offers the server. `index.ts` is server-safe only by accident: add one
+                            // client export to it later and a client boundary lands on a server call
+                            // path silently. A deep path into `api/` or `lib/` drags in whatever that
+                            // module happens to import, with the same result.
+                            from: { type: 'route' },
+                            allow: {
+                                to: [
+                                    { type: 'shared' },
+                                    { type: 'entity', internalPath: 'server.ts' },
+                                    { type: 'feature', internalPath: 'server.ts' },
+                                ],
+                            },
+                        },
+                        {
                             from: { type: 'feature' },
                             allow: {
                                 to: [
                                     { type: 'shared' },
                                     { type: 'entity', internalPath: 'index.ts' },
+                                    // Hooks an entity keeps off `index.ts` so that barrel stays callable
+                                    // from a route handler; the `client-only` marker on it catches misuse.
+                                    { type: 'entity', internalPath: 'client.ts' },
+                                    // `server.ts` is an entity's server-only public API - the split AGENTS.md
+                                    // mandates for server code in a slice - so it is as much a barrel as
+                                    // `index.ts`. Needed because some entity exports must never reach a client
+                                    // bundle: `@entities/idl/server` pulls in `@solana/idl` (~40 KB gzip).
+                                    { type: 'entity', internalPath: 'server.ts' },
                                     { type: 'entity-public-api' },
                                     { type: 'feature', captured: { name: '{{ name }}' } },
                                 ],
@@ -385,6 +536,84 @@ export default tseslint.config(
         },
     },
 
+    // A slice's data-access layer is shared by both graphs: route handlers call it on the server,
+    // components call it in the browser. `'use client'` here compiles fine and then throws
+    // "is on the client" the first time a server caller invokes it. Put the boundary on the hook or
+    // component that consumes the module instead.
+    {
+        files: [
+            'app/entities/*/api/**/*.[jt]s?(x)',
+            'app/entities/*/@x/**/*.[jt]s?(x)',
+            'app/features/*/api/**/*.[jt]s?(x)',
+        ],
+        ignores: TEST_AND_STORY_FILES,
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                ...NO_REGEXP_SELECTORS,
+                CLIENT_MARKER_CONFLICT,
+                {
+                    selector: "ExpressionStatement > Literal[value='use client']",
+                    message:
+                        "Do not mark a slice's api/ or @x/ module 'use client' — server code imports it, and the directive turns those calls into a client-reference error at runtime. Move the boundary to the consuming hook or component.",
+                },
+            ],
+        },
+    },
+
+    // Deliberately its own rule name: configuring `no-restricted-syntax` here would replace the
+    // error-level selectors for these files and silently downgrade them.
+    {
+        files: ['app/**/use-*.[jt]s?(x)'],
+        ignores: [...TEST_AND_STORY_FILES, ...HOOKS_PENDING_CLIENT_ONLY],
+        plugins: { boundary: clientBoundaryPlugin },
+        rules: {
+            'boundary/prefer-client-only-in-hooks': 'error',
+        },
+    },
+
+    // The app has no Server Actions. Browser-to-server data goes through route handlers instead.
+    {
+        files: ['app/**/*.[jt]s?(x)', 'packages/**/*.[jt]s?(x)'],
+        plugins: { boundary: clientBoundaryPlugin },
+        rules: {
+            'boundary/no-server-actions': 'error',
+        },
+    },
+
+    // App code renders strings that program, token and IDL authors write on-chain. Such a string parsed as
+    // HTML can inject markup, and such a key, `constructor` for one, reads a member every object inherits.
+    {
+        files: ['app/**/*.[jt]s?(x)'],
+        ignores: TEST_AND_STORY_FILES,
+        plugins: { '@microsoft/sdl': sdl, n: SDL_NODE_PLUGIN, 'no-unsanitized': noUnsanitized, security },
+        rules: {
+            ...SDL_RECOMMENDED_RULES,
+            ...SECURITY_RECOMMENDED_RULES,
+            'no-unsanitized/method': 'error',
+            'no-unsanitized/property': 'error',
+        },
+    },
+
+    // A `server.ts` barrel declares which exports are for server consumers; without the marker that
+    // declaration is unenforced, and a client importer is only found at runtime. Universal code stays
+    // reachable through the slice's `index.ts`.
+    {
+        files: ['app/**/server.[jt]s?(x)'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                ...NO_REGEXP_SELECTORS,
+                CLIENT_MARKER_CONFLICT,
+                {
+                    selector: "Program:not(:has(ImportDeclaration[source.value='server-only']))",
+                    message:
+                        "A `server.ts` barrel must `import 'server-only'` so a client importer fails `next build` instead of at runtime.",
+                },
+            ],
+        },
+    },
+
     // TODO: `boundaries/dependencies` cleanup. Each path below crosses an FSD boundary
     // (cross-feature, cross-entity without `@x`, reverse-layer, or deep import bypassing the
     // barrel). Per-file so any *new* file in these areas is still subject to the rule. Remove a
@@ -392,22 +621,13 @@ export default tseslint.config(
     // logic to `shared/`).
     {
         files: [
-            // app/entities cross-entity / wrong-direction imports
-            'app/entities/nft/lib/get-metadata-json.ts',
-            'app/entities/token-info/index.ts',
-            'app/entities/token-info/lib/fetch-token-mints.ts',
-            'app/entities/token-info/lib/is-valid-cluster.ts',
-
             // app/features cross-feature imports
             'app/features/idl/interactive-idl/model/use-mainnet-confirmation.ts',
-            'app/features/instruction-simulation/ui/SimulationCard.tsx',
-            'app/features/receipt/receipt-page.tsx',
-            'app/features/search/api/discover-with-utl.ts',
-            'app/features/search/api/resolve-search-tokens.ts',
+            'app/features/nftoken/ui/BaseNftokenTile.tsx',
+            'app/features/nftoken/ui/NftokenAccountSection.tsx',
             'app/features/stake/ui/StakeAccountSection.tsx',
-            'app/features/transaction/ui/AccountDetailSlideover.tsx',
+            'app/features/transaction/ui/AccountDetailDrawer.tsx',
             'app/features/transaction/ui/AccountExpandedSections.tsx',
-            'app/features/transaction/ui/InstructionsSection.tsx',
             'app/features/transaction/ui/SummaryCard.tsx',
             'app/features/vote/ui/VoteAccountSection.tsx',
 
@@ -424,9 +644,11 @@ export default tseslint.config(
 
     // - Restrict @sentry/nextjs imports in app code
     // - Disable Jest — this project uses Vitest
+    // - Keep the Squads multisig API URL out of client code
     {
         files: ['app/**/*.[jt]s?(x)'],
-        ignores: ['app/shared/lib/sentry/**', 'app/shared/lib/logger.ts'],
+        // Each ignored file is where its restricted import belongs: Sentry in the logger, the Squads URL in its proxy route.
+        ignores: ['app/shared/lib/sentry/**', 'app/shared/lib/logger.ts', 'app/api/squads-vault-check/*/route.ts'],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -441,11 +663,43 @@ export default tseslint.config(
                             name: 'jest',
                             message: 'This project uses Vitest. Import from `vitest` instead.',
                         },
+                        {
+                            name: '@explorer/decoder-squads/multisig-endpoint',
+                            message:
+                                'Holds the Squads multisig API URL. Call /api/squads-vault-check/[address] instead, so the CDN caches each answer for all browsers.',
+                        },
                     ],
                     patterns: [
                         {
                             group: ['@jest/*'],
                             message: 'This project uses Vitest. Import from `vitest` instead.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+
+    // `scripts/**` runs as a plain Node process, where a slice's `server.ts` / `client.ts` barrel is
+    // the wrong door: the `server-only` / `client-only` marker on it resolves to its throwing
+    // `default` export outside Next's build, so the script dies on import. No green gate catches it —
+    // vite aliases both markers to a stub, so the specs pass and the cron is where it surfaces.
+    {
+        files: ['scripts/**/*.[jt]s?(x)'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [
+                                '**/app/**/server',
+                                '**/app/**/server.ts',
+                                '**/app/**/client',
+                                '**/app/**/client.ts',
+                            ],
+                            message:
+                                "A slice's `server.ts`/`client.ts` barrel carries a `server-only`/`client-only` marker that throws outside Next's build. Import the module that owns the export instead.",
                         },
                     ],
                 },
@@ -463,36 +717,10 @@ export default tseslint.config(
         },
     },
 
-    // Allow type-import flexibility in tests, mocks, fixtures, and Storybook stories — they often
-    // use dynamic mock shapes and shouldn't be forced into static `import type` form.
+    // Allow `typeof import(...)` in tests, mocks, fixtures, and Storybook stories, which type
+    // vi.mock factories with it. verbatimModuleSyntax still requires `import type` there.
     {
         files: TEST_AND_STORY_FILES,
-        rules: {
-            '@typescript-eslint/consistent-type-imports': 'off',
-        },
-    },
-
-    // TODO: `@typescript-eslint/consistent-type-imports` cleanup. Each app/<name>/** below has
-    // existing imports missing the `type` keyword and is temporarily exempted so CI can stay green
-    // during the gradual rollout. Run `eslint --fix` per-directory to migrate and remove the entry.
-    {
-        files: [
-            'app/address/**/*.[jt]s?(x)',
-            'app/api/**/*.[jt]s?(x)',
-            'app/block/**/*.[jt]s?(x)',
-            'app/components/**/*.[jt]s?(x)',
-            'app/entities/**/*.[jt]s?(x)',
-            'app/epoch/**/*.[jt]s?(x)',
-            'app/feature-gates/**/*.[jt]s?(x)',
-            'app/features/**/*.[jt]s?(x)',
-            'app/og/**/*.[jt]s?(x)',
-            'app/providers/**/*.[jt]s?(x)',
-            'app/shared/**/*.[jt]s?(x)',
-            'app/tos/**/*.[jt]s?(x)',
-            'app/tx/**/*.[jt]s?(x)',
-            'app/utils/**/*.[jt]s?(x)',
-            'app/validators/**/*.[jt]s?(x)',
-        ],
         rules: {
             '@typescript-eslint/consistent-type-imports': 'off',
         },
@@ -528,9 +756,7 @@ export default tseslint.config(
     {
         files: [
             // app root & route pages (pre-FSD)
-            'app/@analytics/default.js',
             'app/layout.tsx',
-            'app/page.tsx',
             'app/address/[[]address[]]/layout.tsx',
             'app/block/[[]slot[]]/accounts/page-client.tsx',
             'app/block/[[]slot[]]/page-client.tsx',
@@ -541,12 +767,10 @@ export default tseslint.config(
             // app/api (Next route handlers)
             'app/api/domain-info/[[]domain[]]/route.ts',
             'app/api/metadata/proxy/route.ts',
-            'app/api/receipt/price/[[]mintAddress[]]/route.ts',
+            'app/api/token-price/[[]mintAddress[]]/route.ts',
             'app/api/search/route.ts',
 
             // app/components (pre-FSD legacy — to be migrated into features/entities)
-            'app/components/ClusterModal.tsx',
-            'app/components/ClusterModalDeveloperSettings.tsx',
             'app/components/LiveTransactionStatsCard.tsx',
             'app/components/MessageBanner.tsx',
             'app/components/account/AnchorAccountCard.tsx',
@@ -554,53 +778,33 @@ export default tseslint.config(
             'app/components/account/FeatureAccountSection.tsx',
             'app/components/account/MetaplexNFTHeader.tsx',
             'app/components/account/OwnedTokensCard.tsx',
-            'app/components/account/ProgramMultisigCard.tsx',
             'app/components/account/RewardsCard.tsx',
             'app/components/account/TokenAccountSection.tsx',
             'app/components/account/TokenExtensionsSection.tsx',
             'app/components/account/TokenHistoryCard.tsx',
-            'app/components/account/UnknownAccountCard.tsx',
             'app/components/account/UpgradeableLoaderAccountSection.tsx',
             'app/components/account/VerifiedBuildCard.tsx',
-            'app/components/account/history/TokenInstructionsCard.tsx',
             'app/components/account/history/TokenTransfersCard.tsx',
-            'app/components/account/nftoken/isNFTokenAccount.ts',
-            'app/components/account/nftoken/nftoken.ts',
             'app/components/account/sas/AttestationDataCard.tsx',
             'app/components/account/sas/SolanaAttestationCard.tsx',
             'app/components/account/token-extensions/ScaledUiAmountMultiplierTooltip.tsx',
             'app/components/block/BlockHistoryCard.tsx',
             'app/components/block/BlockRewardsCard.tsx',
-            'app/components/common/BaseInstructionCard.tsx',
-            'app/components/common/BaseRawParsedDetails.tsx',
             'app/components/common/Copyable.tsx',
             'app/components/common/InfoTooltip.tsx',
-            'app/components/common/InspectorInstructionCard.tsx',
             'app/components/common/NFTArt.tsx',
             'app/components/common/TableCardBody.tsx',
-            'app/components/common/TimestampToggle.tsx',
             'app/components/inspector/AccountsCard.tsx',
             'app/components/inspector/AddressTableLookupsCard.tsx',
             'app/components/inspector/AddressWithContext.tsx',
-            'app/components/inspector/InstructionsSection.tsx',
-            'app/components/instruction/AnchorDetailsCard.tsx',
-            'app/components/instruction/ProgramEventsCard.tsx',
-            'app/components/instruction/codama/CodamaInstructionDetailsCard.tsx',
-            'app/components/instruction/codama/codamaUtils.tsx',
-            'app/components/instruction/ed25519/Ed25519DetailsCard.tsx',
-            'app/components/instruction/program-metadata-idl/ProgramMetadataIdlInstructionDetailsCard.tsx',
-            'app/components/instruction/pyth/UpdateProductDetailsCard.tsx',
-            'app/components/instruction/token/TokenDetailsCard.tsx',
             'app/components/shared/StatusBadge.tsx',
             'app/components/shared/account/ProgramHeader.tsx',
             'app/components/shared/ui/autocomplete.tsx',
 
             // app/providers (pre-FSD legacy)
-            'app/providers/accounts/history.tsx',
             'app/providers/accounts/rewards.tsx',
             'app/providers/compressed-nft.tsx',
             'app/providers/epoch.tsx',
-            'app/providers/squadsMultisig.tsx',
             'app/providers/stats/solanaClusterStats.tsx',
             'app/providers/stats/solanaPerformanceInfo.tsx',
             'app/providers/transactions/index.tsx',
@@ -612,20 +816,15 @@ export default tseslint.config(
             'app/utils/cluster.ts',
             'app/utils/get-readable-title-from-address.ts',
             'app/utils/parseFeatureAccount.ts',
-            'app/utils/program-logs.ts',
             'app/utils/program-verification.tsx',
             'app/utils/verified-builds.tsx',
 
             // app/shared (FSD shared)
-            'app/shared/lib/http-utils.ts',
             'app/shared/lib/triggerDownload.ts',
             'app/shared/lib/visibility.tsx',
             'app/shared/ui/navigation-tabs/ui/NavigationTabLink.tsx',
 
             // app/entities (FSD entities)
-            'app/entities/account/model/use-accounts-info.ts',
-            'app/entities/compute-unit/lib/compute-units-schedule.ts',
-            'app/entities/compute-unit/ui/CUProfilingCard.tsx',
             'app/entities/digital-asset/api.ts',
             'app/entities/domain/api/fetch-ans-domains.ts',
             'app/entities/domain/api/resolve-domain.ts',
@@ -638,16 +837,13 @@ export default tseslint.config(
             'app/entities/idl/model/idl-version.ts',
             'app/entities/idl/model/use-format-codama-idl.ts',
             'app/entities/nft/lib/is-metaplex-nft.ts',
-            'app/entities/token-info/model/token-info-batch-provider.tsx',
-            'app/entities/token-info/model/use-token-info.ts',
+            'app/entities/token-price/lib/parse-usd.ts',
+            'app/entities/token-price/model/use-token-price.ts',
 
             // app/features (FSD features)
             'app/features/account/ui/AccountDownloadDropdown.tsx',
-            'app/features/cookie/lib/cookie.ts',
             'app/features/cookie/model/use-analytics-consent.ts',
             'app/features/cookie/ui/CookieConsent.tsx',
-            'app/features/cu-profiling/ui/CUProfilingSection.tsx',
-            'app/features/custom-cluster/lib/cluster-storage.ts',
             'app/features/idl/formatted-idl/model/search.ts',
             'app/features/idl/formatted-idl/ui/BaseFormattedIdl.tsx',
             'app/features/idl/formatted-idl/ui/BaseIdlAccounts.tsx',
@@ -679,29 +875,11 @@ export default tseslint.config(
             'app/features/idl/ui/IdlSection.tsx',
             'app/features/metadata/mocks.ts',
             'app/features/metadata/model/useOffChainMetadata.ts',
-            'app/features/mpl-token-metadata/ui/MetaplexTokenMetadataDetailsCard.tsx',
             'app/features/nicknames/lib/nicknames.ts',
             'app/features/nicknames/model/use-nickname.ts',
             'app/features/receipt/__e2e__/receipt.e2e.ts',
             'app/features/receipt/lib/generate-receipt-csv.ts',
-            'app/features/receipt/lib/parse-usd.ts',
             'app/features/receipt/lib/use-primary-domain.ts',
-            'app/features/receipt/mocks/custom-fee-payer.ts',
-            'app/features/receipt/mocks/jito-only-transfer.ts',
-            'app/features/receipt/mocks/mixed-mint-transfers.ts',
-            'app/features/receipt/mocks/multiple-transfers.ts',
-            'app/features/receipt/mocks/no-transfers.ts',
-            'app/features/receipt/mocks/single-transfer.ts',
-            'app/features/receipt/mocks/token-2022-transfer.ts',
-            'app/features/receipt/mocks/token-2022-transfer2.ts',
-            'app/features/receipt/mocks/usdc-checked-transfer.ts',
-            'app/features/receipt/mocks/usdc-fp-precision-transfers.ts',
-            'app/features/receipt/mocks/usdc-jito-transfer.ts',
-            'app/features/receipt/mocks/usdc-multiple-transfers.ts',
-            'app/features/receipt/mocks/usdc-multisig-transfer.ts',
-            'app/features/receipt/mocks/usdc-regular-transfer.ts',
-            'app/features/receipt/mocks/zero-transfer.ts',
-            'app/features/receipt/model/use-price.ts',
             'app/features/receipt/receipt-page.tsx',
             'app/features/receipt/ui/BaseReceiptImage.tsx',
             'app/features/receipt/ui/ViewReceiptButton.tsx',
@@ -714,9 +892,6 @@ export default tseslint.config(
             'app/features/security-txt/ui/utils.ts',
             'app/features/stake/lib/stake-activation-math.ts',
             'app/features/stake/ui/StakeAccountSection.tsx',
-            'app/features/token-verification-badge/model/use-bluprynt.ts',
-            'app/features/token-verification-badge/model/use-coingecko.ts',
-            'app/features/token-verification-badge/model/use-jupiter.ts',
             'app/features/token-verification-badge/model/use-rugcheck.ts',
             'app/features/token-verification-badge/ui/VerificationIcon.tsx',
             'app/features/transaction-history/ui/TransactionHistoryCard.tsx',
@@ -747,28 +922,13 @@ export default tseslint.config(
     {
         files: [
             // app/components (pre-FSD legacy)
-            'app/components/ProgramLogsCardBody.tsx',
             'app/components/account/AccountHeader.tsx',
             'app/components/account/AnchorAccountCard.tsx',
             'app/components/account/MetaplexNFTAttributesCard.tsx',
-            'app/components/account/nftoken/nftoken-hooks.tsx',
-            'app/components/account/nftoken/nftoken-types.ts',
             'app/components/account/sas/AttestationDataCard.tsx',
-            'app/components/common/BaseInstructionCard.tsx',
-            'app/components/common/InspectorInstructionCard.tsx',
-            'app/components/inspector/InstructionsSection.tsx',
-            'app/components/instruction/AnchorDetailsCard.tsx',
-            'app/components/instruction/ProgramEventsCard.tsx',
-            'app/components/instruction/bpf-upgradeable-loader/BpfUpgradeableLoaderDetailsCard.tsx',
-            'app/components/instruction/codama/codamaUtils.tsx',
-            'app/components/instruction/program-metadata-idl/ProgramMetadataIdlInstructionDetailsCard.tsx',
-            'app/components/instruction/pyth/program.ts',
-            'app/components/instruction/sas/SolanaAttestationDetailsCard.tsx',
-            'app/components/instruction/token/TokenDetailsCard.tsx',
 
             // app/providers (pre-FSD legacy)
             'app/providers/accounts/index.tsx',
-            'app/providers/squadsMultisig.tsx',
 
             // app/utils (pre-FSD legacy)
             'app/utils/anchor.tsx',
@@ -798,6 +958,26 @@ export default tseslint.config(
         ],
         rules: {
             '@typescript-eslint/no-explicit-any': 'off',
+        },
+    },
+
+    // A vi.mock factory in the specs setup file must be self-contained: it runs while `@solana/kit` is
+    // still resolving, so dynamically importing app code from inside one makes the factory wait on a
+    // module that is waiting on the factory, and the whole specs project deadlocks with no error and no
+    // timeout. Static imports are fine — they finish before any factory runs.
+    {
+        files: ['test-setup.specs.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                ...NO_REGEXP_SELECTORS,
+                CLIENT_MARKER_CONFLICT,
+                {
+                    selector: 'ImportExpression',
+                    message:
+                        'Do not use dynamic import() in this file. A vi.mock factory that imports app code deadlocks the specs project with no error and no timeout. Import statically at the top of the file instead.',
+                },
+            ],
         },
     },
 );

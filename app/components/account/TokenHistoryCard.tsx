@@ -6,26 +6,31 @@ import { InstructionDetails } from '@components/common/InstructionDetails';
 import { LoadingCard } from '@components/common/LoadingCard';
 import { Signature } from '@components/common/Signature';
 import { Slot } from '@components/common/Slot';
-import {
-    isTokenLendingInstruction,
-    parseTokenLendingInstructionTitle,
-} from '@components/instruction/token-lending/types';
-import { isTokenSwapInstruction, parseTokenSwapInstructionTitle } from '@components/instruction/token-swap/types';
 import { RefreshButton } from '@components/shared/ui/refresh-button';
 import { cn } from '@components/shared/utils';
-import { isMangoInstruction, parseMangoInstructionTitle } from '@explorer/decoder-mango/detection';
-import { isSerumInstruction, parseSerumInstructionTitle } from '@explorer/decoder-serum/detection';
+import { useTokenInfo } from '@entities/token-info';
+import { trustedInnerInstructions } from '@entities/transaction-data';
+import { isMangoProgramId, parseMangoInstructionTitle } from '@explorer/decoder-mango/detection';
+import { isSerumProgramId, parseSerumInstructionTitle } from '@explorer/decoder-serum/detection';
+import { isTokenSwapProgramId, parseTokenSwapInstructionTitle } from '@explorer/decoder-token-swap/detection';
+import { useAccountHistories } from '@features/transaction-history/model/use-account-history';
+import { useFetchAccountHistory } from '@features/transaction-history/model/use-fetch-account-history';
 import { isTokenProgramData } from '@providers/accounts';
-import { useAccountHistories, useFetchAccountHistory } from '@providers/accounts/history';
-import { isTokenProgramId, TokenInfoWithPubkey, useAccountOwnedTokens } from '@providers/accounts/tokens';
-import { CacheEntry, FetchStatus } from '@providers/cache';
+import { isTokenProgramId, type TokenInfoWithPubkey, useAccountOwnedTokens } from '@providers/accounts/tokens';
+import { type CacheEntry, FetchStatus } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
-import { Details, useFetchTransactionDetails, useTransactionDetailsCache } from '@providers/transactions/parsed';
-import { ConfirmedSignatureInfo, ParsedInstruction, PartiallyDecodedInstruction, PublicKey } from '@solana/web3.js';
-import { Cluster } from '@utils/cluster';
-import { INNER_INSTRUCTIONS_START_SLOT } from '@utils/index';
-import { getTokenProgramInstructionName, InstructionType } from '@utils/instruction';
-import { displayAddress, intoTransactionInstruction } from '@utils/tx';
+import { type Details, useFetchTransactionDetails, useTransactionDetailsCache } from '@providers/transactions/parsed';
+import { getOwn } from '@shared/lib/object';
+import { getBase58Encoder } from '@solana/kit';
+import type {
+    ConfirmedSignatureInfo,
+    ParsedInstruction,
+    PartiallyDecodedInstruction,
+    PublicKey,
+} from '@solana/web3.js';
+import type { Cluster } from '@utils/cluster';
+import { getTokenProgramInstructionName, type InstructionType } from '@utils/instruction';
+import { displayAddress, type TokenLabelInfo } from '@utils/tx';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { useCallback } from 'react';
@@ -36,6 +41,7 @@ import { Button } from '@/app/components/shared/ui/button';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from '@/app/components/shared/ui/dropdown';
 import { INITIAL_TOKENS_TO_FETCH, INITIAL_VISIBLE_COUNT, LOAD_MORE_COUNT } from '@/app/features/token-history/config';
 import { Logger } from '@/app/shared/lib/logger';
+import { toKitAddress } from '@/app/shared/lib/web3js-compat';
 import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '@/app/shared/ui/Card';
 import { BaseTable } from '@/app/shared/ui/Table';
 
@@ -98,7 +104,7 @@ function TokenHistoryTable({ tokens }: { tokens: TokenInfoWithPubkey[] }) {
     const fetchHistories = React.useCallback(
         (refresh?: boolean) => {
             tokensToFetch.forEach(token => {
-                fetchAccountHistory(token.pubkey, false, refresh);
+                fetchAccountHistory(toKitAddress(token.pubkey), refresh);
             });
         },
         [tokensToFetch, fetchAccountHistory],
@@ -112,8 +118,8 @@ function TokenHistoryTable({ tokens }: { tokens: TokenInfoWithPubkey[] }) {
             const newTokens = tokensToFetch.slice(prevTokensToFetchCount.current);
             newTokens.forEach(token => {
                 const address = token.pubkey.toBase58();
-                if (!accountHistories[address]) {
-                    fetchAccountHistory(token.pubkey, false, true);
+                if (!getOwn(accountHistories, address)) {
+                    fetchAccountHistory(toKitAddress(token.pubkey), true);
                 }
             });
             prevTokensToFetchCount.current = tokensToFetchCount;
@@ -137,7 +143,8 @@ function TokenHistoryTable({ tokens }: { tokens: TokenInfoWithPubkey[] }) {
         tokensToFetch.forEach(token => {
             const history = accountHistories[token.pubkey.toBase58()];
             if (history?.data?.foundOldest === false) {
-                const earliest = history.data.fetched[history.data.fetched.length - 1].slot;
+                const earliest = history.data.fetched[history.data.fetched.length - 1]?.slot;
+                if (earliest === undefined) return;
                 if (!oldestSlot) oldestSlot = earliest;
                 oldestSlot = Math.max(oldestSlot, earliest);
             }
@@ -232,6 +239,7 @@ function TokenHistoryTable({ tokens }: { tokens: TokenInfoWithPubkey[] }) {
                     analyticsSection="token_history_card"
                     onClick={() => fetchHistories(true)}
                     fetching={fetching}
+                    failed={failed}
                 />
             </CardHeader>
 
@@ -309,8 +317,13 @@ function TokenHistoryTable({ tokens }: { tokens: TokenInfoWithPubkey[] }) {
     );
 }
 
-const FilterDropdown = ({ filter, tokens }: FilterProps) => {
-    const { cluster } = useCluster();
+function TokenFilterLabel({ mint }: { mint: string }) {
+    const { cluster, genesisHash } = useCluster();
+    const { tokenInfo: info } = useTokenInfo({ cluster, genesisHash, mint });
+    return <>{formatTokenName(mint, cluster, info)}</>;
+}
+
+export function FilterDropdown({ filter, tokens }: FilterProps) {
     const currentSearchParams = useSearchParams();
     const currentPathname = usePathname();
     const buildLocation = useCallback(
@@ -327,23 +340,17 @@ const FilterDropdown = ({ filter, tokens }: FilterProps) => {
         [currentPathname, currentSearchParams],
     );
 
-    const filterOptions: string[] = [ALL_TOKENS];
-    const nameLookup: Map<string, string> = new Map();
-
-    tokens.forEach(token => {
-        const address = token.info.mint.toBase58();
-        if (!nameLookup.has(address)) {
-            filterOptions.push(address);
-            nameLookup.set(address, formatTokenName(address, cluster, token));
-        }
-    });
+    const filterOptions = React.useMemo(
+        () => [ALL_TOKENS, ...new Set(tokens.map(token => token.info.mint.toBase58()))],
+        [tokens],
+    );
 
     return (
         <Dropdown className="mr-1.5">
             <small className="mr-1.5">Filter:</small>
             <DropdownToggle asChild>
                 <Button ui="dashkit" variant="white" size="sm" type="button">
-                    {filter === ALL_TOKENS ? 'All Tokens' : nameLookup.get(filter)}{' '}
+                    {filter === ALL_TOKENS ? 'All Tokens' : <TokenFilterLabel mint={filter} />}{' '}
                     <ChevronDown size={15} className="align-text-top" />
                 </Button>
             </DropdownToggle>
@@ -352,9 +359,7 @@ const FilterDropdown = ({ filter, tokens }: FilterProps) => {
                     return (
                         <DropdownItem asChild key={filterOption} className={cn(filterOption === filter && 'active')}>
                             <Link href={buildLocation(filterOption)}>
-                                {filterOption === ALL_TOKENS
-                                    ? 'All Tokens'
-                                    : nameLookup.get(filterOption) || filterOption}
+                                {filterOption === ALL_TOKENS ? 'All Tokens' : <TokenFilterLabel mint={filterOption} />}
                             </Link>
                         </DropdownItem>
                     );
@@ -362,7 +367,7 @@ const FilterDropdown = ({ filter, tokens }: FilterProps) => {
             </DropdownMenu>
         </Dropdown>
     );
-};
+}
 
 const TokenTransactionRow = React.memo(function TokenTransactionRow({
     mint,
@@ -408,7 +413,7 @@ const TokenTransactionRow = React.memo(function TokenTransactionRow({
     );
 });
 
-function formatTokenName(pubkey: string, cluster: Cluster, tokenInfo: TokenInfoWithPubkey): string {
+function formatTokenName(pubkey: string, cluster: Cluster, tokenInfo?: TokenLabelInfo): string {
     let display = displayAddress(pubkey, cluster, tokenInfo);
 
     if (display === pubkey) {
@@ -478,11 +483,12 @@ function InstructionDetailsCell({
 
             const innerInstructions: (ParsedInstruction | PartiallyDecodedInstruction)[] = [];
 
-            if (
-                transactionWithMeta.meta?.innerInstructions &&
-                (cluster !== Cluster.MainnetBeta || transactionWithMeta.slot >= INNER_INSTRUCTIONS_START_SLOT)
-            ) {
-                transactionWithMeta.meta.innerInstructions.forEach(innerIx => {
+            const trusted = trustedInnerInstructions(transactionWithMeta.meta?.innerInstructions, {
+                cluster,
+                slot: transactionWithMeta.slot,
+            });
+            if (trusted) {
+                trusted.forEach(innerIx => {
                     if (innerIx.index === index) {
                         innerIx.instructions.forEach(inner => {
                             innerInstructions.push(inner);
@@ -491,47 +497,36 @@ function InstructionDetailsCell({
                 });
             }
 
-            let transactionInstruction;
-            if (transactionWithMeta?.transaction) {
-                transactionInstruction = intoTransactionInstruction(transactionWithMeta.transaction, ix);
-            }
-
             if ('parsed' in ix) {
                 if (isTokenProgramData(ix)) {
-                    name = getTokenProgramInstructionName(ix, tx);
+                    return { innerInstructions, name: getTokenProgramInstructionName(ix, tx) };
                 } else {
                     return undefined;
                 }
-            } else if (transactionInstruction && isSerumInstruction(transactionInstruction)) {
+            }
+
+            const programId = ix.programId.toBase58();
+            if (isSerumProgramId(programId)) {
                 try {
-                    name = parseSerumInstructionTitle(transactionInstruction);
+                    name = parseSerumInstructionTitle(programId, getBase58Encoder().encode(ix.data));
                 } catch (error) {
                     Logger.error(error, {
                         signature: tx.signature,
                     });
                     return undefined;
                 }
-            } else if (transactionInstruction && isTokenSwapInstruction(transactionInstruction)) {
+            } else if (isTokenSwapProgramId(programId)) {
                 try {
-                    name = parseTokenSwapInstructionTitle(transactionInstruction);
+                    name = parseTokenSwapInstructionTitle(programId, getBase58Encoder().encode(ix.data));
                 } catch (error) {
                     Logger.error(error, {
                         signature: tx.signature,
                     });
                     return undefined;
                 }
-            } else if (transactionInstruction && isTokenLendingInstruction(transactionInstruction)) {
+            } else if (isMangoProgramId(programId)) {
                 try {
-                    name = parseTokenLendingInstructionTitle(transactionInstruction);
-                } catch (error) {
-                    Logger.error(error, {
-                        signature: tx.signature,
-                    });
-                    return undefined;
-                }
-            } else if (transactionInstruction && isMangoInstruction(transactionInstruction)) {
-                try {
-                    name = parseMangoInstructionTitle(transactionInstruction);
+                    name = parseMangoInstructionTitle(programId, getBase58Encoder().encode(ix.data));
                 } catch (error) {
                     Logger.error(error, {
                         signature: tx.signature,

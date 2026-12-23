@@ -4,6 +4,33 @@ import { BaseCard, BaseCardBody, BaseCardHeader, BaseCardTitle } from '../../Car
 import { BaseTable } from '../BaseTable';
 
 const meta: Meta<typeof BaseTable> = {
+    argTypes: {
+        body: {
+            control: 'inline-radio',
+            description: 'Data row styling. `subtle` sets 8px vertical / 12px horizontal cell padding.',
+            options: ['default', 'subtle'],
+        },
+        density: {
+            control: 'inline-radio',
+            description:
+                'Cell spacing. `dense` sets 12px horizontal / 10px vertical padding with top-aligned content — the inspector card tables. `even` sets 12px padding on every side and aligns cells on the baseline.',
+            options: ['default', 'dense', 'even'],
+        },
+        head: {
+            control: 'inline-radio',
+            description:
+                'Header row styling. `subtle` uses the Token Balances header colour, a transparent (row-matching) background, and 8px/12px padding.',
+            options: ['default', 'subtle'],
+        },
+        labels: {
+            control: 'inline-radio',
+            description: '`muted` sets a muted colour on the first cell of each data row.',
+            options: ['default', 'muted'],
+        },
+        nowrap: { control: 'boolean' },
+        ui: { control: 'inline-radio', options: ['dashkit', 'tw'] },
+        variant: { control: 'inline-radio', options: ['plain', 'card'] },
+    },
     component: BaseTable,
     tags: ['autodocs', 'test'],
     title: 'Components/Shared/Table/BaseTable',
@@ -126,6 +153,67 @@ export const DashkitCardInsideCard: Story = {
                 </BaseTable>
             </BaseCardBody>
         </BaseCard>
+    ),
+};
+
+// `head="subtle"` restyles just the header row (muted `outer-space-300` colour, transparent row-matching
+// background, 8px/12px padding), matching the transaction Token Balances header. Flip the `head` control
+// to compare with `default`.
+export const DashkitCardSubtleHead: Story = {
+    args: { head: 'subtle', nowrap: true, ui: 'dashkit', variant: 'card' },
+    name: 'Dashkit / Card variant + subtle head',
+    render: args => (
+        <BaseTable {...args}>
+            <CardSampleRows />
+        </BaseTable>
+    ),
+};
+
+// The domain-list combination: `subtle` header + `subtle` rows (row-matching header background, muted
+// header colour, uniform 8px/12px padding across header and body). Flip `head`/`body` to compare.
+export const DashkitCardSubtleHeadAndBody: Story = {
+    args: { body: 'subtle', head: 'subtle', nowrap: true, ui: 'dashkit', variant: 'card' },
+    name: 'Dashkit / Card variant + subtle head & body',
+    render: args => (
+        <BaseTable {...args}>
+            <CardSampleRows />
+        </BaseTable>
+    ),
+};
+
+// `density="dense"` tightens every cell to 12px horizontal / 10px vertical padding with content
+// top-aligned — the compact spacing the inspector's Signatures / simulation-log card tables use. Flip
+// the `density` control to compare with `default`.
+export const DashkitCardDense: Story = {
+    args: { density: 'dense', nowrap: true, ui: 'dashkit', variant: 'card' },
+    name: 'Dashkit / Card variant + dense',
+    render: args => (
+        <BaseTable {...args}>
+            <CardSampleRows />
+        </BaseTable>
+    ),
+};
+
+export const DashkitCardEven: Story = {
+    args: { density: 'even', labels: 'muted', nowrap: true, ui: 'dashkit', variant: 'card' },
+    name: 'Dashkit / Card variant + even + muted labels',
+    render: args => (
+        <BaseTable {...args}>
+            <BaseTable.Body>
+                <BaseTable.Row>
+                    <BaseTable.Cell>Program</BaseTable.Cell>
+                    <BaseTable.Cell>ComputeBudget111111111111111111111111111111</BaseTable.Cell>
+                </BaseTable.Row>
+                <BaseTable.SectionRow>
+                    <BaseTable.Cell>Account Name</BaseTable.Cell>
+                    <BaseTable.Cell>Address</BaseTable.Cell>
+                </BaseTable.SectionRow>
+                <BaseTable.Row>
+                    <BaseTable.Cell>Source</BaseTable.Cell>
+                    <BaseTable.Cell>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</BaseTable.Cell>
+                </BaseTable.Row>
+            </BaseTable.Body>
+        </BaseTable>
     ),
 };
 

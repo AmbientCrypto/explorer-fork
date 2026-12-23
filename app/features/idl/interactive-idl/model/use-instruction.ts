@@ -1,7 +1,6 @@
 'use client';
 
 import { getIdlSpecType, type InstructionData } from '@entities/idl';
-import { useWallet } from '@solana/wallet-adapter-react';
 import {
     type Commitment,
     Connection,
@@ -14,8 +13,8 @@ import { useAtom } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useCluster } from '@/app/providers/cluster';
+import { useWallet } from '@/app/providers/wallet/use-wallet';
 import { Logger } from '@/app/shared/lib/logger';
-import { clusterUrl } from '@/app/utils/cluster';
 
 import { programAtom } from '../model/state-atoms';
 import { AnchorInterpreter } from './anchor/anchor-interpreter';
@@ -25,7 +24,7 @@ import type { ExecutionOptions, InstructionExecutionResult, InstructionSimulatio
 import { useExecuteTransaction } from './transaction/use-execute-transaction';
 import { useSimulateTransaction } from './transaction/use-simulate-transaction';
 import type { UnifiedProgram, UnifiedWallet } from './unified-program';
-import { BaseIdl } from './unified-program';
+import type { BaseIdl } from './unified-program';
 
 export type { InstructionExecutionResult } from './transaction/types';
 
@@ -35,9 +34,9 @@ type InstructionParams = {
 };
 
 interface UseInstructionOptions {
-    programId?: string;
+    programId?: string | undefined;
     cluster?: string;
-    idl?: BaseIdl;
+    idl?: BaseIdl | undefined;
     enabled?: boolean;
     interpreterName?: typeof AnchorInterpreter.NAME | typeof CodamaInterpreter.NAME;
     commitment?: Finality;
@@ -87,7 +86,8 @@ export function useInstruction({
 }: UseInstructionOptions): UseInstructionReturn {
     const interpreterName = interpreterNameOverride ?? detectInterpreterName(idl);
     const { publicKey, ...wallet } = useWallet();
-    const { cluster: currentCluster, customUrl } = useCluster();
+    // `url` is the active cluster already resolved to its RPC endpoint, so there is nothing to recompute.
+    const { url: currentClusterUrl } = useCluster();
 
     const [initializationError, setInitializationError] = useState<string>();
     const [isProgramLoading, setIsProgramLoading] = useState(false);
@@ -97,9 +97,9 @@ export function useInstruction({
 
     // Get connection for the specified cluster
     const connection = useMemo(() => {
-        const endpoint = cluster || clusterUrl(currentCluster, customUrl);
+        const endpoint = cluster || currentClusterUrl;
         return new Connection(endpoint);
-    }, [cluster, currentCluster, customUrl]);
+    }, [cluster, currentClusterUrl]);
 
     /// Allow to create Executor instance and update cluster-dependent connection
     const executorRef = useRef<IdlExecutor>(undefined);
@@ -281,14 +281,14 @@ export const isEnabled = ({
     idl,
     programId,
     publicKey,
-    connected,
+    canSign,
 }: {
     idl: unknown;
-    programId?: PublicKey | string | null;
-    publicKey: PublicKey | null;
-    connected: boolean;
+    programId?: PublicKey | string | null | undefined;
+    publicKey: PublicKey | undefined;
+    canSign: boolean;
 }): boolean => {
-    return Boolean(idl && programId && publicKey && connected === true);
+    return Boolean(idl && programId && publicKey && canSign === true);
 };
 
 function handleInitializeError(error: unknown | Error, message = 'Failed to initialize program') {

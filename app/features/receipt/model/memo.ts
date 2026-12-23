@@ -1,24 +1,10 @@
 import {
-    ParsedInstruction,
-    type ParsedTransactionWithMeta,
-    type PartiallyDecodedInstruction,
-    PublicKey,
-} from '@solana/web3.js';
-import { MEMO_PROGRAM_ADDRESS } from '@solana-program/memo';
+    getTransactionMemos,
+    type MemoDisplayText,
+    toMemoDisplayText,
+    type TransactionWithMeta,
+} from '@entities/transaction-data';
 
-import { isParsedInstruction } from './types';
-
-export function extractMemoFromTransaction(transaction: ParsedTransactionWithMeta): string | undefined {
-    const { transaction: tx } = transaction;
-    const memoInstruction = tx.message.instructions.find(isMemoProgram);
-    return memoInstruction && extractMemoFromInstruction(memoInstruction);
-}
-
-function isMemoProgram(instruction: ParsedInstruction | PartiallyDecodedInstruction): boolean {
-    const memoProgramId = new PublicKey(MEMO_PROGRAM_ADDRESS);
-    return instruction.programId.equals(memoProgramId);
-}
-
-function extractMemoFromInstruction(instruction: ParsedInstruction | PartiallyDecodedInstruction): string | undefined {
-    return isParsedInstruction(instruction) ? String(instruction.parsed) : undefined;
+export function extractMemoFromTransaction(transaction: TransactionWithMeta): MemoDisplayText | undefined {
+    return getTransactionMemos(transaction.transaction).map(toMemoDisplayText).at(0);
 }

@@ -1,81 +1,46 @@
 import { gen } from '@__fixtures__/gen';
 import {
+    ownedToken,
+    ownedTokensEntry,
+    OWNER,
+    USDC_HOLDING,
+    USDC_MINT,
+    USDC_TOKEN_INFO,
+} from '@components/account/__fixtures__/owned-tokens';
+import { getVerifiedTokenInfosSwrKey } from '@entities/token-info';
+import {
     DispatchContext as TokensDispatch,
     type State as TokensState,
     StateContext as TokensStateCtx,
 } from '@providers/accounts/tokens';
-import { FetchStatus } from '@providers/cache';
-import { PublicKey } from '@solana/web3.js';
 import { MockAccountsProvider } from '@storybook-config/__mocks__/MockAccountsProvider';
 import { MockClusterProvider as ClusterProvider } from '@storybook-config/__mocks__/MockClusterProvider';
-import { nextjsParameters, withTokenInfoBatch } from '@storybook-config/decorators';
 import type { Decorator, Meta, StoryObj } from '@storybook-config/types';
 import React from 'react';
+import { expect, within } from 'storybook/test';
+import { SWRConfig, unstable_serialize } from 'swr';
 
 import { OwnedTokensCard } from '../OwnedTokensCard';
 
-const ADDRESS = '11111111111111111111111111111111';
 const noop = () => undefined;
+
+const WSOL_MINT = 'So11111111111111111111111111111111111111112';
+
+const swrFallback = {
+    [unstable_serialize(getVerifiedTokenInfosSwrKey([USDC_MINT, WSOL_MINT]))]: [USDC_TOKEN_INFO],
+};
 
 const tokensState = (entries: TokensState['entries']): TokensState => ({
     entries,
     url: 'https://api.mainnet-beta.solana.com',
 });
 
-const sampleTokensEntry = {
-    data: {
-        tokens: [
-            {
-                info: {
-                    isNative: false,
-                    mint: new PublicKey('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'),
-                    owner: new PublicKey(ADDRESS),
-                    state: 'initialized' as const,
-                    tokenAmount: { amount: '1234560000', decimals: 6, uiAmount: 1234.56, uiAmountString: '1234.56' },
-                },
-                name: 'USD Coin',
-                pubkey: new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'),
-                symbol: 'USDC',
-            },
-        ],
-    },
-    status: FetchStatus.Fetched,
-};
+const sampleTokensEntry = ownedTokensEntry([USDC_HOLDING]);
 
-const sampleTokensWithLogosEntry = {
-    data: {
-        tokens: [
-            {
-                info: {
-                    isNative: false,
-                    mint: new PublicKey('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'),
-                    owner: new PublicKey(ADDRESS),
-                    state: 'initialized' as const,
-                    tokenAmount: { amount: '1234560000', decimals: 6, uiAmount: 1234.56, uiAmountString: '1234.56' },
-                },
-                logoURI:
-                    'https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png',
-                name: 'USD Coin',
-                pubkey: new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'),
-                symbol: 'USDC',
-            },
-            {
-                info: {
-                    isNative: false,
-                    mint: new PublicKey('So11111111111111111111111111111111111111112'),
-                    owner: new PublicKey(ADDRESS),
-                    state: 'initialized' as const,
-                    tokenAmount: { amount: '5000000000', decimals: 9, uiAmount: 5, uiAmountString: '5' },
-                },
-                // Empty logoURI on one row exercises the placeholder branch alongside the img branch.
-                name: 'Wrapped SOL',
-                pubkey: gen.publicKey(2),
-                symbol: 'wSOL',
-            },
-        ],
-    },
-    status: FetchStatus.Fetched,
-};
+const sampleTokensWithLogosEntry = ownedTokensEntry([
+    USDC_HOLDING,
+    ownedToken({ amount: 5000000000n, decimals: 9, uiAmountString: '5' }, gen.address(2), WSOL_MINT),
+]);
 
 function MockTokensState({ children, value }: { children: React.ReactNode; value: TokensState }) {
     return (
@@ -90,31 +55,25 @@ function MockTokensState({ children, value }: { children: React.ReactNode; value
 }
 
 const withTokens: Decorator = Story => (
-    <MockTokensState value={tokensState({ [ADDRESS]: sampleTokensEntry as any })}>
+    <MockTokensState value={tokensState({ [OWNER]: sampleTokensEntry })}>
         <Story />
     </MockTokensState>
 );
 
 const withTokensAndLogos: Decorator = Story => (
-    <MockTokensState value={tokensState({ [ADDRESS]: sampleTokensWithLogosEntry as any })}>
+    <MockTokensState value={tokensState({ [OWNER]: sampleTokensWithLogosEntry })}>
         <Story />
     </MockTokensState>
 );
 
 const withNoTokens: Decorator = Story => (
-    <MockTokensState
-        value={tokensState({
-            [ADDRESS]: { data: { tokens: [] }, status: FetchStatus.Fetched },
-        })}
-    >
+    <MockTokensState value={tokensState({ [OWNER]: ownedTokensEntry([]) })}>
         <Story />
     </MockTokensState>
 );
 
 const meta = {
     component: OwnedTokensCard,
-    decorators: [withTokenInfoBatch],
-    parameters: nextjsParameters,
     tags: ['autodocs', 'test'],
     title: 'Components/Account/OwnedTokensCard',
 } satisfies Meta<typeof OwnedTokensCard>;
@@ -122,17 +81,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const WithHoldings: Story = {
-    args: { address: ADDRESS },
+export const WithHoldings = {
+    args: { address: OWNER },
     decorators: [withTokens],
-};
+} satisfies Story;
 
 export const WithLogos: Story = {
-    args: { address: ADDRESS },
-    decorators: [withTokensAndLogos],
+    args: { address: OWNER },
+    decorators: [
+        Story => (
+            <SWRConfig value={{ fallback: swrFallback, provider: () => new Map(), revalidateOnMount: false }}>
+                <Story />
+            </SWRConfig>
+        ),
+        withTokensAndLogos,
+    ],
+    play: async ({ canvasElement }) => {
+        // GridTable mobile="stack" renders the balance in both the desktop and mobile layouts.
+        const balances = await within(canvasElement).findAllByText('1,234.56 USDC');
+        expect(balances.length).toBeGreaterThan(0);
+        await expect(canvasElement.querySelector('img')).toHaveAttribute('src', USDC_TOKEN_INFO.logoURI);
+    },
 };
 
 export const Empty: Story = {
-    args: { address: ADDRESS },
+    args: { address: OWNER },
     decorators: [withNoTokens],
 };

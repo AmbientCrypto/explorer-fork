@@ -1,15 +1,14 @@
 import { parseInstruction } from '@codama/dynamic-parsers';
 import { rootNodeFromAnchor } from '@codama/nodes-from-anchor';
-import { Idl, Program } from '@coral-xyz/anchor';
-import { formatSerdeIdl, getFormattedIdl, getProvider } from '@entities/idl';
-import { TransactionInstruction } from '@solana/web3.js';
-import { type RootNode } from 'codama';
+import { type Idl, Program } from '@coral-xyz/anchor';
+import { formatSerdeIdl, getFormattedIdl, getIdlDeclaredAddress, getProvider } from '@entities/idl';
+import type { TransactionInstruction } from '@solana/web3.js';
+import type { RootNode } from 'codama';
 
 import { Logger } from '@/app/shared/lib/logger';
 import { toKitInstruction } from '@/app/shared/lib/web3js-compat';
 
 import { type AnchorInstructionDecoded, decodeAnchorInstruction } from './decode-anchor-instruction';
-import { withSingleInstructionDiscriminator } from './with-single-instruction-discriminator';
 
 type CodamaParsedInstruction = NonNullable<ReturnType<typeof parseInstruction>>;
 
@@ -26,21 +25,16 @@ export type IdlInstructionDecode =
 // `decode-instruction-*` slices, which know one program statically, this decodes any program given its
 // (Codama or Anchor) IDL. Uses web3.js because the Anchor fallback (`Program`/`BorshInstructionCoder`)
 // is web3.js-native.
-// Codama root nodes carry the program id at `program.publicKey`; Anchor IDLs at `address` (0.30+) or `metadata.address`.
-function idlProgramAddress(idl: unknown): string | undefined {
-    const root = idl as { program?: { publicKey?: string }; address?: string; metadata?: { address?: string } };
-    return root?.program?.publicKey ?? root?.address ?? root?.metadata?.address;
-}
-
 export function decodeInstructionWithIdl(ix: TransactionInstruction, idl: unknown, url: string): IdlInstructionDecode {
     const kitIx = toKitInstruction(ix);
 
     // A resolved IDL whose declared program differs from the instruction's is a wiring bug (wrong IDL
     // routed to this instruction) — fail loud rather than mis-decode against the wrong interface.
-    const declaredProgram = idlProgramAddress(idl);
-    if (declaredProgram && declaredProgram !== kitIx.programAddress) {
+    const declared = getIdlDeclaredAddress(idl);
+    const declaredProgram = declared.kind === 'address' ? declared.address : undefined;
+    if (declared.kind === 'malformed' || (declaredProgram && declaredProgram !== kitIx.programAddress)) {
         const error = new Error(
-            `[decode-instruction-with-idl] IDL program ${declaredProgram} does not match instruction program ${kitIx.programAddress}`,
+            `[decode-instruction-with-idl] IDL program ${declaredProgram ?? '(malformed)'} does not match instruction program ${kitIx.programAddress}`,
         );
         Logger.panic(error, { sentryExtras: { declaredProgram, programAddress: kitIx.programAddress } });
         throw error;
@@ -49,15 +43,17 @@ export function decodeInstructionWithIdl(ix: TransactionInstruction, idl: unknow
     const tryCodama = (root: RootNode): CodamaParsedInstruction | undefined => {
         try {
             return parseInstruction(root, kitIx) ?? undefined;
-        } catch {
+        } catch (error) {
+            Logger.error(new Error('Codama parseInstruction failed', { cause: error }), {
+                sentry: true,
+            });
             return undefined;
         }
     };
 
     // Codama-native IDLs (PMP and any stored Codama root node) decode through Codama directly.
     if ((idl as { kind?: string })?.kind === 'rootNode') {
-        // Single-instruction programs without discriminators (e.g. Memo): inject a catch-all.
-        const parsedIx = tryCodama(idl as RootNode) ?? tryCodama(withSingleInstructionDiscriminator(idl as RootNode));
+        const parsedIx = tryCodama(idl as RootNode);
         return parsedIx ? { kind: 'codama', parsedIx } : { kind: 'unknown' };
     }
 

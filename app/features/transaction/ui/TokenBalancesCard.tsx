@@ -4,29 +4,27 @@ import ScaledUiAmountMultiplierTooltip from '@components/account/token-extension
 import { Address } from '@components/common/Address';
 import { BalanceDelta } from '@components/common/BalanceDelta';
 import { cn } from '@components/shared/utils';
+import { formatUiAmount, toUiAmount, type TransactionTokenBalance } from '@entities/token-amount';
+import { useTokenInfos } from '@entities/token-info';
 import { useTransactionDetails } from '@providers/transactions';
-import { ParsedMessageAccount, PublicKey, TokenBalance } from '@solana/web3.js';
-import { SignatureProps } from '@utils/index';
-import { BigNumber } from 'bignumber.js';
-import { useState } from 'react';
-import useAsyncEffect from 'use-async-effect';
+import { invariant } from '@shared/lib/invariant';
+import { type ParsedMessageAccount, PublicKey } from '@solana/web3.js';
+import type { SignatureProps } from '@utils/index';
 
-import { useScaledUiAmountForMint } from '@/app/providers/accounts/tokens';
+import { getAmountMultiplier, useScaledUiAmountMultiplier } from '@/app/providers/accounts/tokens';
 import { useCluster } from '@/app/providers/cluster';
-import { getTokenInfos } from '@/app/utils/token-info';
-
-import { CollapsibleSection } from './CollapsibleSection';
+import { DataListCard, DataListRow } from '@/app/shared/ui/DataListCard';
+import { ROW_PADDING } from '@/app/shared/ui/spacing';
 
 type TokenBalanceRow = {
     account: PublicKey;
-    owner?: string;
+    owner?: string | undefined;
     mint: string;
-    balance: string;
-    delta: BigNumber;
+    preAmount: bigint;
+    postAmount: bigint;
+    decimals: number;
     accountIndex: number;
 };
-
-const GRID_TEMPLATE = 'grid-cols-[minmax(auto,1.25rem)_1fr_minmax(auto,170px)_minmax(auto,180px)]';
 
 export function TokenBalancesCard({ signature }: SignatureProps) {
     const details = useTransactionDetails(signature);
@@ -58,246 +56,152 @@ export type TokenBalancesCardInnerProps = {
 };
 
 export function TokenBalancesCardInner({ rows }: TokenBalancesCardInnerProps) {
-    const { cluster, url } = useCluster();
-    const [tokenSymbols, setTokenSymbols] = useState<Map<string, string>>(new Map());
-    const mintKey = rows.map(r => r.mint).join(',');
-
-    useAsyncEffect(
-        async isMounted => {
-            const mints = rows.map(r => new PublicKey(r.mint));
-            getTokenInfos(mints, cluster, url).then(tokens => {
-                if (isMounted()) {
-                    setTokenSymbols(new Map(tokens?.map(t => [t.address, t.symbol])));
-                }
-            });
-        },
-        [mintKey],
-    );
+    const { cluster, genesisHash } = useCluster();
+    const { tokenInfos } = useTokenInfos({
+        cluster,
+        genesisHash,
+        includeOnChainFallback: true,
+        mints: rows.map(row => row.mint),
+    });
 
     return (
-        <CollapsibleSection id="tokens" title="Tokens">
-            <div
-                className={cn(
-                    'hidden px-3 py-1.5 md:px-4 lg:grid',
-                    'gap-5 text-xs uppercase text-outer-space-300',
-                    'border-1 border-b border-white/10 [border-bottom-style:solid]',
-                    GRID_TEMPLATE,
-                )}
-            >
-                <div>#</div>
-                <div>Owner / Address / Token</div>
-                <div className="text-right">Change</div>
-                <div className="text-right">Post Balance</div>
-            </div>
+        <DataListCard id="tokens" title="Tokens" className="mb-6">
             {rows.map((row, index) => (
                 <TokenBalanceRow
                     index={index}
                     key={row.account.toBase58() + row.mint}
                     account={row.account}
                     owner={row.owner}
-                    delta={row.delta}
-                    balance={row.balance}
+                    preAmount={row.preAmount}
+                    postAmount={row.postAmount}
+                    decimals={row.decimals}
                     mint={row.mint}
-                    units={tokenSymbols.get(row.mint) || 'tokens'}
+                    units={tokenInfos.get(row.mint)?.symbol || 'tokens'}
                 />
             ))}
-        </CollapsibleSection>
+        </DataListCard>
     );
 }
 
 function TokenBalanceRow({
     account,
     owner,
-    delta,
-    balance,
+    preAmount,
+    postAmount,
+    decimals,
     mint,
     units,
     index,
 }: {
     account: PublicKey;
-    owner?: string;
-    delta: BigNumber;
-    balance: string;
+    owner?: string | undefined;
+    preAmount: bigint;
+    postAmount: bigint;
+    decimals: number;
     mint: string;
     units: string;
     index: number;
 }) {
-    const [_, scaledUiAmountMultiplier] = useScaledUiAmountForMint(mint, balance);
-    const scaledBalance = new BigNumber(balance).multipliedBy(scaledUiAmountMultiplier).toString();
-    const scaledDelta = delta.multipliedBy(scaledUiAmountMultiplier);
+    const scaledUiAmountMultiplier = useScaledUiAmountMultiplier(mint);
+    const multiplier = getAmountMultiplier(scaledUiAmountMultiplier);
+    const scaledBalance = toUiAmount({ amount: postAmount, decimals, multiplier });
+    const scaledDelta = scaledBalance.minus(toUiAmount({ amount: preAmount, decimals, multiplier }));
     const mintPubkey = new PublicKey(mint);
     const ownerPubkey = owner ? new PublicKey(owner) : undefined;
 
     return (
-        <div className="border-1 border-b border-white/10 [border-bottom-style:solid] last:border-b-0">
-            {/* Mobile layout */}
-            <div className="flex flex-col gap-1 px-3 py-3 text-sm md:px-4 lg:hidden">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <span className="w-16 shrink-0 text-outer-space-300">Change</span>
-                        <BalanceDelta delta={scaledDelta} />
-                    </div>
-                    <span className="text-outer-space-300">{index + 1}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className="w-16 shrink-0 text-outer-space-300">Balance</span>
-                    <span className="whitespace-nowrap">
-                        {scaledBalance} {units}
-                        <ScaledUiAmountMultiplierTooltip
-                            rawAmount={balance}
-                            scaledUiAmountMultiplier={scaledUiAmountMultiplier}
-                        />
-                    </span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className="w-16 shrink-0 text-outer-space-300">Token</span>
-                    <Address pubkey={mintPubkey} link fetchTokenLabelInfo />
-                </div>
-                {ownerPubkey && (
-                    <div className="flex items-center gap-2">
-                        <span className="w-16 shrink-0 text-outer-space-300">Owner</span>
-                        <Address pubkey={ownerPubkey} link />
-                    </div>
-                )}
-                <div className="flex items-center gap-2">
-                    <span className="w-16 shrink-0 text-outer-space-300">Addr</span>
-                    <Address pubkey={account} link />
-                </div>
-            </div>
-
-            {/* Desktop layout */}
-            <div
-                className={cn(
-                    'hidden min-h-9 px-3 py-2.5 md:px-4 lg:grid',
-                    'items-start gap-x-5 whitespace-nowrap text-sm',
-                    "[grid-template-areas:'number_address_change_balance']",
-                    GRID_TEMPLATE,
-                )}
-            >
-                <div className="text-outer-space-300 [grid-area:number]">{index + 1}</div>
-                <div className="flex flex-col [grid-area:address]">
+        <DataListRow>
+            <div className={cn('flex min-h-9 items-start gap-3 text-sm', ROW_PADDING)}>
+                <div className="shrink-0 text-outer-space-300">{index + 1}</div>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     {ownerPubkey && (
                         <div className="flex items-center gap-3">
-                            <span className="min-w-11 text-sm text-outer-space-300">Owner</span>
+                            <span className="w-14 shrink-0 text-outer-space-300">Owner</span>
                             <Address pubkey={ownerPubkey} link />
                         </div>
                     )}
                     <div className="flex items-center gap-3">
-                        <span className="min-w-11 text-sm text-outer-space-300">Addr</span>
+                        <span className="w-14 shrink-0 text-outer-space-300">Addr</span>
                         <Address pubkey={account} link />
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className="min-w-11 text-sm text-outer-space-300">Token</span>
+                        <span className="w-14 shrink-0 text-outer-space-300">Token</span>
                         <Address pubkey={mintPubkey} link fetchTokenLabelInfo />
                     </div>
                 </div>
-                <div className="justify-self-end [grid-area:change]">
+                <div className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap text-right">
                     <BalanceDelta delta={scaledDelta} />
-                </div>
-                <div className="justify-self-end [grid-area:balance]">
-                    {scaledBalance} {units}
-                    <ScaledUiAmountMultiplierTooltip
-                        rawAmount={balance}
-                        scaledUiAmountMultiplier={scaledUiAmountMultiplier}
-                    />
+                    <span>
+                        {formatUiAmount(scaledBalance)} {units}
+                        <ScaledUiAmountMultiplierTooltip
+                            rawAmount={{ amount: postAmount, decimals }}
+                            scaledUiAmountMultiplier={scaledUiAmountMultiplier}
+                        />
+                    </span>
                 </div>
             </div>
-        </div>
+        </DataListRow>
     );
 }
 
 export function generateTokenBalanceRows(
-    preTokenBalances: TokenBalance[],
-    postTokenBalances: TokenBalance[],
+    preTokenBalances: TransactionTokenBalance[],
+    postTokenBalances: TransactionTokenBalance[],
     accounts: ParsedMessageAccount[],
 ): TokenBalanceRow[] {
-    const preBalanceMap: { [index: number]: TokenBalance } = {};
-    const postBalanceMap: { [index: number]: TokenBalance } = {};
+    const preBalanceMap = new Map<number, TransactionTokenBalance>();
+    const postBalanceMap = new Map<number, TransactionTokenBalance>();
 
-    preTokenBalances.forEach(balance => (preBalanceMap[balance.accountIndex] = balance));
-    postTokenBalances.forEach(balance => (postBalanceMap[balance.accountIndex] = balance));
+    preTokenBalances.forEach(balance => preBalanceMap.set(balance.accountIndex, balance));
+    postTokenBalances.forEach(balance => postBalanceMap.set(balance.accountIndex, balance));
 
     // Check if any pre token balances do not have corresponding
     // post token balances. If not, insert a post balance of zero
     // so that the delta is displayed properly
-    for (const index in preBalanceMap) {
-        const preBalance = preBalanceMap[index];
-        if (!postBalanceMap[index]) {
-            postBalanceMap[index] = {
-                accountIndex: Number(index),
+    for (const [index, preBalance] of preBalanceMap) {
+        if (!postBalanceMap.has(index)) {
+            postBalanceMap.set(index, {
+                accountIndex: index,
                 mint: preBalance.mint,
-                uiTokenAmount: {
-                    amount: '0',
-                    decimals: preBalance.uiTokenAmount.decimals,
-                    uiAmount: null,
-                    uiAmountString: '0',
-                },
-            };
+                owner: undefined,
+                tokenAmount: { amount: 0n, decimals: preBalance.tokenAmount.decimals },
+            });
         }
     }
 
     const rows: TokenBalanceRow[] = [];
 
-    for (const index in postBalanceMap) {
-        const { uiTokenAmount, accountIndex, mint, owner } = postBalanceMap[index];
-        const preBalance = preBalanceMap[accountIndex];
-        const account = accounts[accountIndex].pubkey;
+    for (const { tokenAmount, accountIndex, mint, owner } of postBalanceMap.values()) {
+        const preBalance = preBalanceMap.get(accountIndex);
+        const account = accounts.at(accountIndex)?.pubkey;
+        invariant(account, `account index ${accountIndex} out of range`);
 
-        if (!uiTokenAmount.uiAmountString) {
-            // uiAmount deprecation
-            continue;
-        }
-
-        const postBalanceUiAmountString = uiTokenAmount.uiAmountString;
-        const preBalanceUiAmountString = preBalance?.uiTokenAmount.uiAmountString;
+        const { amount: postAmount, decimals } = tokenAmount;
 
         // case where mint changes
         if (preBalance && preBalance.mint !== mint) {
-            if (!preBalanceUiAmountString) {
-                // uiAmount deprecation
-                continue;
-            }
-
             rows.push({
-                account: accounts[accountIndex].pubkey,
+                account,
                 accountIndex,
-                balance: '0',
-                delta: new BigNumber(-preBalanceUiAmountString),
+                decimals: preBalance.tokenAmount.decimals,
                 mint: preBalance.mint,
                 owner,
+                postAmount: 0n,
+                preAmount: preBalance.tokenAmount.amount,
             });
 
-            rows.push({
-                account: accounts[accountIndex].pubkey,
-                accountIndex,
-                balance: postBalanceUiAmountString,
-                delta: new BigNumber(postBalanceUiAmountString),
-                mint: mint,
-                owner,
-            });
+            rows.push({ account, accountIndex, decimals, mint, owner, postAmount, preAmount: 0n });
             continue;
-        }
-
-        let delta;
-
-        if (preBalance) {
-            if (!preBalanceUiAmountString) {
-                // uiAmount deprecation
-                continue;
-            }
-
-            delta = new BigNumber(postBalanceUiAmountString).minus(new BigNumber(preBalanceUiAmountString || 0));
-        } else {
-            delta = new BigNumber(postBalanceUiAmountString);
         }
 
         rows.push({
             account,
             accountIndex,
-            balance: postBalanceUiAmountString,
-            delta,
+            decimals,
             mint,
             owner,
+            postAmount,
+            preAmount: preBalance?.tokenAmount.amount ?? 0n,
         });
     }
 

@@ -3,11 +3,11 @@
 
 import type { Address } from '@solana/kit';
 import Link from 'next/link';
-import React from 'react';
 import { Check, Copy, XCircle } from 'react-feather';
 
 import { cn } from '@/app/components/shared/utils';
 import { useCopyToClipboard } from '@/app/shared/lib/useCopyToClipboard';
+import { LINK_CLASS_NAME } from '@/app/shared/ui/link-class-name';
 import { useClusterPath } from '@/app/utils/url';
 
 type Truncate = { head: number; tail: number };
@@ -29,7 +29,7 @@ export function AddressLink({ address, truncate, className, 'aria-label': ariaLa
             <CopyButton text={address} />
             <Link
                 href={href}
-                className="text-dk-primary-dark hover:text-dark-accent"
+                className={LINK_CLASS_NAME}
                 aria-label={ariaLabel ?? `Open address ${address}`}
                 title={truncate ? address : undefined}
             >
@@ -39,7 +39,7 @@ export function AddressLink({ address, truncate, className, 'aria-label': ariaLa
     );
 }
 
-function abbreviateAddress(address: string, { head, tail }: Truncate): string {
+export function abbreviateAddress(address: string, { head, tail }: Truncate): string {
     if (address.length <= head + tail + 1) return address;
     return `${address.slice(0, head)}…${address.slice(-tail)}`;
 }

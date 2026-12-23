@@ -1,5 +1,6 @@
-import { nextjsParameters, withCluster } from '@storybook-config/decorators';
-import { INITIAL_VIEWPORTS, withViewportFromGlobal } from '@storybook-config/responsive-decorators';
+import { makeBlock } from '@entities/block-data/__fixtures__/block-builders';
+import { withCluster } from '@storybook-config/decorators';
+import { withViewportFromGlobal } from '@storybook-config/responsive-decorators';
 import type { Meta, StoryObj } from '@storybook-config/types';
 
 import { BlockProgramsCard } from '../BlockProgramsCard';
@@ -7,10 +8,6 @@ import { BlockProgramsCard } from '../BlockProgramsCard';
 const meta: Meta<typeof BlockProgramsCard> = {
     component: BlockProgramsCard,
     decorators: [withCluster, withViewportFromGlobal],
-    parameters: {
-        ...nextjsParameters,
-        viewport: { options: INITIAL_VIEWPORTS },
-    },
     tags: ['autodocs', 'test'],
     title: 'Components/Block/BlockProgramsCard@Media',
 };
@@ -18,7 +15,7 @@ const meta: Meta<typeof BlockProgramsCard> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const args = { block: { transactions: [] } as any };
+const args = { block: makeBlock([]) };
 
 export const Mobile: Story = { args, globals: { viewport: { value: 'iphonex' } } };
 export const TabletPortrait: Story = { args, globals: { viewport: { value: 'ipad' } } };

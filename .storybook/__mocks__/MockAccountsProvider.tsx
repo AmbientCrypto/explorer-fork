@@ -1,4 +1,5 @@
-import { Account, DispatchContext, FetchersContext, State, StateContext } from '@providers/accounts';
+import { makeAccount } from '@entities/account/__fixtures__/account';
+import { type Account, DispatchContext, FetchersContext, type State, StateContext } from '@providers/accounts';
 import { TOKEN_PROGRAM_ID } from '@providers/accounts/tokens';
 import { PublicKey, SystemProgram } from '@solana/web3.js';
 import React from 'react';
@@ -14,14 +15,14 @@ invariant(BPF_LOADER_2_KEY, 'BPF Loader 2 program ID not found in LOADER_IDS');
 const BPF_LOADER_2 = new PublicKey(BPF_LOADER_2_KEY);
 
 // Mock account data for programs
-const createMockProgramAccount = (pubkey: PublicKey): Account => ({
-    pubkey,
-    lamports: 5_542_247_638, // ~5.54 SOL
-    executable: true,
-    owner: BPF_LOADER_2,
-    space: 36,
-    data: {},
-});
+const createMockProgramAccount = (pubkey: PublicKey): Account =>
+    makeAccount({
+        executable: true,
+        lamports: 5_542_247_638, // ~5.54 SOL
+        owner: BPF_LOADER_2,
+        pubkey,
+        space: 36,
+    });
 
 // Pre-populated mock entries for known programs
 const mockState: State = {
@@ -47,6 +48,12 @@ const mockFetchers = {
 
 type MockAccountsProviderProps = {
     children: React.ReactNode;
+    /**
+     * Extra cache entries, merged over the built-in program accounts. Lets a story drive a component that reads
+     * an account by address without touching this shared fixture - see `withMockTransactions`.
+     */
+    accounts?: State['entries'];
+    state?: State;
 };
 
 /**
@@ -74,9 +81,14 @@ type MockAccountsProviderProps = {
  *
  * To add more mock accounts, add entries to the `mockState.entries` object.
  */
-export function MockAccountsProvider({ children }: MockAccountsProviderProps) {
+export function MockAccountsProvider({ accounts, children, state: base = mockState }: MockAccountsProviderProps) {
+    const state: State = React.useMemo(
+        () => (accounts ? { ...base, entries: { ...base.entries, ...accounts } } : base),
+        [accounts, base],
+    );
+
     return (
-        <StateContext.Provider value={mockState}>
+        <StateContext.Provider value={state}>
             <DispatchContext.Provider value={() => {}}>
                 <FetchersContext.Provider value={mockFetchers as any}>{children}</FetchersContext.Provider>
             </DispatchContext.Provider>

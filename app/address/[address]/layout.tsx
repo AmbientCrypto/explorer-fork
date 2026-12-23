@@ -1,17 +1,13 @@
 'use client';
 import './styles.css';
-import '@/app/types/bigint'; // polyfill toJSON for BigInt
 
 import { AddressLookupTableAccountSection } from '@components/account/address-lookup-table/AddressLookupTableAccountSection';
 import { isAddressLookupTableAccount } from '@components/account/address-lookup-table/types';
 import { AuctionAccountSection } from '@components/account/AuctionAccountSection';
 import { ConfigAccountSection } from '@components/account/ConfigAccountSection';
 import { FeatureAccountSection } from '@components/account/FeatureAccountSection';
-import { isNFTokenAccount, parseNFTokenCollectionAccount } from '@components/account/nftoken/isNFTokenAccount';
-import { NFTOKEN_ADDRESS } from '@components/account/nftoken/nftoken';
-import { NFTokenAccountSection } from '@components/account/nftoken/NFTokenAccountSection';
 import { NonceAccountSection } from '@components/account/NonceAccountSection';
-import { detectSquadsAccountType, SquadsAccountSection } from '@components/account/squads/SquadsAccountSection';
+import { SquadsAccountSection } from '@components/account/squads/SquadsAccountSection';
 import { SysvarAccountSection } from '@components/account/SysvarAccountSection';
 import { showGenericAccountTabs } from '@components/account/tabs';
 import { TokenAccountSection } from '@components/account/TokenAccountSection';
@@ -21,50 +17,68 @@ import { ErrorCard } from '@components/common/ErrorCard';
 import { LoadingCard } from '@components/common/LoadingCard';
 import { Header } from '@components/Header';
 import { useRefreshAccount } from '@entities/account';
+// Deliberately import from `lib/program-address`, NOT from `index`, which pulls the client and pako.
+import { isPmpAccount } from '@entities/pmp-account/lib/program-address';
+import { useSquadsMultisigLookup } from '@entities/squads-multisig';
+import { isRedactedTokenAddress, type TokenInfo, useTokenInfo } from '@entities/token-info';
+import { ACCOUNT_COMPRESSION_PROGRAM_ADDRESS } from '@explorer/decoder-account-compression/program-ids';
+import { NFTOKEN_ADDRESS } from '@explorer/decoder-nftoken/program-ids';
+import { detectSquadsAccountType } from '@explorer/decoder-squads/detection';
+import {
+    ADDRESS_LOOKUP_TABLE_PROGRAM_LABEL,
+    BPF_UPGRADEABLE_LOADER_PROGRAM_LABEL,
+    CONFIG_PROGRAM_LABEL,
+    isParsedAccountProgram,
+    NONCE_PROGRAM_LABEL,
+    STAKE_PROGRAM_LABEL,
+    SYSVAR_PROGRAM_LABEL,
+    VOTE_PROGRAM_LABEL,
+} from '@explorer/parsers';
+import { isNftokenCollection, NftokenAccountSection } from '@features/nftoken';
 import { SecurityNotification } from '@features/security-txt';
 import { StakeAccountSection } from '@features/stake';
 import { VoteAccountSection } from '@features/vote';
 import {
-    Account,
+    type Account,
     AccountsProvider,
     isTokenProgramData,
-    TokenProgramData,
-    UpgradeableLoaderAccountData,
+    type TokenProgramData,
+    type UpgradeableLoaderAccountData,
     useAccountInfo,
     useFetchAccountInfo,
 } from '@providers/accounts';
 import FLAGGED_ACCOUNTS_WARNING from '@providers/accounts/flagged-accounts';
-import { CacheEntry, FetchStatus } from '@providers/cache';
+import { type CacheEntry, FetchStatus, isFetchingWithoutData } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
-import { Address } from '@solana/kit';
-import { PROGRAM_ID as ACCOUNT_COMPRESSION_ID } from '@solana/spl-account-compression';
+import { getOwn } from '@shared/lib/object';
+import { toKitAddress } from '@shared/lib/web3js-compat';
+import { SOLANA_ATTESTATION_SERVICE_PROGRAM_ADDRESS as SAS_PROGRAM_ID } from '@solana/attestation';
+import type { Address } from '@solana/kit';
 import { PublicKey } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ADDRESS } from '@solana-program/token-2022';
 import { ClusterStatus } from '@utils/cluster';
 import { FEATURE_PROGRAM_ID } from '@utils/parseFeatureAccount';
-import { useSearchParams } from 'next/navigation';
-import React, { PropsWithChildren, Suspense, use } from 'react';
+import { redirect, RedirectType } from 'next/navigation';
+import React, { type PropsWithChildren, Suspense, use } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import { SOLANA_ATTESTATION_SERVICE_PROGRAM_ADDRESS as SAS_PROGRAM_ID } from 'sas-lib';
-import useSWRImmutable from 'swr/immutable';
 
 import { CompressedNftCard } from '@/app/components/account/CompressedNftCard';
 import { SolanaAttestationServiceCard } from '@/app/components/account/sas/SolanaAttestationCard';
 import { getFeatureInfo, useFeatureInfo } from '@/app/entities/feature-gate';
 import { hasTokenMetadata } from '@/app/features/metadata';
-import { useCompressedNft } from '@/app/providers/compressed-nft';
-import { useSquadsMultisigLookup } from '@/app/providers/squadsMultisig';
-import { type NavigationTab, NavigationTabLink, NavigationTabs } from '@/app/shared/ui/navigation-tabs';
-import { PageContainer } from '@/app/shared/ui/page-container/PageContainer';
-import { StickyHeader } from '@/app/shared/ui/sticky-header/StickyHeader';
-import { isAttestationAccount } from '@/app/utils/attestation-service';
 import {
-    fetchFullTokenInfo,
-    FullTokenInfo,
-    getFullTokenInfoSwrKey,
-    isRedactedTokenAddress,
-} from '@/app/utils/token-info';
-import { pickClusterParams } from '@/app/utils/url';
+    isSubscriptionsAccount,
+    SubscriptionsAccountCard,
+    SubscriptionsEventAuthorityCard,
+    useIsEventAuthority,
+    useWalletDelegations,
+    useWalletPlans,
+} from '@/app/features/subscriptions';
+import { useCompressedNft } from '@/app/providers/compressed-nft';
+import { type NavigationTab, NavigationTabLink, NavigationTabs } from '@/app/shared/ui/navigation-tabs';
+import { PageLayout, PageSections } from '@/app/shared/ui/page-layout';
+import { isAttestationAccount } from '@/app/utils/attestation-service';
+import { useBuildClusterPath, useClusterPath } from '@/app/utils/url';
 
 import { AccountDataTab } from './AccountDataTab';
 
@@ -76,18 +90,12 @@ const TABS_LOOKUP: Record<string, AddressTab[]> = {
         { path: 'verified-build', title: 'Verified Build' },
     ],
     'spl-account-compression': [{ path: 'concurrent-merkle-tree', title: 'Concurrent Merkle Tree' }],
-    'spl-token-2022:mint': [
-        { path: 'transfers', title: 'Transfers' },
-        { path: 'instructions', title: 'Instructions' },
-    ],
+    'spl-token-2022:mint': [{ path: 'transfers', title: 'Transfers' }],
     'spl-token-2022:mint:metaplexNFT': [
         { path: 'metadata', title: 'Metadata' },
         { path: 'attributes', title: 'Attributes' },
     ],
-    'spl-token:mint': [
-        { path: 'transfers', title: 'Transfers' },
-        { path: 'instructions', title: 'Instructions' },
-    ],
+    'spl-token:mint': [{ path: 'transfers', title: 'Transfers' }],
     'spl-token:mint:metaplexNFT': [
         { path: 'metadata', title: 'Metadata' },
         { path: 'attributes', title: 'Attributes' },
@@ -112,7 +120,6 @@ export type AddressTabPath =
     | 'stake-history'
     | 'blockhashes'
     | 'transfers'
-    | 'instructions'
     | 'rewards'
     | 'metadata'
     | 'attributes'
@@ -127,7 +134,9 @@ export type AddressTabPath =
     | 'program-multisig'
     | 'feature-gate'
     | 'token-extensions'
-    | 'attestation';
+    | 'attestation'
+    | 'account-data'
+    | 'subscriptions';
 
 type AddressTab = NavigationTab<AddressTabPath>;
 
@@ -137,7 +146,7 @@ type InnerProps = PropsWithChildren<{ params: AddressParams }>;
 
 function AddressLayoutInner({ children, params: { address } }: InnerProps) {
     const fetchAccount = useFetchAccountInfo();
-    const { status, cluster, url, genesisHash } = useCluster();
+    const { status, cluster, genesisHash } = useCluster();
     const info = useAccountInfo(address);
 
     let pubkey: PublicKey | undefined;
@@ -148,32 +157,32 @@ function AddressLayoutInner({ children, params: { address } }: InnerProps) {
         /* empty */
     }
 
-    const infoStatus = info?.status;
     const infoParsed = info?.data?.data.parsed;
 
-    const shouldFetchTokenInfo =
-        infoStatus === FetchStatus.Fetched && infoParsed && isTokenProgramData(infoParsed) && pubkey;
-    const { data: fullTokenInfo, isLoading: isFullTokenInfoLoading } = useSWRImmutable(
-        shouldFetchTokenInfo ? getFullTokenInfoSwrKey(address, cluster, url, genesisHash) : null,
-        fetchFullTokenInfo,
-    );
+    const shouldFetchTokenInfo = infoParsed && isTokenProgramData(infoParsed) && pubkey;
+    const { isLoading: isMintTokenInfoLoading, tokenInfo } = useTokenInfo({
+        cluster,
+        genesisHash,
+        mint: shouldFetchTokenInfo ? address : undefined,
+    });
 
-    const isAccountLoading = !info || info.status === FetchStatus.Fetching;
-    const isTokenInfoLoading = isAccountLoading || isFullTokenInfoLoading;
+    const isAccountLoading = !info || isFetchingWithoutData(info);
+    const isTokenInfoLoading = isAccountLoading || isMintTokenInfoLoading;
 
-    // Fetch account on load
+    // Fetch account on load. `info` is in the deps so the fetch re-arms if the cache entry is
+    // cleared from under us (e.g. a dev-mode segment remount wiping provider state mid-fetch).
     React.useEffect(() => {
         if (!info && status === ClusterStatus.Connected && pubkey) {
             fetchAccount(pubkey, 'parsed');
         }
-    }, [address, status]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [address, status, info]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
-        <PageContainer variant="pulled-up">
+        <PageLayout>
             <Header
                 address={address}
                 account={info?.data}
-                tokenInfo={fullTokenInfo}
+                tokenInfo={tokenInfo}
                 isTokenInfoLoading={isTokenInfoLoading}
             />
             {!pubkey ? (
@@ -182,14 +191,14 @@ function AddressLayoutInner({ children, params: { address } }: InnerProps) {
                 <DetailsSections
                     info={info}
                     pubkey={pubkey}
-                    tokenInfo={fullTokenInfo}
+                    tokenInfo={tokenInfo}
                     isTokenInfoLoading={isTokenInfoLoading}
                     notification={<SecurityNotification parsedData={infoParsed} address={address} />}
                 >
                     {children}
                 </DetailsSections>
             )}
-        </PageContainer>
+        </PageLayout>
     );
 }
 
@@ -199,7 +208,7 @@ export default function AddressLayout(props: Props) {
     const { children } = props;
 
     return (
-        <AccountsProvider>
+        <AccountsProvider fetchNftMetadata>
             <AddressLayoutInner params={params}>{children}</AddressLayoutInner>
         </AccountsProvider>
     );
@@ -216,14 +225,14 @@ function DetailsSections({
     children: React.ReactNode;
     notification: React.ReactNode;
     pubkey: PublicKey;
-    info?: CacheEntry<Account>;
-    tokenInfo?: FullTokenInfo;
+    info?: CacheEntry<Account> | undefined;
+    tokenInfo?: TokenInfo | undefined;
     isTokenInfoLoading: boolean;
 }) {
     const refreshAccount = useRefreshAccount();
     const address = pubkey.toBase58();
 
-    if (!info || info.status === FetchStatus.Fetching || isTokenInfoLoading) {
+    if (!info || isTokenInfoLoading) {
         return <LoadingCard />;
     } else if (info.status === FetchStatus.FetchFailed || info.data?.lamports === undefined) {
         return <ErrorCard retry={() => refreshAccount(pubkey, 'parsed')} text="Fetch Failed" />;
@@ -246,35 +255,44 @@ function DetailsSections({
                 <ProgramMultisigTab authority={authority} />
             </Suspense>
             <Suspense fallback={null}>
+                <WalletSubscriptionsTab walletAddress={account.executable ? null : address} />
+            </Suspense>
+            <Suspense fallback={null}>
                 <AccountDataTab programId={account.owner} />
             </Suspense>
         </>
     );
 
     return (
-        <>
-            {FLAGGED_ACCOUNTS_WARNING[address] ?? null}
+        <PageSections>
+            {getOwn(FLAGGED_ACCOUNTS_WARNING, address) ?? null}
             <InfoSection account={account} tokenInfo={tokenInfo} />
             {notification}
             <MoreSection baseUrl={`/address/${address}`} tabs={navigationTabs} asyncChildren={asyncTabChildren}>
                 {children}
             </MoreSection>
-        </>
+        </PageSections>
     );
 }
 
-function InfoSection({ account, tokenInfo }: { account: Account; tokenInfo?: FullTokenInfo }) {
+function InfoSection({ account, tokenInfo }: { account: Account; tokenInfo?: TokenInfo | undefined }) {
     const parsedData = account.data.parsed;
     const rawData = account.data.raw;
+    const addressPath = useClusterPath({ pathname: `/address/${account.pubkey.toBase58()}` });
 
     // get feature data from featureGates.json
     const featureInfo = useFeatureInfo({ address: account.pubkey.toBase58() });
 
+    // The Subscriptions event authority is a signer-only PDA with no account data, so it
+    // is recognised by its derived address rather than by decoding bytes.
+    const isEventAuthority = useIsEventAuthority(account.pubkey.toBase58());
+
     // Squads v4 Batch / VaultTransaction accounts aren't RPC-parsed; detect them by
     // discriminator so we can surface a direct "Inspect" link to the transaction inspector.
-    const squadsAccountType = rawData ? detectSquadsAccountType(account.owner, rawData) : undefined;
+    const squadsAccountType = rawData ? detectSquadsAccountType(toKitAddress(account.owner), rawData) : undefined;
 
-    if (parsedData && parsedData.program === 'bpf-upgradeable-loader') {
+    // TODO: adopt @explorer/entity-inspector's accounts module (src/accounts: classifyAccountKindBase + kinds.ts; needs a browser-safe ./accounts subpath) instead of this inline kind chain
+    if (isParsedAccountProgram(parsedData, BPF_UPGRADEABLE_LOADER_PROGRAM_LABEL)) {
         return (
             <UpgradeableLoaderAccountSection
                 account={account}
@@ -282,7 +300,7 @@ function InfoSection({ account, tokenInfo }: { account: Account; tokenInfo?: Ful
                 programData={parsedData.programData}
             />
         );
-    } else if (parsedData && parsedData.program === 'stake') {
+    } else if (isParsedAccountProgram(parsedData, STAKE_PROGRAM_LABEL)) {
         return (
             <StakeAccountSection
                 account={account}
@@ -292,22 +310,21 @@ function InfoSection({ account, tokenInfo }: { account: Account; tokenInfo?: Ful
             />
         );
     } else if (account.owner.toBase58() === NFTOKEN_ADDRESS) {
-        return <NFTokenAccountSection account={account} />;
+        return <NftokenAccountSection account={account} />;
     } else if (parsedData && isTokenProgramData(parsedData)) {
         return <TokenAccountSection account={account} tokenAccount={parsedData.parsed} tokenInfo={tokenInfo} />;
-    } else if (parsedData && parsedData.program === 'nonce') {
+    } else if (isParsedAccountProgram(parsedData, NONCE_PROGRAM_LABEL)) {
         return <NonceAccountSection account={account} nonceAccount={parsedData.parsed} />;
-    } else if (parsedData && parsedData.program === 'vote') {
+    } else if (isParsedAccountProgram(parsedData, VOTE_PROGRAM_LABEL)) {
         return <VoteAccountSection account={account} voteAccount={parsedData.parsed} />;
-    } else if (parsedData && parsedData.program === 'sysvar') {
+    } else if (isParsedAccountProgram(parsedData, SYSVAR_PROGRAM_LABEL)) {
         return <SysvarAccountSection account={account} sysvarAccount={parsedData.parsed} />;
-    } else if (parsedData && parsedData.program === 'config') {
+    } else if (isParsedAccountProgram(parsedData, CONFIG_PROGRAM_LABEL)) {
         return <ConfigAccountSection account={account} configAccount={parsedData.parsed} />;
     } else if (parsedData && parsedData.program === 'auction') {
         return <AuctionAccountSection account={account} auctionAccount={parsedData.parsed} />;
     } else if (
-        parsedData &&
-        parsedData.program === 'address-lookup-table' &&
+        isParsedAccountProgram(parsedData, ADDRESS_LOOKUP_TABLE_PROGRAM_LABEL) &&
         parsedData.parsed.type === 'lookupTable'
     ) {
         return <AddressLookupTableAccountSection account={account} lookupTableAccount={parsedData.parsed.info} />;
@@ -317,6 +334,15 @@ function InfoSection({ account, tokenInfo }: { account: Account; tokenInfo?: Ful
         return <FeatureAccountSection account={account} />;
     } else if (account.owner.toBase58() === SAS_PROGRAM_ID) {
         return <SolanaAttestationServiceCard account={account} />;
+    } else if (isEventAuthority) {
+        return <SubscriptionsEventAuthorityCard account={account} />;
+    } else if (isSubscriptionsAccount(account)) {
+        return (
+            <SubscriptionsAccountCard
+                account={account}
+                onNotFound={() => redirect(addressPath, RedirectType.replace)}
+            />
+        );
     } else if (squadsAccountType) {
         return <SquadsAccountSection account={account} accountType={squadsAccountType} />;
     } else {
@@ -342,21 +368,17 @@ function MoreSection({
     tabs: AddressTab[];
     asyncChildren?: React.ReactNode;
 }) {
-    const searchParams = useSearchParams();
+    const buildClusterPath = useBuildClusterPath();
     const buildHref = React.useCallback(
-        (path: string) => pickClusterParams(`${baseUrl}/${path}`, searchParams ?? undefined),
-        [baseUrl, searchParams],
+        (path: string) => buildClusterPath(`${baseUrl}/${path}`),
+        [baseUrl, buildClusterPath],
     );
 
     return (
         <>
-            <StickyHeader>
-                <PageContainer>
-                    <NavigationTabs buildHref={buildHref} tabs={tabs}>
-                        {asyncChildren}
-                    </NavigationTabs>
-                </PageContainer>
-            </StickyHeader>
+            <NavigationTabs buildHref={buildHref} sticky tabs={tabs}>
+                {asyncChildren}
+            </NavigationTabs>
             {children}
         </>
     );
@@ -372,26 +394,35 @@ function getNavigationTabs(pubkey: PublicKey, account: Account): AddressTab[] {
         programTypeKey = `${parsedData.program}:${parsedData.parsed.type}`;
     }
 
-    if (parsedData && parsedData.program in TABS_LOOKUP) {
-        tabs.push(...TABS_LOOKUP[parsedData.program]);
+    const programTabs = parsedData && getOwn(TABS_LOOKUP, parsedData.program);
+    if (programTabs) {
+        tabs.push(...programTabs);
     }
 
-    if (parsedData && programTypeKey in TABS_LOOKUP) {
-        tabs.push(...TABS_LOOKUP[programTypeKey]);
+    const programTypeTabs = getOwn(TABS_LOOKUP, programTypeKey);
+    if (parsedData && programTypeTabs) {
+        tabs.push(...programTypeTabs);
     }
 
     // Address lookup tables
-    if (account.data.raw && isAddressLookupTableAccount(account.owner.toBase58() as Address, account.data.raw)) {
-        tabs.push(...TABS_LOOKUP['address-lookup-table']);
+    const lookupTableTabs = getOwn(TABS_LOOKUP, 'address-lookup-table');
+    if (
+        lookupTableTabs &&
+        account.data.raw &&
+        isAddressLookupTableAccount(account.owner.toBase58() as Address, account.data.raw)
+    ) {
+        tabs.push(...lookupTableTabs);
     }
 
     // Metaplex NFTs
+    const metaplexNftTabs = getOwn(TABS_LOOKUP, `${programTypeKey}:metaplexNFT`);
     if (
         parsedData &&
         (programTypeKey === 'spl-token:mint' || programTypeKey === 'spl-token-2022:mint') &&
-        (parsedData as TokenProgramData).nftData
+        (parsedData as TokenProgramData).nftData &&
+        metaplexNftTabs
     ) {
-        tabs.push(...TABS_LOOKUP[`${programTypeKey}:metaplexNFT`]);
+        tabs.push(...metaplexNftTabs);
     }
 
     // Compressed NFTs: show tabs immediately for accounts with no data.
@@ -403,16 +434,14 @@ function getNavigationTabs(pubkey: PublicKey, account: Account): AddressTab[] {
         tabs.push({ path: 'compression', title: 'Compression' });
     }
 
-    if (hasTokenMetadata(parsedData)) {
+    // A Token-2022 mint with a Metaplex account already got its Metadata tab above; one tab shows both.
+    if (hasTokenMetadata(parsedData) && !tabs.some(tab => tab.path === 'metadata')) {
         tabs.push({ path: 'metadata', title: 'Metadata' });
     }
 
-    const isNFToken = account && isNFTokenAccount(account);
-    if (isNFToken) {
-        const collection = parseNFTokenCollectionAccount(account);
-        if (collection) {
-            tabs.push({ path: 'nftoken-collection-nfts', title: 'NFTs' });
-        }
+    const isNFToken = account.owner.toBase58() === NFTOKEN_ADDRESS;
+    if (isNftokenCollection(account)) {
+        tabs.push({ path: 'nftoken-collection-nfts', title: 'NFTs' });
     }
 
     if (!isNFToken && showGenericAccountTabs(parsedData, programTypeKey)) {
@@ -420,12 +449,20 @@ function getNavigationTabs(pubkey: PublicKey, account: Account): AddressTab[] {
         tabs.push({ path: 'domains', title: 'Domains' });
     }
 
-    if (account.owner.toBase58() === ACCOUNT_COMPRESSION_ID.toBase58()) {
-        tabs.push(TABS_LOOKUP['spl-account-compression'][0]);
+    const accountCompressionTabs = getOwn(TABS_LOOKUP, 'spl-account-compression');
+    if (accountCompressionTabs && account.owner.toBase58() === ACCOUNT_COMPRESSION_PROGRAM_ADDRESS) {
+        tabs.push(...accountCompressionTabs);
     }
 
-    if (isAttestationAccount(account)) {
-        tabs.push(...TABS_LOOKUP['attestation']);
+    const attestationTabs = getOwn(TABS_LOOKUP, 'attestation');
+    if (attestationTabs && isAttestationAccount(account)) {
+        tabs.push(...attestationTabs);
+    }
+
+    // account-data tab is to display decoded data of account.
+    // TODO: consider moving anchor-account tab to account-data and add support for Codama IDL accounts.
+    if (isPmpAccount(account)) {
+        tabs.push({ path: 'account-data', title: 'Account Data' });
     }
 
     if (isRedactedTokenAddress(address)) {
@@ -474,11 +511,28 @@ function CompressedNftTabs({ pubkey }: { pubkey: PublicKey }) {
 
 function ProgramMultisigTab({ authority }: { authority: PublicKey | null | undefined }) {
     const { cluster } = useCluster();
-    const { data: squadMapInfo, error } = useSquadsMultisigLookup(authority, cluster);
+    const { data: vault } = useSquadsMultisigLookup(authority ? toKitAddress(authority) : undefined, cluster);
 
-    if (!squadMapInfo || error || !squadMapInfo.isSquad) {
+    if (!vault) {
         return null;
     }
 
     return <NavigationTabLink path="program-multisig" title="Program Multisig" />;
+}
+
+function WalletSubscriptionsTab({ walletAddress }: { walletAddress: string | null }) {
+    // Non-suspense: this fires on every non-executable account page, so a failing RPC
+    // (e.g. getProgramAccounts disabled/rate-limited) must hide the tab, not throw and
+    // take down the whole account page.
+    const { data: delegationsData, error: delegationsError } = useWalletDelegations(walletAddress, {
+        suspense: false,
+    });
+    const { data: plansData, error: plansError } = useWalletPlans(walletAddress, { suspense: false });
+    if (delegationsError || plansError) return null;
+    const hasAny =
+        (delegationsData?.delegations.length ?? 0) > 0 ||
+        (delegationsData?.delegationsReceived.length ?? 0) > 0 ||
+        (plansData?.plans.length ?? 0) > 0;
+    if (!hasAny) return null;
+    return <NavigationTabLink path="subscriptions" title="Subscriptions" />;
 }

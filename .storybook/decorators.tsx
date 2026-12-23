@@ -1,6 +1,12 @@
-import { DispatchContext, FetchersContext, type State, StateContext } from '@providers/accounts';
+import { DEFAULT_SIGNATURE } from '@__fixtures__/gen';
+import { InstructionNodeCard } from '@components/instruction/InstructionNodeCard';
+import { toConnectableUrl } from '@entities/cluster';
+import { TxInstructionSurface } from '@entities/instruction-card';
+import type { State } from '@providers/accounts';
+import type { ClusterState } from '@providers/cluster';
 import { ScrollAnchorProvider } from '@providers/scroll-anchor';
-import { TransactionsProvider } from '@providers/transactions';
+import { IMAGE_SIZE } from '@shared/lib/og/image-size';
+import { type Cluster, clusterSelection, clusterUrl } from '@utils/cluster';
 import React, { useLayoutEffect, useRef } from 'react';
 import { fn } from 'storybook/test';
 
@@ -11,19 +17,8 @@ import { MockAccountsProvider } from './__mocks__/MockAccountsProvider';
 import { MockClusterProvider as ClusterProvider } from './__mocks__/MockClusterProvider';
 import { MockHistoryProvider } from './__mocks__/MockHistoryProvider';
 import { MockStatsProvider } from './__mocks__/MockStatsProvider';
-import { MockSupplyProvider } from './__mocks__/MockSupplyProvider';
-import { MockTokenInfoBatchProvider } from './__mocks__/MockTokenInfoBatchProvider';
 import { MockTransactionsProvider } from './__mocks__/MockTransactionsProvider';
 import type { Decorator, Parameters } from './types';
-
-const noopFetcher = async () => undefined;
-// MultipleAccountFetcher has private constructor params (nominal-typed) — no structural object matches.
-// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- decorator-only stub
-const noopAccountsFetchers = {
-    parsed: { fetch: noopFetcher },
-    raw: { fetch: noopFetcher },
-    skip: { fetch: noopFetcher },
-} as unknown as React.ContextType<typeof FetchersContext>;
 
 /** Wraps stories with ClusterProvider. Usage: `decorators: [withCluster]` */
 export const withCluster: Decorator = Story => (
@@ -39,11 +34,61 @@ export const withClusterModalOpen: Decorator = Story => (
     </ClusterProvider>
 );
 
+/**
+ * Factory: seeds ClusterProvider with an explicit cluster `state` (cluster, customUrl, status) so consumers of
+ * `useCluster()` render a specific cluster/status. Usage: `decorators: [withClusterState({ cluster, customUrl, status })]`
+ *
+ * `cluster` and `customUrl` are paired into a `ClusterSelection` here, so stories keep writing literals.
+ * A Custom story whose URL is not an http(s) endpoint throws: it describes a state `useCluster()` can
+ * never report.
+ *
+ * `modalOpen` seeds the cluster-modal atom, like `withClusterModalOpen`. A story that brings its own jotai
+ * store needs it here instead: the atom is seeded into whichever store is in scope where the provider
+ * sits, and `withClusterModalOpen` sits outside the story's own store.
+ */
+export function withClusterState({
+    cluster,
+    customUrl,
+    modalOpen,
+    ...state
+}: Omit<ClusterState, 'connectableUrl' | 'selection'> & {
+    cluster: Cluster;
+    customUrl?: string;
+    modalOpen?: boolean;
+}): Decorator {
+    return function WithClusterState(Story) {
+        // Derived here rather than asked of the story: a state describing a settled cluster has an endpoint
+        // to connect to, and leaving it out is what makes a hook keyed on it wait for good.
+        const selection = clusterSelection(cluster, customUrl);
+        return (
+            <ClusterProvider
+                modalOpen={modalOpen}
+                state={{ ...state, connectableUrl: toConnectableUrl(clusterUrl(selection)), selection }}
+            >
+                <Story />
+            </ClusterProvider>
+        );
+    };
+}
+
 /** Wraps stories with the real ScrollAnchorProvider. Usage: `decorators: [withScrollAnchor]` */
 export const withScrollAnchor: Decorator = Story => (
     <ScrollAnchorProvider>
         <Story />
     </ScrollAnchorProvider>
+);
+
+/** Declares the tx-page instruction surface every card reads. Usage: `decorators: [withTxInstructionSurface]` */
+export const withTxInstructionSurface: Decorator = Story => (
+    <TxInstructionSurface
+        // eslint-disable-next-line unicorn/no-null -- SignatureResult.err is `TransactionError | null`
+        result={{ err: null }}
+        signature={DEFAULT_SIGNATURE}
+        Card={InstructionNodeCard}
+        instructionData={() => undefined}
+    >
+        <Story />
+    </TxInstructionSurface>
 );
 
 /** Wraps stories with ClusterProvider and MockAccountsProvider. Usage: `decorators: [withClusterAndAccounts]` */
@@ -64,13 +109,9 @@ export function withAccountsState(state: State): Decorator {
     return function WithAccountsState(Story) {
         return (
             <ClusterProvider>
-                <StateContext.Provider value={state}>
-                    <DispatchContext.Provider value={() => undefined}>
-                        <FetchersContext.Provider value={noopAccountsFetchers}>
-                            <Story />
-                        </FetchersContext.Provider>
-                    </DispatchContext.Provider>
-                </StateContext.Provider>
+                <MockAccountsProvider state={state}>
+                    <Story />
+                </MockAccountsProvider>
             </ClusterProvider>
         );
     };
@@ -91,44 +132,6 @@ export const withCardTableField: Decorator = Story => (
     </ClusterProvider>
 );
 
-/** Wraps stories with ClusterProvider, TransactionsProvider, and MockAccountsProvider. Usage: `decorators: [withTransactions]` */
-export const withTransactions: Decorator = Story => (
-    <ClusterProvider>
-        <TransactionsProvider>
-            <MockAccountsProvider>
-                <Story />
-            </MockAccountsProvider>
-        </TransactionsProvider>
-    </ClusterProvider>
-);
-
-/** Wraps stories with MockTokenInfoBatchProvider. Usage: `decorators: [withTokenInfoBatch]` */
-export const withTokenInfoBatch: Decorator = Story => (
-    <MockTokenInfoBatchProvider>
-        <Story />
-    </MockTokenInfoBatchProvider>
-);
-
-/** Wraps stories with ClusterProvider, MockTokenInfoBatchProvider, and MockAccountsProvider. Usage: `decorators: [withClusterAccountsAndTokenInfo]` */
-export const withClusterAccountsAndTokenInfo: Decorator = Story => (
-    <ClusterProvider>
-        <MockTokenInfoBatchProvider>
-            <MockAccountsProvider>
-                <Story />
-            </MockAccountsProvider>
-        </MockTokenInfoBatchProvider>
-    </ClusterProvider>
-);
-
-/** Wraps stories with ClusterProvider and MockSupplyProvider. Usage: `decorators: [withSupply]` */
-export const withSupply: Decorator = Story => (
-    <ClusterProvider>
-        <MockSupplyProvider>
-            <Story />
-        </MockSupplyProvider>
-    </ClusterProvider>
-);
-
 /** Wraps stories with ClusterProvider and MockStatsProvider. Usage: `decorators: [withStats]` */
 export const withStats: Decorator = Story => (
     <ClusterProvider>
@@ -141,17 +144,24 @@ export const withStats: Decorator = Story => (
 /**
  * Wraps stories with ClusterProvider, MockTransactionsProvider, and MockAccountsProvider.
  * Replaces the production TransactionsProvider so consumers don't fire RPC calls.
- * Usage: `decorators: [withMockTransactions]`
+ * Seeds the accounts cache from `parameters.accounts` (built-in program accounts only when omitted).
+ * Usage: `decorators: [withMockTransactions]`, optionally `parameters: { accounts: {...} }`
  */
-export const withMockTransactions: Decorator = Story => (
+export const withMockTransactions: Decorator = (Story, context) => (
     <ClusterProvider>
         <MockTransactionsProvider>
-            <MockAccountsProvider>
+            <MockAccountsProvider accounts={context.parameters['accounts']}>
                 <Story />
             </MockAccountsProvider>
         </MockTransactionsProvider>
     </ClusterProvider>
 );
+
+export const instructionCardDecorators: Decorator[] = [
+    withScrollAnchor,
+    withTxInstructionSurface,
+    withMockTransactions,
+];
 
 /**
  * Wraps stories with ClusterProvider, MockAccountsProvider, and MockHistoryProvider.
@@ -161,11 +171,17 @@ export const withMockTransactions: Decorator = Story => (
 export const withHistory: Decorator = (Story, context) => (
     <ClusterProvider>
         <MockAccountsProvider>
-            <MockHistoryProvider history={context.parameters.history}>
+            <MockHistoryProvider history={context.parameters['history']}>
                 <Story />
             </MockHistoryProvider>
         </MockAccountsProvider>
     </ClusterProvider>
+);
+
+export const withOgImageFrame: Decorator = Story => (
+    <div style={{ height: IMAGE_SIZE.height, width: IMAGE_SIZE.width }}>
+        <Story />
+    </div>
 );
 
 type NextjsNavigationOptions = {
@@ -183,8 +199,6 @@ export const createNextjsParameters = (options?: NextjsNavigationOptions): Param
         },
     },
 });
-
-export const nextjsParameters: Parameters = createNextjsParameters();
 
 /** Mocks navigator.clipboard.writeText for stories that copy text. Usage: `decorators: [withClipboardMock]` */
 export const withClipboardMock: Decorator = Story => {

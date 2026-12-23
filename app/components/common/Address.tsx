@@ -2,15 +2,15 @@
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/shared/ui/tooltip';
 import { cn } from '@components/shared/utils';
-import { useTokenMetadata } from '@entities/nft';
 import { useTokenInfo } from '@entities/token-info';
 import { useCluster } from '@providers/cluster';
-import { PublicKey } from '@solana/web3.js';
-import { displayAddress, TokenLabelInfo } from '@utils/tx';
+import type { Address } from '@solana/kit';
+import type { PublicKey } from '@solana/web3.js';
+import { displayAddress, type TokenLabelInfo } from '@utils/tx';
 import { useClusterPath } from '@utils/url';
 import { cva } from 'class-variance-authority';
 import Link from 'next/link';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { EditIcon, NicknameEditor, useNickname } from '@/app/features/nicknames';
 import { useVisibility } from '@/app/shared/lib/visibility';
@@ -18,7 +18,7 @@ import { useVisibility } from '@/app/shared/lib/visibility';
 import { Copyable } from './Copyable';
 import { useMidTruncation } from './useMidTruncation';
 
-const rowVariants = cva('relative flex w-full min-w-0 items-baseline overflow-x-hidden', {
+const rowVariants = cva('relative flex w-full min-w-0 items-baseline overflow-x-clip px-px', {
     defaultVariants: {
         alignRight: false,
     },
@@ -31,29 +31,34 @@ const rowVariants = cva('relative flex w-full min-w-0 items-baseline overflow-x-
 });
 
 type Props = {
-    pubkey: PublicKey;
     alignRight?: boolean;
     className?: string;
     link?: boolean;
     raw?: boolean;
     noTruncate?: boolean;
-    useMetadata?: boolean;
-    overrideText?: string;
-    tokenLabelInfo?: TokenLabelInfo;
-    fetchTokenLabelInfo?: boolean;
+    /**
+     * Wraps the text instead of truncating it, because a table cell grows to fit its content and never truncates.
+     * A raw address still mid-truncates.
+     */
+    wrapLabel?: boolean | undefined;
+    /** Shows in place of an address that has no explorer label. */
+    fallbackText?: string | undefined;
+    tokenLabelInfo?: TokenLabelInfo | undefined;
+    fetchTokenLabelInfo?: boolean | undefined;
     'aria-label'?: string;
     noCopy?: boolean;
     noNicknameEditing?: boolean;
-};
+} & ({ address: Address; pubkey?: PublicKey } | { address?: Address; pubkey: PublicKey });
 
 export function Address({
+    address: suppliedAddress,
     pubkey,
     alignRight,
     link,
     raw,
     noTruncate,
-    useMetadata,
-    overrideText,
+    wrapLabel,
+    fallbackText,
     tokenLabelInfo,
     className,
     fetchTokenLabelInfo,
@@ -61,10 +66,11 @@ export function Address({
     noCopy,
     noNicknameEditing,
 }: Props) {
-    const address = pubkey.toBase58();
+    const address = suppliedAddress ?? pubkey?.toBase58();
+    if (address === undefined) throw new Error('Address requires an address or pubkey');
     const { cluster, genesisHash } = useCluster();
     const addressPath = useClusterPath({ pathname: `/address/${address}` });
-    const [showNicknameEditor, setShowNicknameEditor] = useState(false);
+    const [editor, setEditor] = useState<'closed' | 'open' | 'unmounted'>('unmounted');
     const nickname = useNickname(address);
     const { ref: visibilityRef, isVisible } = useVisibility(fetchTokenLabelInfo);
 
@@ -72,32 +78,29 @@ export function Address({
 
     let addressLabel = raw ? address : display;
 
-    const metaplexData = useTokenMetadata(useMetadata, address);
-    if (metaplexData && metaplexData.data) {
-        addressLabel = metaplexData.data.name;
-    }
-
     const shouldFetchTokenInfo = fetchTokenLabelInfo && isVisible;
-    const tokenInfo = useTokenInfo(shouldFetchTokenInfo, address, cluster, genesisHash);
+    const { tokenInfo } = useTokenInfo({ cluster, genesisHash, mint: shouldFetchTokenInfo ? address : undefined });
     if (tokenInfo) {
         addressLabel = displayAddress(address, cluster, tokenInfo);
     }
 
-    if (overrideText) {
-        addressLabel = overrideText;
+    if (fallbackText && addressLabel === address) {
+        addressLabel = fallbackText;
     }
 
     const displayText = nickname ? `"${nickname}" (${addressLabel})` : addressLabel;
 
     // Mid-truncation applies to raw 44-char addresses. When a nickname is shown the address
     // line always truncates regardless of the noTruncate prop (the nickname makes it necessary).
-    const isMidTruncateCandidate = (!noTruncate || !!nickname) && !overrideText && addressLabel === address;
+    const isMidTruncateCandidate = (!noTruncate || !!nickname) && addressLabel === address;
 
     const editBtnRef = useRef<HTMLButtonElement>(null);
     const { rowRef, hiddenTextRef, isMidTruncated, midTruncatedText } = useMidTruncation(
         isMidTruncateCandidate,
         address,
-        editBtnRef,
+        {
+            trailingRef: editBtnRef,
+        },
     );
 
     const handleMouseEnter = (text: string) => {
@@ -116,7 +119,13 @@ export function Address({
 
     const visibleText = isMidTruncated ? midTruncatedText : displayText;
 
-    const innerTextClassName = cn('font-mono', !nickname && !noTruncate && 'truncate', nickname && 'block min-w-0');
+    const wraps = wrapLabel && !nickname;
+    const innerTextClassName = cn(
+        'font-mono',
+        !nickname && !noTruncate && !wraps && 'truncate',
+        wraps && 'whitespace-normal [overflow-wrap:anywhere]',
+        nickname && 'block min-w-0',
+    );
 
     // When a nickname is set, render it and the address label as two stacked lines
     // so neither overflows on narrow (mobile) viewports.
@@ -166,7 +175,7 @@ export function Address({
     );
 
     return (
-        <span ref={visibilityRef} className="block w-full">
+        <span ref={visibilityRef} className="block w-full min-w-0">
             <div ref={rowRef} className={rowVariants({ alignRight: Boolean(alignRight) })} aria-label={ariaLabel}>
                 {/* Hidden span for measuring the natural text width — absolutely positioned so it doesn't affect layout */}
                 {isMidTruncateCandidate && (
@@ -185,7 +194,7 @@ export function Address({
                         className="ms-1.5 flex-none shrink-0 cursor-pointer border-0 bg-transparent p-0 text-muted"
                         onClick={e => {
                             e.stopPropagation();
-                            setShowNicknameEditor(true);
+                            setEditor('open');
                         }}
                         title="Edit nickname"
                         style={{ fontSize: '0.875rem', lineHeight: 1 }}
@@ -193,12 +202,8 @@ export function Address({
                         <EditIcon className="-mt-0.5" />
                     </button>
                 )}
-                {!noNicknameEditing && (
-                    <NicknameEditor
-                        address={address}
-                        open={showNicknameEditor}
-                        onClose={() => setShowNicknameEditor(false)}
-                    />
+                {!noNicknameEditing && editor !== 'unmounted' && (
+                    <NicknameEditor address={address} open={editor === 'open'} onClose={() => setEditor('closed')} />
                 )}
             </div>
         </span>

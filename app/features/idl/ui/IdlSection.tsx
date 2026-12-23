@@ -12,7 +12,7 @@ import { Dropdown, DropdownMenu, DropdownToggle } from '@components/shared/ui/dr
 import { Input } from '@components/shared/ui/input';
 import { Label } from '@components/shared/ui/label';
 import { Switch } from '@components/shared/ui/switch';
-import { type IdlVariant, type SupportedIdl } from '@entities/idl';
+import type { IdlVariant, SupportedIdl } from '@entities/idl';
 import { useMemo, useState } from 'react';
 import { AlertCircle, Code, Download, ExternalLink, Search } from 'react-feather';
 
@@ -147,7 +147,7 @@ export function IdlSection({
             {info && <div className="mt-3">{info}</div>}
 
             <div className="mt-4 min-h-48">
-                <WalletProvider skipToast autoConnect>
+                <WalletProvider>
                     <IdlRenderer
                         idl={idl}
                         collapsed={!isExpanded}

@@ -1,18 +1,29 @@
-import { useAnchorProgram } from '@entities/idl';
-import { sha256 } from '@noble/hashes/sha256';
-import { Connection, PublicKey } from '@solana/web3.js';
-import { useMemo } from 'react';
+import { getAnchorAccountIdls, useAnchorProgram } from '@entities/idl';
+import { hashProgramBytes, orderVerifiedEntries, TRUSTED_SIGNERS } from '@explorer/entity-inspector/verification';
+import { PublicKey } from '@solana/web3.js';
+import { useEffect, useMemo } from 'react';
+import { array, boolean, create, type Infer, nullable, string, type } from 'superstruct';
 import useSWRImmutable from 'swr/immutable';
 
-import { fromBase64, fromUtf8, toHex } from '@/app/shared/lib/bytes';
+import { fromBase64, fromUtf8 } from '@/app/shared/lib/bytes';
 import { Logger } from '@/app/shared/lib/logger';
 
 import { useCluster } from '../providers/cluster';
-import { ProgramBufferAccountInfo, ProgramDataAccountInfo } from '../validators/accounts/upgradeable-program';
+import type { ProgramBufferAccountInfo, ProgramDataAccountInfo } from '../validators/accounts/upgradeable-program';
 import { Cluster } from './cluster';
-import { composeOnchainRepoUrl, normalizeRepoUrl, safeRepoUrl } from './verified-builds-url';
+import {
+    composeOnchainRepoUrl,
+    getOsecRegistryUrl,
+    normalizeRepoUrl,
+    safeRepoUrl,
+    supportsVerifiedBuilds,
+} from './verified-builds-url';
 
-const OSEC_REGISTRY_URL = 'https://verify.osec.io';
+// Re-exported from the React-free url module so existing importers keep their `@/app/utils/verified-builds`
+// path while server routes can pull the same helpers without this file's SWR/web3.js graph.
+export { getOsecRegistryUrl, supportsVerifiedBuilds };
+
+export const OSEC_URL = 'https://osec.io';
 const VERIFY_PROGRAM_ID = 'verifycLy8mB96wd9wqq3WDXQwM4oU6r42Th37Db9fC';
 
 export enum VerificationStatus {
@@ -45,6 +56,39 @@ export type OsecInfo = {
     is_frozen: boolean;
 };
 
+// A single completed build returned by the OSEC `/resolve-hash/{executable_hash}` endpoint.
+// Each build is a source repo/commit whose compiled output hashes to the queried executable hash.
+// Validated at the fetch boundary, so a field the API drops or retypes surfaces as an error state
+// instead of rendering `undefined` in the table. `type` is lenient about unknown keys, so fields
+// added upstream do not break the card.
+export type OsecBuild = Infer<typeof OsecBuild>;
+export const OsecBuild = type({
+    build_id: string(),
+    commit: string(),
+    completed_at: string(),
+    // Whether this build's hash is what is currently deployed on its `program_id`.
+    matches_deployed: boolean(),
+    program_id: string(),
+    repository: string(),
+    signer: nullable(string()),
+    // Whether the build's signer is a trusted signer.
+    trusted: boolean(),
+});
+
+// Response shape of `GET /resolve-hash/{executable_hash}`.
+export type OsecResolveHashResponse = Infer<typeof OsecResolveHashResponse>;
+export const OsecResolveHashResponse = type({
+    builds: array(OsecBuild),
+    executable_hash: string(),
+});
+
+// Decoded subset of the Otter Verify `BuildParams` account used to compose the verify command / repo URL.
+type OtterVerifyBuildParams = {
+    gitUrl: string;
+    commit: string;
+    args?: string[];
+};
+
 function parsePublicKey(value: string | undefined): PublicKey | null {
     if (!value) return null;
     try {
@@ -54,13 +98,6 @@ function parsePublicKey(value: string | undefined): PublicKey | null {
     }
 }
 
-const TRUSTED_SIGNERS: Record<string, string> = {
-    '11111111111111111111111111111111': 'Explorer',
-    '5vJwnLeyjV8uNJSp1zn7VLW8GwiQbcsQbGaVSwRmkE4r': 'Foundation',
-    '9VWiUUhgNoRwTH5NVehYJEDwcotwYX3VgW4MChiHPAqU': 'OtterSecurity',
-    CyJj5ejJAUveDXnLduJbkvwjxcmWJNqCuB9DR7AExrHn: 'Explorer',
-};
-
 export function useVerifiedProgramRegistry({
     programId,
     programAuthority,
@@ -69,56 +106,39 @@ export function useVerifiedProgramRegistry({
 }: {
     programId: PublicKey;
     programAuthority: PublicKey | null;
-    options?: { suspense: boolean };
-    programData?: ProgramDataAccountInfo;
+    options?: { suspense: boolean } | undefined;
+    programData?: ProgramDataAccountInfo | undefined;
 }) {
+    const { cluster } = useCluster();
+    const registryUrl = getOsecRegistryUrl(cluster);
     const {
         data: registryData,
         error: registryError,
         isLoading: isRegistryLoading,
     } = useSWRImmutable(
-        `${programId.toBase58()}`,
-        async (programId: string) => {
-            const response = await fetch(`${OSEC_REGISTRY_URL}/status-all/${programId}`);
+        // The registry URL is part of the key so Mainnet and Devnet never share an entry.
+        registryUrl ? ['status-all', registryUrl, programId.toBase58()] : null,
+        async ([_prefix, base, id]) => {
+            const response = await fetch(`${base}/status-all/${id}`);
 
             return response.json() as Promise<OsecInfo[]>;
         },
-        { suspense: options?.suspense },
+        { ...(options !== undefined && { suspense: options.suspense }) },
     );
 
     if (!programData || !registryData) {
         return { data: null, error: registryError, isLoading: isRegistryLoading };
     }
 
-    // Only trust entries that are verified and signed by a trusted signer or the program authority
+    // Only trust entries that are verified and signed by a trusted signer or the program authority.
+    // Filtering, local re-validation, and hierarchy ordering are the shared verification core.
     let orderedVerifiedEntries: OsecInfo[] = [];
     if (programAuthority) {
-        const trustedEntries = registryData.filter(
-            entry =>
-                (TRUSTED_SIGNERS[entry.signer] || entry.signer === programAuthority?.toBase58()) && entry.is_verified,
+        orderedVerifiedEntries = orderVerifiedEntries(
+            registryData,
+            programAuthority.toBase58(),
+            hashProgramData(programData),
         );
-
-        // Re-validate the on-chain hash locally (the registry's is_verified flag may be stale)
-        const hash = hashProgramData(programData);
-        const validatedEntries = trustedEntries.map(entry => ({
-            ...entry,
-            is_verified: hash === entry['on_chain_hash'],
-        }));
-
-        const mappedBySigner: Record<string, OsecInfo> = {};
-
-        // Map the registryData by signer in order to enforce hierarchy of trust
-        validatedEntries.forEach(entry => {
-            mappedBySigner[entry.signer] = entry;
-        });
-
-        // Get the program authority's entry first, then the trusted signers
-        const hierarchy = [...(programAuthority ? [programAuthority.toBase58()] : []), ...Object.keys(TRUSTED_SIGNERS)];
-        for (const signer of hierarchy) {
-            if (mappedBySigner[signer]) {
-                orderedVerifiedEntries.push(mappedBySigner[signer]);
-            }
-        }
     } else {
         // Program is immutable (no authority) — trust verified entries from
         // frozen programs or trusted signers. Since immutable programs cannot
@@ -145,20 +165,77 @@ export function useIsProgramVerified({
     programId: PublicKey;
     programData: ProgramDataAccountInfo;
 }) {
+    const { cluster } = useCluster();
+    const registryUrl = getOsecRegistryUrl(cluster);
     return useSWRImmutable(
-        ['is-program-verified', programId.toBase58(), hashProgramData(programData), programData.authority],
-        async ([_prefix, programId, hash]) => {
+        registryUrl
+            ? [
+                  'is-program-verified',
+                  registryUrl,
+                  programId.toBase58(),
+                  hashProgramData(programData),
+                  programData.authority,
+              ]
+            : null,
+        async ([_prefix, base, programId, hash]) => {
             if (!programId) {
                 return false;
             }
 
-            const response = await fetch(`${OSEC_REGISTRY_URL}/status/${programId}`);
+            const response = await fetch(`${base}/status/${programId}`);
             const osecInfo = (await response.json()) as OsecInfo;
 
             // Cross-check the on-chain hash to stay consistent with useVerifiedProgramRegistry
             return osecInfo.is_verified && hash === osecInfo['on_chain_hash'];
         },
     );
+}
+
+// Resolve the completed builds whose compiled output matches a given executable hash.
+// Used for program buffer accounts: a buffer holds a staged binary with no program id to look
+// up in the OSEC registry, but its buffer hash can still be resolved to the source build(s)
+// that produced it. Returns the `/resolve-hash` response, or nothing while `hash` is undefined
+// (e.g. a buffer whose `data` is unavailable, so no hash could be computed) or the cluster has
+// no registry. The registry URL is part of the cache key, so clusters never share an entry.
+export function useResolveBuildsByHash(hash: string | undefined) {
+    const { cluster } = useCluster();
+    const registryUrl = getOsecRegistryUrl(cluster);
+    return useSWRImmutable(
+        hash && registryUrl ? ['resolve-hash', registryUrl, hash] : null,
+        async ([, base, executableHash]) => {
+            const response = await fetch(`${base}/resolve-hash/${executableHash}`);
+            if (!response.ok) {
+                throw new Error(`resolve-hash request failed with status ${response.status}`);
+            }
+            // `create` throws on a malformed payload; SWR surfaces it as the card's error state.
+            return create(await response.json(), OsecResolveHashResponse);
+        },
+    );
+}
+
+// Collapse exact-duplicate builds and order them for display. `/resolve-hash` can return the same
+// build several times (e.g. re-runs); it can also return genuinely distinct entries that share a
+// program/repo/commit but differ in trust or deploy match, which we keep as separate rows. Ordered
+// most-relevant first: trusted, then matching the deployed program, then most recently completed.
+export function dedupeAndSortBuilds(builds: OsecBuild[]): OsecBuild[] {
+    const seen = new Set<string>();
+    // Sort newest-first before de-duping so the entry kept for each duplicate group is the most
+    // recent run — the filter keeps the first occurrence, so this is independent of the order
+    // `/resolve-hash` returned the builds in.
+    const deduped = [...builds]
+        .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime())
+        .filter(build => {
+            const key = `${build.program_id}|${build.repository}|${build.commit}|${build.trusted}|${build.matches_deployed}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+
+    return deduped.sort((a, b) => {
+        if (a.trusted !== b.trusted) return a.trusted ? -1 : 1;
+        if (a.matches_deployed !== b.matches_deployed) return a.matches_deployed ? -1 : 1;
+        return new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime();
+    });
 }
 
 // Method to fetch verified build information for a given program
@@ -172,9 +249,9 @@ export function useVerifiedProgram({
     programId: PublicKey;
     programAuthority: PublicKey | null;
     options?: { suspense: boolean };
-    programData?: ProgramDataAccountInfo;
+    programData?: ProgramDataAccountInfo | undefined;
 }) {
-    const { data: orderedVerifiedEntries } = useVerifiedProgramRegistry({
+    const { data: orderedVerifiedEntries, isLoading: isRegistryLoading } = useVerifiedProgramRegistry({
         options,
         programAuthority,
         programData,
@@ -184,7 +261,11 @@ export function useVerifiedProgram({
     // Get the first verified entry
     const verifiedData = orderedVerifiedEntries?.find(entry => entry.is_verified);
 
-    return useEnrichedOsecInfo({ options, osecInfo: verifiedData, programAuthority, programId });
+    const enriched = useEnrichedOsecInfo({ options, osecInfo: verifiedData, programAuthority, programId });
+
+    // Keep surfacing the loading state while the registry (`/status-all`) is still in flight, so the card
+    // renders a spinner instead of prematurely falling through to the "not uploaded" empty state.
+    return { ...enriched, isLoading: isRegistryLoading || enriched.isLoading };
 }
 
 // Internal method to enrich the osec info with the verify command (requires fetching the on-chain PDA)
@@ -196,13 +277,17 @@ function useEnrichedOsecInfo({
 }: {
     programId: PublicKey;
     osecInfo: OsecInfo | undefined;
-    options?: { suspense: boolean };
+    options?: { suspense: boolean } | undefined;
     programAuthority: PublicKey | null;
 }) {
     const { url: clusterUrl, cluster: cluster } = useCluster();
-    const connection = new Connection(clusterUrl);
 
-    const { program: accountAnchorProgram } = useAnchorProgram(VERIFY_PROGRAM_ID, connection.rpcEndpoint);
+    const { program: accountAnchorProgram, isLoading: isIdlLoading } = useAnchorProgram({
+        cluster,
+        programAddress: VERIFY_PROGRAM_ID,
+        select: getAnchorAccountIdls,
+        url: clusterUrl,
+    });
     const signerAuthorities = useMemo(
         () =>
             Array.from(
@@ -225,8 +310,11 @@ function useEnrichedOsecInfo({
         error: pdaError,
         isLoading: isPdaLoading,
     } = useSWRImmutable(
+        // Scope the key by RPC endpoint: the PDA is an on-chain account that differs per cluster, and
+        // useSWRImmutable never revalidates — without this, switching Mainnet<->Devnet would reuse the
+        // other cluster's PDA and pair it with the wrong -um/-ud verify command.
         accountAnchorProgram && osecInfo && signerAuthorities.length > 0
-            ? `pda-${programId.toBase58()}-${signerAuthorities.map(x => x.toBase58()).join(',')}`
+            ? `pda-${clusterUrl}-${programId.toBase58()}-${signerAuthorities.map(x => x.toBase58()).join(',')}`
             : null,
         async () => {
             if (!osecInfo || !accountAnchorProgram) {
@@ -252,50 +340,88 @@ function useEnrichedOsecInfo({
             }
             return null;
         },
-        { suspense: options?.suspense },
+        { ...(options !== undefined && { suspense: options.suspense }) },
     );
 
-    if (!osecInfo || pdaError) {
-        return { data: null, error: pdaError, isLoading: isPdaLoading };
-    }
-    if (!pdaData || isPdaLoading) {
-        return { data: null, isLoading: isPdaLoading };
+    // A propagated `pdaError` means the PDA fetch threw unexpectedly — the expected "no matching PDA"
+    // case is caught per-candidate inside the fetcher and returns `null`. Log it so the degrade to
+    // OSEC-only data isn't silent before we coalesce it away to `null` below.
+    useEffect(() => {
+        if (pdaError) {
+            Logger.error(pdaError, { programId: programId.toBase58() });
+        }
+    }, [pdaError, programId]);
+
+    // No verified entry from the registry — surface nothing so the card shows the empty state.
+    if (!osecInfo) {
+        return { data: null, isLoading: false };
     }
 
-    const message = TRUSTED_SIGNERS[osecInfo?.signer || '']
+    // The Otter Verify PDA — and the verify-program IDL needed to decode it — only enrich the card with
+    // the verify command and on-chain repo URL; they are NOT required to know the program is verified
+    // (OSEC + the on-chain hash re-check already establish that). Stay in the loading state while that
+    // resolution is in flight so a verified program never flashes the "not uploaded" empty state, then
+    // render from OSEC data whether or not the PDA resolved. A `pdaError` (logged above) degrades to the
+    // same "no PDA" render path.
+    if (isIdlLoading || isPdaLoading) {
+        return { data: null, isLoading: true };
+    }
+
+    return {
+        data: buildEnrichedOsecInfo({ cluster, osecInfo, pdaData: pdaError ? null : (pdaData ?? null), programId }),
+        isLoading: false,
+    };
+}
+
+// Build the display model from the OSEC registry entry, enriching with the on-chain Otter Verify PDA
+// when available. The PDA supplies the verify command and on-chain repo URL; without it we fall back to
+// the OSEC-reported repo URL and a placeholder command so a verified program still renders its status.
+export function buildEnrichedOsecInfo({
+    cluster,
+    programId,
+    osecInfo,
+    pdaData,
+}: {
+    cluster: Cluster;
+    programId: PublicKey;
+    osecInfo: OsecInfo;
+    pdaData: OtterVerifyBuildParams | null;
+}): OsecRegistryInfo {
+    const message = TRUSTED_SIGNERS[osecInfo.signer]
         ? 'Verification information provided by a trusted signer.'
         : osecInfo.is_frozen
           ? 'Verification information provided by the program deployer.'
           : 'Verification information provided by the program authority.';
 
     const { repo_url, signer, is_verified, ...rest } = osecInfo;
-    const enrichedOsecInfo: OsecRegistryInfo = {
+    const osecRepoUrl = safeRepoUrl(normalizeRepoUrl(repo_url)) ?? '';
+
+    return {
         ...rest,
         is_verified,
         message,
-        onchain_repo_url: composeOnchainRepoUrl(pdaData.gitUrl, pdaData.commit) ?? '',
-        repo_url: safeRepoUrl(normalizeRepoUrl(repo_url)) ?? '',
+        onchain_repo_url: pdaData
+            ? (composeOnchainRepoUrl(pdaData.gitUrl, pdaData.commit) ?? osecRepoUrl)
+            : osecRepoUrl,
+        repo_url: osecRepoUrl,
         signer: signer || '',
         verification_status: is_verified
             ? VerificationStatus.Verified
             : pdaData
               ? VerificationStatus.PdaUploaded
               : VerificationStatus.NotVerified,
-        verify_command: '',
+        verify_command: pdaData
+            ? coalesceCommandFromPda(programId, pdaData, cluster)
+            : supportsVerifiedBuilds(cluster)
+              ? 'Program does not have a verify PDA uploaded.'
+              : 'Verify command not available on this cluster.',
     };
-    if (pdaData) {
-        // Create command from the args of the verified build PDA
-        enrichedOsecInfo.verify_command = coalesceCommandFromPda(programId, pdaData);
-    } else {
-        enrichedOsecInfo.verify_command = isMainnet(cluster)
-            ? 'Program does not have a verify PDA uploaded.'
-            : 'Verify command only available on mainnet.';
-    }
-    return { data: enrichedOsecInfo, isLoading: isPdaLoading };
 }
 
-function coalesceCommandFromPda(programId: PublicKey, pdaData: any) {
-    let verify_command = `solana-verify verify-from-repo -um --program-id ${programId.toBase58()} ${pdaData.gitUrl}`;
+function coalesceCommandFromPda(programId: PublicKey, pdaData: OtterVerifyBuildParams, cluster: Cluster) {
+    // solana-verify targets a cluster with the URL moniker: -ud for Devnet, -um for Mainnet.
+    const clusterFlag = cluster === Cluster.Devnet ? '-ud' : '-um';
+    let verify_command = `solana-verify verify-from-repo ${clusterFlag} --program-id ${programId.toBase58()} ${pdaData.gitUrl}`;
 
     if (pdaData.commit) {
         verify_command += ` --commit-hash ${pdaData.commit}`;
@@ -309,10 +435,6 @@ function coalesceCommandFromPda(programId: PublicKey, pdaData: any) {
     return verify_command;
 }
 
-function isMainnet(currentCluster: Cluster): boolean {
-    return currentCluster == Cluster.MainnetBeta;
-}
-
 // Helper function to hash program data
 /**
  * Compute the solana-verify-style hash of an upgradeable BPF loader buffer account,
@@ -323,31 +445,27 @@ function isMainnet(currentCluster: Cluster): boolean {
 export function hashProgramBuffer(buffer: ProgramBufferAccountInfo): string | undefined {
     if (!buffer.data) return undefined;
     const bytes = fromBase64(buffer.data[0]);
-    // Same RPC quirk as hashProgramData: when authority is None the parsed `data` carries the
-    // 32-byte pubkey from the (Option) header, so skip it to match solana-verify's raw offset.
-    const offset = buffer.authority === null ? 32 : 0;
-    const data = bytes.slice(offset);
-    let truncatedBytes = 0;
-    while (truncatedBytes < data.length && data[data.length - 1 - truncatedBytes] === 0) {
-        truncatedBytes++;
-    }
-    return toHex(sha256(data.slice(0, data.length - truncatedBytes)));
+    return hashProgramBytes(bytes.slice(getStaleAuthorityOffset(bytes, buffer.authority)));
 }
 
 export function hashProgramData(programData: ProgramDataAccountInfo): string {
-    const buffer = fromBase64(programData.data[0]);
-    // The jsonParsed RPC response includes the 32-byte pubkey field from the raw
-    // account header when authority is None (may contain stale data from a previous
-    // authority). Skip them so the hash matches what solana-verify computes from
-    // raw account data at the fixed 45-byte offset.
-    const offset = programData.authority === null ? 32 : 0;
-    const data = buffer.slice(offset);
-    // Truncate null bytes at the end of the buffer
-    let truncatedBytes = 0;
-    while (truncatedBytes < data.length && data[data.length - 1 - truncatedBytes] === 0) {
-        truncatedBytes++;
-    }
-    // Hash the binary
-    const dataToHash = data.slice(0, data.length - truncatedBytes);
-    return toHex(sha256(dataToHash));
+    const bytes = fromBase64(programData.data[0]);
+    return hashProgramBytes(bytes.slice(getStaleAuthorityOffset(bytes, programData.authority)));
+}
+
+const ELF_MAGIC = [0x7f, 0x45, 0x4c, 0x46];
+const PUBKEY_SIZE = 32;
+
+// Agave before 4.5.0 starts the jsonParsed `data` of an authority-less Buffer or ProgramData
+// account 32 bytes early, at the unused pubkey slot of the header; Agave 4.5.0 and later start
+// it at the program. The authority alone does not say which node answered, so skip the slot
+// only when the ELF header sits behind it, to hash the same bytes as solana-verify.
+function getStaleAuthorityOffset(bytes: Uint8Array, authority: PublicKey | null): number {
+    if (authority !== null) return 0;
+    if (hasElfMagicAt(bytes, 0)) return 0;
+    return hasElfMagicAt(bytes, PUBKEY_SIZE) ? PUBKEY_SIZE : 0;
+}
+
+function hasElfMagicAt(bytes: Uint8Array, offset: number): boolean {
+    return ELF_MAGIC.every((byte, i) => bytes[offset + i] === byte);
 }

@@ -1,10 +1,11 @@
-import { isEnvEnabled } from '@utils/env';
-import { checkBotId } from 'botid/server';
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { clusterForPublicEndpoint, clusterSlug, DEFAULT_CLUSTER } from '@/app/entities/cluster/lib/cluster';
 import { Logger } from '@/app/shared/lib/logger';
+import { isSeoDisallowBots } from '@/app/utils/env';
+import { botIdMiddleware } from '@/config/botid-middleware.mjs';
 
-const BOT_RESPONSE = { body: { error: 'Access denied: request identified as automated bot' }, status: 401 } as const;
+const SITEMAP_PATHS = new Set(['/sitemap.xml', '/default-sitemap.xml', '/accounts-sitemap.xml']);
 
 // Log runtime once per cold start so any future edge↔node drift is visible without per-request overhead.
 let runtimeLogged = false;
@@ -18,59 +19,44 @@ export async function proxy(request: NextRequest) {
         });
     }
 
-    const { pathname } = request.nextUrl;
-
-    if (!isEnvEnabled(process.env.NEXT_PUBLIC_BOTID_ENABLED)) {
-        return NextResponse.next();
+    if (SITEMAP_PATHS.has(request.nextUrl.pathname)) {
+        return isSeoDisallowBots()
+            ? new NextResponse('Not Found', { headers: { 'Content-Type': 'text/plain; charset=utf-8' }, status: 404 })
+            : NextResponse.next();
     }
 
-    // Allow requests without x-is-human header (direct API calls)
-    if (!request.headers.has('x-is-human')) {
-        Logger.info('[proxy] No x-is-human header, allowing', { pathname });
-        return NextResponse.next();
-    }
+    const publicClusterRedirect = redirectPublicCustomUrl(request);
+    if (publicClusterRedirect) return publicClusterRedirect;
 
-    // Verify requests with x-is-human header (browser requests via BotIdClient)
-    let verification;
-    try {
-        verification = await checkBotId({
-            developmentOptions: {
-                bypass: isEnvEnabled(process.env.NEXT_PUBLIC_BOTID_SIMULATE_BOT) ? 'BAD-BOT' : undefined,
-            },
-        });
-    } catch (error) {
-        // checkBotId can throw SyntaxError when Vercel's bot-protection API
-        // returns a non-JSON response (e.g. 504 with HTML body).
-        Logger.warn('[proxy] BotId verification failed, allowing request', { error, pathname });
-        return NextResponse.next();
-    }
+    // Pages reach the proxy only through the `customUrl` matcher; BotID guards `/api` alone.
+    if (!request.nextUrl.pathname.startsWith('/api/')) return NextResponse.next();
 
-    Logger.info('[proxy] BotId verification', {
-        bypassed: verification.bypassed,
-        isBot: verification.isBot,
-        isHuman: verification.isHuman,
-        isVerifiedBot: verification.isVerifiedBot,
-        pathname,
-    });
+    const blocked = await botIdMiddleware(request);
+    return blocked ?? NextResponse.next();
+}
 
-    // Block bots only when challenge mode is enabled
-    if (verification.isBot) {
-        Logger.warn('[proxy] Bot detected', { pathname });
+// A custom URL naming a public cluster RPC would prompt for consent; the cluster itself needs none.
+function redirectPublicCustomUrl(request: NextRequest): NextResponse | undefined {
+    const { searchParams } = request.nextUrl;
+    if (searchParams.get('cluster') !== 'custom') return undefined;
+    const cluster = clusterForPublicEndpoint(searchParams.get('customUrl') ?? '');
+    if (cluster === undefined) return undefined;
 
-        if (isEnvEnabled(process.env.NEXT_PUBLIC_BOTID_CHALLENGE_MODE_ENABLED)) {
-            Logger.error(new Error('[proxy] Challenge mode enabled, blocking'), { pathname });
-            return NextResponse.json(BOT_RESPONSE.body, { status: BOT_RESPONSE.status });
-        }
-    } else {
-        Logger.info('[proxy] Human verified', { pathname });
-    }
-
-    return NextResponse.next();
+    const url = request.nextUrl.clone();
+    // A link without `cluster` already resolves to the default, so it stays canonical.
+    if (cluster === DEFAULT_CLUSTER) url.searchParams.delete('cluster');
+    else url.searchParams.set('cluster', clusterSlug(cluster));
+    url.searchParams.delete('customUrl');
+    return NextResponse.redirect(url, 308);
 }
 
 export const config = {
-    matcher: ['/api/:path*'],
+    // `matcher` repeats `SITEMAP_PATHS` because Next.js parses the exported `config` statically.
+    matcher: [
+        '/api/:path*',
+        '/sitemap.xml',
+        '/default-sitemap.xml',
+        '/accounts-sitemap.xml',
+        { has: [{ key: 'customUrl', type: 'query' }], source: '/:path*' },
+    ],
 };
-
-// BotIdClient protected routes - only API routes need protection
-export const botIdProtectedRoutes: { path: string; method: string }[] = [{ method: '*', path: '/api/*' }];

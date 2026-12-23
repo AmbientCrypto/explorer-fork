@@ -1,126 +1,158 @@
 import { Address } from '@components/common/Address';
 import { Signature } from '@components/common/Signature';
-import { PublicKey, VersionedMessage } from '@solana/web3.js';
-import bs58 from 'bs58';
+import { invariant } from '@shared/lib/invariant';
+import {
+    getBase58Encoder,
+    getPublicKeyFromAddress,
+    isSolanaError,
+    signatureBytes,
+    SOLANA_ERROR__KEYS__INVALID_SIGNATURE_BYTE_LENGTH,
+    verifySignature,
+} from '@solana/kit';
+import type { PublicKey, VersionedMessage } from '@solana/web3.js';
 import React from 'react';
-import * as nacl from 'tweetnacl';
 
 import { Badge } from '@/app/components/shared/ui/badge';
-import { Card, CardHeader, CardTitle } from '@/app/shared/ui/Card';
-import { BaseTable } from '@/app/shared/ui/Table';
+import { toKitAddress } from '@/app/shared/lib/web3js-compat';
+import { GridTableCard, type GridTableColumn } from '@/app/shared/ui/grid-table';
+
+const BASE58_ENCODER = getBase58Encoder();
+
+type SignatureRow = {
+    index: number;
+    pending: boolean;
+    signature: string | undefined;
+    signer: PublicKey;
+    verified: boolean | undefined;
+};
+
+const COLUMNS: ReadonlyArray<GridTableColumn<SignatureRow>> = [
+    {
+        cellClassName: 'text-outer-space-300',
+        header: '#',
+        render: row => row.index + 1,
+    },
+    {
+        header: 'Signature',
+        render: row => (
+            <div className="flex flex-col gap-1">
+                <div>{row.signature ? <Signature signature={row.signature} /> : 'Missing Signature'}</div>
+                <div>{renderValidity(row.signature, row.verified, row.pending)}</div>
+            </div>
+        ),
+    },
+    {
+        header: 'Signer',
+        render: row => (
+            <div className="flex flex-col gap-1">
+                <Address pubkey={row.signer} link />
+                {row.index === 0 && (
+                    <div>
+                        <Badge ui="dashkit" variant="info" className="mr-[3px]">
+                            Fee Payer
+                        </Badge>
+                    </div>
+                )}
+            </div>
+        ),
+    },
+];
+
+async function verifySignatures(
+    signatures: readonly (string | undefined)[],
+    message: VersionedMessage,
+    rawMessage: Uint8Array,
+): Promise<(boolean | undefined)[]> {
+    return await Promise.all(
+        signatures.map(async (signature, index) => {
+            const signer = message.staticAccountKeys.at(index);
+            if (!signature || !signer) return undefined;
+            try {
+                const publicKey = await getPublicKeyFromAddress(toKitAddress(signer));
+                const rawSignature = signatureBytes(new Uint8Array(BASE58_ENCODER.encode(signature)));
+                return await verifySignature(publicKey, rawSignature, rawMessage);
+            } catch (error) {
+                return isSolanaError(error, SOLANA_ERROR__KEYS__INVALID_SIGNATURE_BYTE_LENGTH) ? false : undefined;
+            }
+        }),
+    );
+}
 
 export function TransactionSignatures({
     signatures,
     message,
     rawMessage,
 }: {
-    signatures: (string | undefined)[];
+    signatures: readonly (string | undefined)[];
     message: VersionedMessage;
     rawMessage: Uint8Array;
 }) {
-    const signatureRows = React.useMemo(() => {
-        return signatures.map((signature, index) => {
-            const publicKey = message.staticAccountKeys[index];
+    const [verification, setVerification] = React.useState<{
+        message: VersionedMessage;
+        rawMessage: Uint8Array;
+        results: (boolean | undefined)[];
+        signatures: readonly (string | undefined)[];
+    }>();
 
-            let verified;
-            if (signature) {
-                const key = publicKey.toBytes();
-                const rawSignature = bs58.decode(signature);
-                verified = verifySignature({
-                    key,
-                    message: rawMessage,
-                    signature: rawSignature,
-                });
-            }
-
-            const props = {
-                index,
-                signature,
-                signer: publicKey,
-                verified,
-            };
-
-            return <SignatureRow key={publicKey.toBase58()} {...props} />;
+    React.useEffect(() => {
+        let cancelled = false;
+        verifySignatures(signatures, message, rawMessage).then(results => {
+            if (!cancelled) setVerification({ message, rawMessage, results, signatures });
         });
+        return () => {
+            cancelled = true;
+        };
     }, [signatures, message, rawMessage]);
 
+    const verificationResults =
+        verification &&
+        verification.signatures === signatures &&
+        verification.message === message &&
+        verification.rawMessage === rawMessage
+            ? verification.results
+            : undefined;
+
+    const rows: SignatureRow[] = signatures.map((signature, index) => {
+        const signer = message.staticAccountKeys.at(index);
+        invariant(signer, `signer index ${index} out of range`);
+        return {
+            index,
+            pending: verificationResults === undefined,
+            signature,
+            signer,
+            verified: verificationResults?.at(index),
+        };
+    });
+
     return (
-        <Card ui="dashkit">
-            <CardHeader ui="dashkit">
-                <CardTitle as="h3" ui="dashkit">
-                    Signatures
-                </CardTitle>
-            </CardHeader>
-            <BaseTable ui="dashkit" variant="card" nowrap>
-                <BaseTable.Head>
-                    <BaseTable.Row>
-                        <BaseTable.HeaderCell className="text-dk-gray-700">#</BaseTable.HeaderCell>
-                        <BaseTable.HeaderCell className="text-dk-gray-700">Signature</BaseTable.HeaderCell>
-                        <BaseTable.HeaderCell className="text-dk-gray-700">Signer</BaseTable.HeaderCell>
-                        <BaseTable.HeaderCell className="text-dk-gray-700">Validity</BaseTable.HeaderCell>
-                        <BaseTable.HeaderCell className="text-dk-gray-700">Details</BaseTable.HeaderCell>
-                    </BaseTable.Row>
-                </BaseTable.Head>
-                <BaseTable.Body>{signatureRows}</BaseTable.Body>
-            </BaseTable>
-        </Card>
+        <GridTableCard
+            title="Signatures"
+            ariaLabel="Signatures"
+            gridTemplate="grid-cols-[auto_1fr_1fr]"
+            columns={COLUMNS}
+            rows={rows}
+            getRowKey={row => row.index}
+            empty="No signatures found"
+            mobile="stack"
+        />
     );
 }
 
-function verifySignature({
-    message,
-    signature,
-    key,
-}: {
-    message: Uint8Array;
-    signature: Uint8Array;
-    key: Uint8Array;
-}): boolean {
-    return nacl.sign.detached.verify(message, signature, key);
-}
-
-function SignatureRow({
-    signature,
-    signer,
-    verified,
-    index,
-}: {
-    signature: string | undefined;
-    signer: PublicKey;
-    verified?: boolean;
-    index: number;
-}) {
-    return (
-        <BaseTable.Row>
-            <BaseTable.Cell>
-                <Badge ui="dashkit" variant="info" className="mr-[3px]">
-                    {index + 1}
-                </Badge>
-            </BaseTable.Cell>
-            <BaseTable.Cell>{signature ? <Signature signature={signature} /> : 'Missing Signature'}</BaseTable.Cell>
-            <BaseTable.Cell>
-                <Address pubkey={signer} link />
-            </BaseTable.Cell>
-            <BaseTable.Cell>
-                {verified === undefined ? (
-                    'N/A'
-                ) : verified ? (
-                    <Badge ui="dashkit" variant="success" className="mr-[3px]">
-                        Valid
-                    </Badge>
-                ) : (
-                    <Badge ui="dashkit" variant="warning" className="mr-[3px]">
-                        Invalid
-                    </Badge>
-                )}
-            </BaseTable.Cell>
-            <BaseTable.Cell>
-                {index === 0 && (
-                    <Badge ui="dashkit" variant="info" className="mr-[3px]">
-                        Fee Payer
-                    </Badge>
-                )}
-            </BaseTable.Cell>
-        </BaseTable.Row>
+function renderValidity(
+    signature: string | undefined,
+    verified: boolean | undefined,
+    pending: boolean,
+): React.ReactNode {
+    if (!signature) return 'N/A';
+    if (pending) return undefined;
+    if (verified === undefined) return 'N/A';
+    return verified ? (
+        <Badge ui="dashkit" variant="success" className="mr-[3px]">
+            Valid
+        </Badge>
+    ) : (
+        <Badge ui="dashkit" variant="warning" className="mr-[3px]">
+            Invalid
+        </Badge>
     );
 }

@@ -1,5 +1,17 @@
 [
   {
+    "address": "12b3t1cNiAUoYLiWFEnFa4w6qYxVAiqCWU7KZuzLPYtH",
+    "name": "staking",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T13:54:05"
+  },
+  {
+    "address": "12qG65pCn4RdtNbG6MyqS5yFjQo5qvabMAj2jLtbZN14",
+    "name": "deposit_gateway",
+    "repoUrl": "https://github.com/Metafide/mf-solana-gateway-deposit/tree/215c57970a3d2e0d58bfb9992b4306c4d0af5127",
+    "verifiedAt": "2026-05-04T17:26:06"
+  },
+  {
     "address": "12UJoD4VRHneWXoy1j4k3KTACP8ZYX55sS4sbwzuk8KF",
     "name": "ZaiXBT/zai-oft",
     "repoUrl": "https://github.com/ZaiXBT/zai-oft/tree/12370cf6d914cbc95ecfcaaa8114ee6bd5dc445c",
@@ -12,10 +24,34 @@
     "verifiedAt": "2024-11-12T17:22:00"
   },
   {
+    "address": "133fUn4mjvLVKoe6oR7BWwAiF4qtFgmkg35BdegqgMG3",
+    "name": "labkittrade/contract",
+    "repoUrl": "https://github.com/labkittrade/contract/tree/7bf03d5d75bb8558cf5ee4439ca49eae0b91a0c0",
+    "verifiedAt": "2026-11-21T11:52:28"
+  },
+  {
+    "address": "14ndgn3yKuD4Zi3ozBt7Fo4cYzUuYDAZrTn15wT3rFC2",
+    "name": "sovereign_registry",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/b488416bdb2b3880c4b2d8ba945adb808387a9ae",
+    "verifiedAt": "2026-07-20T17:05:50"
+  },
+  {
+    "address": "14RJQXPdJfkehit6ezktjd3xujamf8nVSKw2shKamaEH",
+    "name": "bordrless_kit",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/db40cbf",
+    "verifiedAt": "2026-10-21T16:18:16"
+  },
+  {
     "address": "1idUSy4MGGKyKhvjSnGZ6Zc7Q4eKQcibym4BkEEw9KR",
     "name": "igneous-labs/S",
     "repoUrl": "https://github.com/igneous-labs/S/tree/658f728dd476ca5f99ba11810e8ad8621caca70b",
     "verifiedAt": "2024-04-10T11:17:23"
+  },
+  {
+    "address": "1uteB5DZdNfns9B12rgGf5msKh1d7FbbkvciWmhsZiC",
+    "name": "example_ntt_svm_lut",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-ntt-svm-lut/tree/84b1472e95e82f5028e225aba10e83d91a5ea3c6",
+    "verifiedAt": "2025-06-05T18:00:26"
   },
   {
     "address": "219m42qCuVirVvWs5GnkuX4aWFx5pX6D9RSTE1vsV5WS",
@@ -34,6 +70,18 @@
     "name": "libertai/libertai-inference",
     "repoUrl": "https://github.com/libertai/libertai-inference/tree/460e97e3e7425c387e1692634a8bfb690399064f",
     "verifiedAt": "2025-08-04T19:17:45"
+  },
+  {
+    "address": "22441JJX6T5G5TiPGjfkFPEuUqdtfbMD77zSuzf8x5Di",
+    "name": "example_ccip_receiver",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T15:04:00"
+  },
+  {
+    "address": "22Hv3MiyfnMJkNoVKNXxueYtLhzJwh9EsuQmLzrG4NHP",
+    "name": "mr-fahrenheit/sol-verification-test",
+    "repoUrl": "https://github.com/mr-fahrenheit/sol-verification-test",
+    "verifiedAt": "2024-09-11T15:11:04"
   },
   {
     "address": "23BCUPpfPkfCu6bmPCaLgyTR8UkruWeUnEyeC5shr1mp",
@@ -66,34 +114,148 @@
     "verifiedAt": "2025-07-04T10:09:29"
   },
   {
+    "address": "2c2Qv6eTQ43tWHEnwmMwByjWUJoneAoUh2yY9zPghyx7",
+    "name": "contract",
+    "repoUrl": "https://github.com/AurasPay/auraspay-solana-program/tree/4311960cba26e593c125ecb0c527f7a7bf0aa863",
+    "verifiedAt": "2026-08-14T15:38:54"
+  },
+  {
+    "address": "2feR8nTJ6bLa28PEVCFNaUp3uSnyGxsYKpNR7SgFiGLC",
+    "name": "runners-family/runners-airdrop",
+    "repoUrl": "https://github.com/runners-family/runners-airdrop/tree/a3ce2569714f58cca84d665caa141771146b388c",
+    "verifiedAt": "2026-10-15T20:06:50"
+  },
+  {
     "address": "2k7JFjY617MMCsshPMpRkYxR4Cx1gALPeFgNpfvCg4G5",
     "name": "HolderScan/holderscan-dca",
     "repoUrl": "https://github.com/HolderScan/holderscan-dca/tree/654ac0b20cd8909ba9e7413f807d22c674dc3436",
     "verifiedAt": "2026-05-03T01:13:12"
   },
   {
-    "address": "2s7V6oGMGMY2ys9y9FHBKt9HPvxqCUK2DpXEWegWzA8G",
-    "name": "bidstation/admeme",
-    "repoUrl": "https://github.com/bidstation/admeme/tree/bea7e11103e0ebab3e186dd0c1fa2bd11eaf55ee",
-    "verifiedAt": "2026-03-23T15:33:58"
+    "address": "2kZqCjGfKgVR8dUkv4PCogFsFgN3EoSSNX41HN1cBfBA",
+    "name": "juancanero03-hue/wagon-program",
+    "repoUrl": "https://github.com/juancanero03-hue/wagon-program/tree/70bcc8bf05361b8e1f7b558dcc23be8085f6b3b0",
+    "verifiedAt": "2026-11-07T21:54:19"
   },
   {
-    "address": "2zz7bEA4TzSJFvvGBgdVAdFBpAfkZHK3fCFBQk63MiBG",
-    "name": "stable-com/solana-smart-contracts",
-    "repoUrl": "https://github.com/stable-com/solana-smart-contracts/tree/57f09a71e4cc55112a3ee9cd586b2de874ab6c0f",
-    "verifiedAt": "2026-05-28T09:50:55"
+    "address": "2n2puiEN8BbMMEtq387b6HKR2trvKY9rK5uM82Ht2Vtc",
+    "name": "staking",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/b488416bdb2b3880c4b2d8ba945adb808387a9ae",
+    "verifiedAt": "2026-07-20T17:13:55"
+  },
+  {
+    "address": "2pj5jTmeAXrUQvdkc3rXeXAdDKf1V13EXHuhMuyRGBr2",
+    "name": "garylhenderson/centralbankofbitcoin",
+    "repoUrl": "https://github.com/garylhenderson/centralbankofbitcoin/tree/d2ae5fcedb2d3435e0e9d0ae2814bd52714f7fb8",
+    "verifiedAt": "2026-10-10T21:03:17"
+  },
+  {
+    "address": "2qEmhLEnTDu2RiabWT7XaQj5ksmbzDDs6Z7Mr2nBcU9C",
+    "name": "koshak01/tidex6",
+    "repoUrl": "https://github.com/koshak01/tidex6/tree/f71575d8fdd3daad5c0b8fdbfff1fcb50c137cd7",
+    "verifiedAt": "2026-04-25T10:05:59"
+  },
+  {
+    "address": "2r87Z4cGEZPDVSZ4rwYWakD2BFqMsixvnVp1Hs3z6FM3",
+    "name": "fee_controller",
+    "repoUrl": "https://github.com/ovuspad/smart-contracts/tree/ce35655ebf44d72acb0fbc7470cc42becc7ae8bc",
+    "verifiedAt": "2026-10-24T23:38:04"
+  },
+  {
+    "address": "2riPXyzsFhSasZTxbEeWuuvHu4P5c49x4ARJQ4wgLiTF",
+    "name": "LayerZero-Labs/LayerZero-v2",
+    "repoUrl": "https://github.com/LayerZero-Labs/LayerZero-v2",
+    "verifiedAt": "2024-10-18T02:07:50"
+  },
+  {
+    "address": "2s7V6oGMGMY2ys9y9FHBKt9HPvxqCUK2DpXEWegWzA8G",
+    "name": "bidstation/admeme",
+    "repoUrl": "https://github.com/bidstation/admeme/tree/83b231fd3a312bd1f09a24c4b9d0a53d92900cad",
+    "verifiedAt": "2026-09-01T09:33:46"
+  },
+  {
+    "address": "2uNHeSLiNn6dLLtiGrpCd8UZKBfV36kap57eg9kV39Fj",
+    "name": "KEKBULL-ICHOR-DAO/kekbull-governance",
+    "repoUrl": "https://github.com/KEKBULL-ICHOR-DAO/kekbull-governance/tree/619afa3abb2af9b77525fef47578cb8c81dbfde2",
+    "verifiedAt": "2026-09-07T16:30:51"
+  },
+  {
+    "address": "32Jr4JnXWvqq9GqPQynkooHsszaucUUvZfNLh2hdX2L5",
+    "name": "timbagame/contracts",
+    "repoUrl": "https://github.com/timbagame/contracts/tree/bb81f1983473a0bf580f711386ec361519e1813c",
+    "verifiedAt": "2026-07-16T23:53:43"
+  },
+  {
+    "address": "333UA891CYPpAJAthphPT3hg1EkUBLhNFoP9HoWW3nug",
+    "name": "pump-fun/transfer-hook-authority",
+    "repoUrl": "https://github.com/pump-fun/transfer-hook-authority/tree/d5664eeb0dd13afe25f77b119ffd8425a23bfbaf",
+    "verifiedAt": "2025-07-14T17:52:02"
+  },
+  {
+    "address": "33jmYNoZWJJB74EaQkcVNXBVka6sst5gzWhqZBAUPtTp",
+    "name": "moneyzava-byte/solz",
+    "repoUrl": "https://github.com/moneyzava-byte/solz/tree/8cbe504881b6c34d481b8408decc3f3593cc36d8",
+    "verifiedAt": "2026-10-30T15:58:23"
+  },
+  {
+    "address": "36ZCF6tSXPc8FpG9wYsVZrWnPNtqUAd7b619MZ8MqKtR",
+    "name": "Pump-Battle/Pump-Battle-Arena",
+    "repoUrl": "https://github.com/Pump-Battle/Pump-Battle-Arena/tree/v0.1.0",
+    "verifiedAt": "2026-10-10T04:12:18"
+  },
+  {
+    "address": "38cMAQ5AJUiXvJd5ce6MjFGgS7wtEXoRWipGCnGnxmjV",
+    "name": "SolBackGit/solback-transactions",
+    "repoUrl": "https://github.com/SolBackGit/solback-transactions/tree/00f05f47ecf8c13db5307f4d8de61351ed187a62",
+    "verifiedAt": "2026-10-14T11:06:38"
+  },
+  {
+    "address": "3EB6JJ2k1yPdg9qokViBdSWq4jaEVG4wiKbS8Pw3FmWQ",
+    "name": "riverproof",
+    "repoUrl": "https://github.com/battlejoose/soltoshidice-programs/tree/bf8cfef803befd69bce6b1cc814e35ad46ecc3d7",
+    "verifiedAt": "2026-10-25T13:25:18"
   },
   {
     "address": "3Ecf8gyRURyrBtGHS1XAVXyQik5PqgDch4VkxrH4ECcr",
     "name": "chiefstaker",
-    "repoUrl": "https://github.com/KarpelesLab/chiefstaker/tree/23331d9c7d2c20e9fbc963d361fff48c5610a456",
-    "verifiedAt": "2026-06-13T14:22:09"
+    "repoUrl": "https://github.com/TibaneLabs/chiefstaker/tree/c85bbcc59437976a04cfbb2e31a57ff1d68c5702",
+    "verifiedAt": "2026-11-10T21:16:15"
+  },
+  {
+    "address": "3guTJTuSfGZAVHvUKMwNm2N6PGL9niqmgiQndtDeTvHo",
+    "name": "entropy",
+    "repoUrl": "https://github.com/Cataphract31/void-contract/tree/faf8ea659d60f74bda584f95ccc201fcd558fe76",
+    "verifiedAt": "2026-10-15T14:43:24"
   },
   {
     "address": "3i5JeuZuUxeKtVysUnwQNGerJP2bSMX9fTFfS4Nxe3Br",
     "name": "lifinance/solana-programs",
     "repoUrl": "https://github.com/lifinance/solana-programs",
     "verifiedAt": "2024-09-19T11:11:40"
+  },
+  {
+    "address": "3jSkUuYBoJzQPMEzTvkDFXCZUBksPamrVhrnHR9igu2X",
+    "name": "entropy",
+    "repoUrl": "https://github.com/regolith-labs/entropy/tree/f26ae03cccab6188effb0a170b8123cf4bb54c94",
+    "verifiedAt": "2026-06-26T09:51:37"
+  },
+  {
+    "address": "3kQoxmBhrQztTBRVhqkGbMbUcpQpK64cbadrt2y9kbjX",
+    "name": "humdonsolana/QUBIT",
+    "repoUrl": "https://github.com/humdonsolana/QUBIT/tree/a5f578b7472b5c9a4faa1179b25bcfe461e89062",
+    "verifiedAt": "2026-10-09T00:00:57"
+  },
+  {
+    "address": "3mB3kHbyvn45hZ87Lp93wY5oKBrAeqKCgRE1mHj9PYYg",
+    "name": "relay_fee_taker",
+    "repoUrl": "https://github.com/unevenlabs-sandbox/solana-fee-taker/tree/bfc91d317fc65107ccc21a432a00ee6d9596da9c",
+    "verifiedAt": "2026-10-28T00:06:05"
+  },
+  {
+    "address": "3ReWZJC2Z8ewTAfbDGiMgE7pYzvZES1S17Wucg8tKTg5",
+    "name": "lougerone/thereap-escrow",
+    "repoUrl": "https://github.com/lougerone/thereap-escrow/tree/4337461b7749b470f4c8d2978c45ec2d6957e946",
+    "verifiedAt": "2026-09-19T09:05:19"
   },
   {
     "address": "3SBbfZgzAHyaijxbUbxBLt89aX6Z2d4ptL5PH6pzMazV",
@@ -108,10 +270,52 @@
     "verifiedAt": "2025-03-09T16:34:58"
   },
   {
+    "address": "3whhSuib2w3oDRzgh9meGe2kZnDgURukc1vvAYeNyTPc",
+    "name": "aqevu/aqevu-program",
+    "repoUrl": "https://github.com/aqevu/aqevu-program/tree/1bfa7a98356dcfd00302afef18bc6d47bf28e766",
+    "verifiedAt": "2026-11-25T20:40:41"
+  },
+  {
     "address": "41FGToCmdaWa1dgZLKFAjvmx6e6AjVTX7SVRibvsMGVB",
     "name": "burnmint_token_pool",
-    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/9546a59bd0a3cee4ddc8ae4042da533e62225b78",
-    "verifiedAt": "2026-05-22T16:55:21"
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T14:49:28"
+  },
+  {
+    "address": "42Ft9ioktrSK4zLpnqDFgNDdFoYZHQmUhgYothhNCN6J",
+    "name": "Souvenir-finance/Swap",
+    "repoUrl": "https://github.com/Souvenir-finance/Swap/tree/d953d62bceec8fbf6db0aad079bd4930fbeb9f7c",
+    "verifiedAt": "2026-11-05T11:56:32"
+  },
+  {
+    "address": "43fZGRtmEsP7ExnJE1dbTbNjaP1ncvVmMPusSeksWGEj",
+    "name": "tax_program",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T14:01:51"
+  },
+  {
+    "address": "45NNnmsshdzzaZeQ8o1AAQTsmxhSX5FRzjVbMS2MFBMx",
+    "name": "Futurity-DeFi/smart-contract-solana",
+    "repoUrl": "https://github.com/Futurity-DeFi/smart-contract-solana/tree/eda5dd0eda3f40e72df4ba4da3a4edae362a116e",
+    "verifiedAt": "2025-06-11T03:38:33"
+  },
+  {
+    "address": "47aZBskQcoKBXr4nLn2gy7CjSWDo33PytLaeMET2FfBv",
+    "name": "pvpsnake/game-contract",
+    "repoUrl": "https://github.com/pvpsnake/game-contract/tree/4affde374ff4792c42920ffbcc896d8dd6574344",
+    "verifiedAt": "2025-08-06T22:44:14"
+  },
+  {
+    "address": "48s9SoST2ZA5AoW6ytBggQiExFFB16f1TJiWVauLUCbB",
+    "name": "mravlincic/divi-lock",
+    "repoUrl": "https://github.com/mravlincic/divi-lock/tree/e643f3c8669b7934868894f08fef9d7af14c46d4",
+    "verifiedAt": "2026-10-01T08:19:11"
+  },
+  {
+    "address": "4CQamM8uVrGmQ8non8jEgq32topQK1cMyR2VDBf6rnLB",
+    "name": "openswarm-dev/f33d-launchpad",
+    "repoUrl": "https://github.com/openswarm-dev/f33d-launchpad/tree/32981777e54803dce4f8d638a8fdf17cc53218ba",
+    "verifiedAt": "2026-11-09T19:28:21"
   },
   {
     "address": "4dgQ3H3XPWFh56h1AdZCzYt1WNfnD5R94d2pgTFx1jA6",
@@ -132,10 +336,76 @@
     "verifiedAt": "2024-12-16T11:05:44"
   },
   {
+    "address": "4Heqc8QEjJCspHR8y96wgZBnBfbe3Qb8N6JBZMQt9iw2",
+    "name": "epoch_program",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T13:49:50"
+  },
+  {
+    "address": "4kCE2755q2W1XbGahQrw4ZS2guHBnajFq7UdJc7sjTdW",
+    "name": "MoreThanBlocks",
+    "repoUrl": "https://github.com/MoreThanBlocks/contracts-solana/tree/7831311b14b5de04828994c4ab349b3a33c492e5",
+    "verifiedAt": "2026-07-06T13:33:30"
+  },
+  {
+    "address": "4mk8SH9un549ETZatKRkths44e2RBRkFGBmTvFie2oeH",
+    "name": "dabdabych/pumpling",
+    "repoUrl": "https://github.com/dabdabych/pumpling/tree/e7e8b02fa93d3ab11e1bae9c532acea4258b5f7e",
+    "verifiedAt": "2026-09-20T23:21:28"
+  },
+  {
     "address": "4PeTcJYm5rPj4AU3Lq72nhpbyUxny2vJDTW6XUdpDDpk",
     "name": "Munity-Clubs/Solana-munity-smart-contract",
     "repoUrl": "https://github.com/Munity-Clubs/Solana-munity-smart-contract/tree/02451a1232da6b54229faaded03e1416a5fc8344",
     "verifiedAt": "2026-05-22T17:18:38"
+  },
+  {
+    "address": "4sC1fceX7osnaP8JkY4AfgK5tSFSfS44rXMhX361WEPF",
+    "name": "Vermont-Secure-Computing/truth-net",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/truth-net/tree/29a0b1c5a256af08f8ac7d76585b30fb05a7e72f",
+    "verifiedAt": "2025-05-22T08:03:52"
+  },
+  {
+    "address": "4sYJ8JMvy3j1GLbupcihpcgUdeEcus9j4fp5mWv8eWjV",
+    "name": "DEDEvvv/ant-mine",
+    "repoUrl": "https://github.com/DEDEvvv/ant-mine/tree/6b363b37c195cee21136d5ec6766045b97d663f0",
+    "verifiedAt": "2026-09-22T20:14:48"
+  },
+  {
+    "address": "4WJnXP7mFxFY45SYvfyGDwEBdcwafVqdgbYYSHpoded4",
+    "name": "voidify",
+    "repoUrl": "https://github.com/VoidifyCommunity/voidify-smart-contract-audit/tree/5194babd258fc795d2014456567becc40739d04a",
+    "verifiedAt": "2026-07-20T11:53:07"
+  },
+  {
+    "address": "4WMGnz33sRKHynF2an3kWmfZtd8eudTVCExtSmMWuaCc",
+    "name": "sipLinchik/darkpool-wrap",
+    "repoUrl": "https://github.com/sipLinchik/darkpool-wrap/tree/f5462b58ac4ed69007b4c5835bae9d779a5e543b",
+    "verifiedAt": "2026-11-25T11:32:02"
+  },
+  {
+    "address": "4wRDs4r5tvs7YSrgKvMsTuLdibr4C4YK7yNA2Syg2iyz",
+    "name": "Thewreckitral/bextree-programs",
+    "repoUrl": "https://github.com/Thewreckitral/bextree-programs/tree/e427ebebaed1a0bcca51d7fe5f17cfe7eea5753b",
+    "verifiedAt": "2026-07-20T21:56:08"
+  },
+  {
+    "address": "4X79YRjz9KNMhdjdxXg2ZNTS3YnMGYdwJkBHnezMJwr3",
+    "name": "access_control",
+    "repoUrl": "https://github.com/upsideos/upsideos-solana-rwa/tree/6f34d5b",
+    "verifiedAt": "2025-12-23T22:49:29"
+  },
+  {
+    "address": "4YSoS7X9AEgrVdemuqxrigF943T66VBknxkfh3Zc4MSy",
+    "name": "console_oft",
+    "repoUrl": "https://github.com/LayerZero-Labs/monorepo-external/tree/642d26aee4f29663ced6a95eb725a1c3b9a05360",
+    "verifiedAt": "2026-10-27T20:53:09"
+  },
+  {
+    "address": "4z2KpxUcdNFXFpzxKtcmTv6aDMqE4CMLCdbYExLYeDE2",
+    "name": "Deep-Liquidity/contracts",
+    "repoUrl": "https://github.com/Deep-Liquidity/contracts/tree/cfa931ba0ea8b1dbf1507ee8bf6b79657e058596",
+    "verifiedAt": "2026-10-14T20:46:56"
   },
   {
     "address": "51DFYj5Evdk3TnbipTmscxwt4HvJiYq5d3cfdriEEvqm",
@@ -144,10 +414,40 @@
     "verifiedAt": "2026-02-18T02:22:15"
   },
   {
+    "address": "53SpmtkdPWQ63mWoDeXk8P9tuwiT4ed2Wx4fwfy5NSF8",
+    "name": "half_life",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/e54cc4a",
+    "verifiedAt": "2026-10-20T18:28:22"
+  },
+  {
+    "address": "544vBp5c5GHJwNDm4YmS4FK24to9YP17iJLSXmcjFtmG",
+    "name": "applicure/juice-lock",
+    "repoUrl": "https://github.com/applicure/juice-lock/tree/5b55b2714553b05889b3931f3847ef6b5947f9da",
+    "verifiedAt": "2026-10-19T07:32:10"
+  },
+  {
+    "address": "5B4bmFyPrTXE9FFynQMP5idgyJqNJ9DHdfQQgHnQ1e62",
+    "name": "ElTrueque/mini-launch-solana",
+    "repoUrl": "https://github.com/ElTrueque/mini-launch-solana/tree/5413304c6580cce236b8bc7706cb14e72e2e8f62",
+    "verifiedAt": "2026-09-22T02:39:56"
+  },
+  {
+    "address": "5cojoUStG7WFhHJiSncCUEwTqDuhDLKu4a9BqTbF8jzG",
+    "name": "hook_vault",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/4591354",
+    "verifiedAt": "2026-10-20T18:25:15"
+  },
+  {
     "address": "5g7gmJPoyWFgw8tyhhMonrTuayW4D9f6JmPhZJ4r1Eqr",
     "name": "0xobedient/solana-program-verifier-test-2",
     "repoUrl": "https://github.com/0xobedient/solana-program-verifier-test-2/tree/15d0e7a3f432ab57bdc570141c98e2a769773b21",
     "verifiedAt": "2025-07-09T12:04:04"
+  },
+  {
+    "address": "5JsSAL3kJDUWD4ZveYXYZmgm1eVqueesTZVdAvtZg8cR",
+    "name": "amm",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T13:58:22"
   },
   {
     "address": "5jzZhrzqkbdwp5d3J1XbmaXMRnqeXimM1mDMoGHyvR7S",
@@ -156,16 +456,40 @@
     "verifiedAt": "2025-04-28T13:54:48"
   },
   {
+    "address": "5KAALa8AEEKnW6p6AacdnqNDmGMpfhwR7AEyWs1gUvsT",
+    "name": "LayerZero-Labs/LayerZero-v2",
+    "repoUrl": "https://github.com/LayerZero-Labs/LayerZero-v2/tree/88428755be6caa71cb1d2926141d73c8989296b5",
+    "verifiedAt": "2025-05-26T14:42:39"
+  },
+  {
+    "address": "5PrHPCCbKpW4SvBZfXmt23RKMaShSM4XGTJdBh8qpw3q",
+    "name": "battlejoose/soltoshidice-programs",
+    "repoUrl": "https://github.com/battlejoose/soltoshidice-programs/tree/d2c0b0b7fd14b727d925b137f64ee910261c9f3c",
+    "verifiedAt": "2026-10-17T14:19:37"
+  },
+  {
+    "address": "5qeazEis9kwjLjTcJHkEJ9CPGCt3jsyx6yxPVro38cwF",
+    "name": "Thewreckitral/bextree-programs",
+    "repoUrl": "https://github.com/Thewreckitral/bextree-programs/tree/e427ebebaed1a0bcca51d7fe5f17cfe7eea5753b",
+    "verifiedAt": "2026-07-20T21:16:27"
+  },
+  {
+    "address": "5uawA6ehYTu69Ggvm3LSK84qFawPKxbWgfngwj15NRJ",
+    "name": "conversion_vault",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T13:50:47"
+  },
+  {
+    "address": "5uJgCDrQHfA58fPqLsuU14Srg9quxXNHz91cZ54cq4pK",
+    "name": "provenance-io/hastra-sol-vault",
+    "repoUrl": "https://github.com/provenance-io/hastra-sol-vault/tree/121e4cc600b976a97faa018359e00bda48113ec2",
+    "verifiedAt": "2026-08-12T20:48:31"
+  },
+  {
     "address": "5vNJx78mz7KVMjhuipyr9jKBKcMrKYGdjGkgE4LUmjKk",
     "name": "mcm",
     "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/0ee732e80586",
     "verifiedAt": "2025-09-30T21:00:01"
-  },
-  {
-    "address": "5WohQRRzC31SkFMSWgEqJC9p2KvNhGkQbzUSsNUi9b9x",
-    "name": "koshak01/tidex6",
-    "repoUrl": "https://github.com/koshak01/tidex6/tree/d9e071b6b1f7e6598253e63462706a8aa8fb4925",
-    "verifiedAt": "2026-04-26T12:21:07"
   },
   {
     "address": "5X2xYZ1oAebuc8NNMHa3LNgATow8QoFPuFraji93psJp",
@@ -174,16 +498,52 @@
     "verifiedAt": "2026-06-05T09:49:47"
   },
   {
+    "address": "5X7RTCFFLgCpsRiskzm1gBEQmbzBEL39H6WpN9YzSizB",
+    "name": "0xmigi/livestock",
+    "repoUrl": "https://github.com/0xmigi/livestock/tree/be8caf16fcad4429fbb5fd39d150291a3e1998c7",
+    "verifiedAt": "2026-09-28T19:58:17"
+  },
+  {
+    "address": "5XDrnPsfpZ29v7DRrUtUBJ3yr5n1mhSUDyEzPuAvakHv",
+    "name": "LayerZero-Labs/monorepo-external",
+    "repoUrl": "https://github.com/LayerZero-Labs/monorepo-external/tree/60b4a946c52fbfe72b2cf76c2a4698778eadacfc",
+    "verifiedAt": "2026-03-01T02:34:09"
+  },
+  {
+    "address": "64e3qPrkVWfXbp8VVBLpxBymbqzkrNgHeNZGxq5gR2eD",
+    "name": "lougerone/thereap-escrow",
+    "repoUrl": "https://github.com/lougerone/thereap-escrow/tree/6946724bdba208dc9599ef43881a67ecf1a9666d",
+    "verifiedAt": "2026-09-15T12:26:36"
+  },
+  {
     "address": "65BeAsYduu3X91yWbF9TQFj6EqD5TpqFyfWMEkrpdNZv",
     "name": "reward_keys",
     "repoUrl": "https://github.com/smt50dev/reward-keys",
     "verifiedAt": "2024-10-04T15:04:30"
   },
   {
+    "address": "66FyiUTkw4JMYMi3yErfa7UBqrHm9GZha1meAxcgbjDg",
+    "name": "SpareCashFinance/jrock-lotto",
+    "repoUrl": "https://github.com/SpareCashFinance/jrock-lotto/tree/35de5008f9a5f7746b712386bf77d2cfd39d7db3",
+    "verifiedAt": "2026-09-18T23:01:57"
+  },
+  {
     "address": "67g5HhrzQ2eqqEDJTEogHGBjAfwRD8evD3wg6LTDV8GK",
     "name": "doorcash",
-    "repoUrl": "https://github.com/schonfeld/doorcash-sol/tree/5cf92d9e190395a4585ba2a62fcd37549d325e9a",
-    "verifiedAt": "2026-06-02T18:50:30"
+    "repoUrl": "https://github.com/schonfeld/doorcash-sol/tree/309cd41e5355b5147635997d71f909a262570271",
+    "verifiedAt": "2026-07-17T15:35:16"
+  },
+  {
+    "address": "67ovp2yT7oDKtg47adrhrqvfatRBvAxFdd2u5qgaNWf9",
+    "name": "listedterminal/listed-router-solana",
+    "repoUrl": "https://github.com/listedterminal/listed-router-solana/tree/65d93d803d03b692455776bfda5d4576b2f47cfd",
+    "verifiedAt": "2026-10-29T19:03:46"
+  },
+  {
+    "address": "6aYP8MQt44Zn91McAT7BU4gfoFoGxZ8H1jdNJuFVnS9R",
+    "name": "blocfone_market",
+    "repoUrl": "https://github.com/ParisMind/blocfone-market-program/tree/683c89866ce2aeec2bef43c2cdab467e79fe89a2",
+    "verifiedAt": "2026-09-18T16:25:15"
   },
   {
     "address": "6bdJpVRqvStcE7DJjdpRRHGUSKXE82ym9KMYbeKxC6td",
@@ -192,10 +552,58 @@
     "verifiedAt": "2025-07-11T01:28:44"
   },
   {
+    "address": "6Cu6y74sFv2R2qnHS4wHAPCVcnSxYMQRCZ84chG2HRr9",
+    "name": "balancexkz/vault",
+    "repoUrl": "https://github.com/balancexkz/vault/tree/582a92e",
+    "verifiedAt": "2026-07-21T10:38:51"
+  },
+  {
+    "address": "6epGQwvAmgG1YUUHHZtynCXSh6ZjbDqvsrV6hwNf6P8h",
+    "name": "source/orbit-hooks-programs",
+    "repoUrl": "https://orbithooks.money/source/orbit-hooks-programs/tree/438ad22c2c8124c2f2e460e2b0264f6447adfb94",
+    "verifiedAt": "2026-10-02T08:06:27"
+  },
+  {
+    "address": "6EZAJVrNQdnBJU6ULxXSDaEoK6fN7C3iXTCkZKRWDdGM",
+    "name": "staker",
+    "repoUrl": "https://github.com/TruFin-io/smart-contracts-solana-public/tree/d13da28440ba48cfe7c3f14c572024f9b2f4038f",
+    "verifiedAt": "2026-10-28T10:15:26"
+  },
+  {
+    "address": "6gEeY5c75itbSwtBVszzqnvvAi2vNScMf6fN5YETvAWm",
+    "name": "ezza-dusd/dusd-burn-protocol",
+    "repoUrl": "https://github.com/ezza-dusd/dusd-burn-protocol/tree/141268054fd78d1e908f39891cc385ae680ade15",
+    "verifiedAt": "2026-10-17T08:25:40"
+  },
+  {
+    "address": "6GpoKXf12t4egf42cndn7qjurBLtNkP72fTpYSjuidLE",
+    "name": "solana_payment_splitter",
+    "repoUrl": "https://github.com/cendhq/solana-programs/tree/ce2182f8aa5c046c1c1dc9ce913836413f864fde",
+    "verifiedAt": "2026-08-17T20:56:08"
+  },
+  {
     "address": "6hFfJP3EgJe8mL9rhBjXWhruJWHBaWnt8gvej14xDUuz",
     "name": "x3_monsterball",
     "repoUrl": "https://github.com/pepememe-dev/contracts/tree/b0aa41a655ebb7cf9441377cd96165d286ad3ff6",
     "verifiedAt": "2026-01-23T14:02:17"
+  },
+  {
+    "address": "6hKr9jCZtjfsjtdKZ7cBvMrQsXaHjewjwsC6uW1JYXwq",
+    "name": "loot_king",
+    "repoUrl": "https://github.com/loot-king-game/smart-contract/tree/1f618ccd3bf91ea097179ea148ed72b41d43e83c",
+    "verifiedAt": "2026-09-24T09:03:53"
+  },
+  {
+    "address": "6hUrf1bng8fQb5Vijp765poBYVNJFTPJ514nfeYYSByR",
+    "name": "RLProtocol/bouncer-solana-hook",
+    "repoUrl": "https://github.com/RLProtocol/bouncer-solana-hook/tree/72386fdd39dc4b9bd2c40b1b8ace6aa52e1b3ad8",
+    "verifiedAt": "2026-10-27T11:47:37"
+  },
+  {
+    "address": "6jmkKJJDo5DBLC8vgMpRFAYWdQjfZX8qqqtMnWbSzBWF",
+    "name": "nakamoto",
+    "repoUrl": "https://github.com/psyko-chiller/nakamoto-verifiable/tree/3437408e9df5d08097d481426c9d8f517e134451",
+    "verifiedAt": "2026-03-07T12:43:10"
   },
   {
     "address": "6KsN58MTnRQ8FfPaXHiFPPFGDRioikj9CdPvPxZJdCjb",
@@ -210,16 +618,16 @@
     "verifiedAt": "2024-12-30T19:18:24"
   },
   {
-    "address": "6nTTJwtDuxjv8C1JMsajYQapmPAGrC3QF1w5nu9LXJvt",
-    "name": "NOC-tura/noctura-presale-contracts",
-    "repoUrl": "https://github.com/NOC-tura/noctura-presale-contracts/tree/4eab475",
-    "verifiedAt": "2026-02-02T07:11:48"
+    "address": "6PWQ13DKweZ66XQRMG7kZyau98jE6CJnc1ugxtgnRQn2",
+    "name": "RealDevQuant/hashliquid-program",
+    "repoUrl": "https://github.com/RealDevQuant/hashliquid-program/tree/f7bfd79a2a915e8a4ec7885b66f46445520daebe",
+    "verifiedAt": "2026-10-12T01:28:51"
   },
   {
-    "address": "6ste36Y7fcbzJXkVQj3ApEqYb3wFZsZX63gT6wymhy3s",
-    "name": "oft",
-    "repoUrl": "https://github.com/4626fun/oft-solana-6ste-verifiable/tree/afbb10304d999df7aa81c414658c9226896606f4",
-    "verifiedAt": "2026-06-12T10:00:05"
+    "address": "6VhT6ASR4Ytg2AZbrKAcn1YFzRwaUJ2ANiTB9hueVPpr",
+    "name": "onesig",
+    "repoUrl": "https://github.com/LayerZero-Labs/monorepo-external/tree/e2f009bdde91d91f25e6151ba30648680aee4282",
+    "verifiedAt": "2026-10-21T18:45:12"
   },
   {
     "address": "6X57YpXAZt8cdQxNpgWogFH6x8xM8h97UY4Z73b5vXRh",
@@ -231,7 +639,19 @@
     "address": "6XBGfP17P3KQAKoJb2s5M5fR4aFTXzPeuC1af2GYkvhD",
     "name": "Woody4618/verify-squads",
     "repoUrl": "https://github.com/Woody4618/verify-squads/tree/0fb0a2e30c15c51732c0ad5e837975a6f7bbc7ed",
-    "verifiedAt": "2025-01-02T08:51:21"
+    "verifiedAt": "2025-01-02T08:49:25"
+  },
+  {
+    "address": "6yEnqdEjX3zBBDkzhwTRGJwv1jRaN4QE4gywmgdcfPBZ",
+    "name": "transfer_restrictions",
+    "repoUrl": "https://github.com/upsideos/upsideos-solana-rwa/tree/6f34d5b",
+    "verifiedAt": "2025-12-23T22:44:24"
+  },
+  {
+    "address": "6z4HehpRyppJDxGXJubE7Z4GpE6feNytUb2Udya6kaGx",
+    "name": "blindseal-dev/blindseal",
+    "repoUrl": "https://github.com/blindseal-dev/blindseal/tree/eb864b9643477de775d37efec5b9d18907a09a7a",
+    "verifiedAt": "2026-11-05T19:03:53"
   },
   {
     "address": "6ZHDCwMV29d8N1bxeKAm9aZMx2nW2i1SA416WxxvMPtT",
@@ -240,10 +660,46 @@
     "verifiedAt": "2024-11-05T14:09:34"
   },
   {
-    "address": "77dv5m4NUhEDX768Kt1bgkAu34nxaZ51sPhNzN6hamik",
-    "name": "crypto_parity",
-    "repoUrl": "https://github.com/stablenaira/core/tree/60e5cfbcbb2ad4ccc3ef97d4031c019a686a3e40",
-    "verifiedAt": "2026-05-21T22:09:07"
+    "address": "6ZUM1gWBH9hBBNoJoaVAGwSftyZ6CUda6vUZTW9MsJuo",
+    "name": "bordrless_companion",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/b91b673",
+    "verifiedAt": "2026-10-20T18:21:36"
+  },
+  {
+    "address": "721JrU7NUvaRBSz3JGyuJQMZMgKrT28aonEGxzngMemf",
+    "name": "Hashlock-Tech/hashlock-solana-program",
+    "repoUrl": "https://github.com/Hashlock-Tech/hashlock-solana-program/tree/a325108042a33cb0bba70f27b5ba4b1949e0a97b",
+    "verifiedAt": "2026-11-05T17:18:35"
+  },
+  {
+    "address": "7AxEAL5aCUMiPN12Q7qx2ZLS7QWuVG8pqWNyKXj7qJAv",
+    "name": "Launchtokens-io/launch-curve",
+    "repoUrl": "https://github.com/Launchtokens-io/launch-curve/tree/d15582836044cabc854f21746aac338dc644fe3d",
+    "verifiedAt": "2026-10-19T00:01:51"
+  },
+  {
+    "address": "7BeRQpptTjniVtngbQBBBdTARua9MFXCbF1ek3FPP6G4",
+    "name": "nightcode112/pangea-solana-programs-v4",
+    "repoUrl": "https://github.com/nightcode112/pangea-solana-programs-v4/tree/142fab0f2445fad81891eb836086bdc1b12f2ea3",
+    "verifiedAt": "2026-11-13T00:02:01"
+  },
+  {
+    "address": "7c5oPs9GvX8vrC5jVFketNx1ZLuPs7HeH8Qc4XJx7b7i",
+    "name": "hub",
+    "repoUrl": "https://github.com/OTCHUB/hubconnect/tree/1309113",
+    "verifiedAt": "2026-09-17T13:07:52"
+  },
+  {
+    "address": "7czURwVLkQpcF1HVhhZU5GGzvPA8YniogZY1BhZHCDtA",
+    "name": "Deep-Liquidity/contracts",
+    "repoUrl": "https://github.com/Deep-Liquidity/contracts/tree/cfa931ba0ea8b1dbf1507ee8bf6b79657e058596",
+    "verifiedAt": "2026-10-14T20:42:20"
+  },
+  {
+    "address": "7db6vHi6uoKvFA5zP7YkadBQmnThhYJYJ2ova2S16JpJ",
+    "name": "sbarter_token_programs",
+    "repoUrl": "https://github.com/sbarter/blockchain-token-solana-program/tree/8fad8b5b13b398aff9b8618ed9e9133536fd7358",
+    "verifiedAt": "2026-07-18T15:07:18"
   },
   {
     "address": "7DFyauedGVDRHGooFB5bQjVEApEgNxie2jEsWsKuR5J6",
@@ -258,10 +714,34 @@
     "verifiedAt": "2025-12-03T12:52:28"
   },
   {
-    "address": "7fe3uMMqrJjqmTy5rB4CVn1pvNxH6z5Snh8ULa3cQXmo",
-    "name": "escrow",
-    "repoUrl": "https://github.com/proxygate-official/proxygate-escrow/tree/d6d8314a53189977106bfca3678d79abd3dc9e44",
-    "verifiedAt": "2026-03-26T16:14:53"
+    "address": "7FqVwLDtBPC1YsKpiXUw8HxCJP63hqQKGFcnYXgYgHBn",
+    "name": "roulana",
+    "repoUrl": "https://github.com/roulana/program/tree/376017f055442f75734a40b148fc0dabb67deab4",
+    "verifiedAt": "2026-10-02T08:19:34"
+  },
+  {
+    "address": "7g1WNYsZDPJK46dUrMg5cZVoTGSC9UF6YLto5t8W5RfP",
+    "name": "RLProtocol/rotor-program",
+    "repoUrl": "https://github.com/RLProtocol/rotor-program/tree/12fd57dad0bf4e9dfd3c9bbdc6de9e8bd1e142ca",
+    "verifiedAt": "2026-10-10T17:37:41"
+  },
+  {
+    "address": "7g2QV5bdgV9LLdhFVJVzPN1bHW8RXk92WgKecQrNAjmw",
+    "name": "squadzdotfun/fair-launch-protocol-v2",
+    "repoUrl": "https://github.com/squadzdotfun/fair-launch-protocol-v2/tree/3b319cd3de70ad234fb46fec62318b49be58f3ae",
+    "verifiedAt": "2026-11-10T13:05:58"
+  },
+  {
+    "address": "7g83deWxasLDaUywxCGyFynTSPAZs62dJ7ir3ApmoTHc",
+    "name": "reward_engine",
+    "repoUrl": "https://github.com/fredenrg/ebtc-solana-program/tree/4b3206c",
+    "verifiedAt": "2026-11-09T20:07:56"
+  },
+  {
+    "address": "7gusxR8KKXLyAHgwCJ1zvg92dkb7aJJCAQ8BFZm2CJ7m",
+    "name": "go-equitize/synthesys-token-solana",
+    "repoUrl": "https://github.com/go-equitize/synthesys-token-solana/tree/dbb0e475d996dc2b07a877722b8a110470dea597",
+    "verifiedAt": "2026-09-11T09:57:22"
   },
   {
     "address": "7hzRVxm83D5vrFvwLHd8HGcbZkFdwisfHgPu3JipG8xt",
@@ -270,10 +750,58 @@
     "verifiedAt": "2025-09-22T10:59:54"
   },
   {
+    "address": "7M5GTuzhByzBbrJURzLtbBrFjcsC8aHu816qWTXAYD85",
+    "name": "bordrless_router",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/4591354",
+    "verifiedAt": "2026-10-20T18:31:21"
+  },
+  {
+    "address": "7Pjvf1MYg9JH1eCf72RgunBGJuday8ed631GFRNSw3v5",
+    "name": "uzzaarr/rescue-wallet-solana",
+    "repoUrl": "https://github.com/uzzaarr/rescue-wallet-solana/tree/3bce07a0a49e628ad62eedb81cfed9d4f8b95e4e",
+    "verifiedAt": "2026-08-08T08:09:57"
+  },
+  {
+    "address": "7RVNYYQE7nJs6bMpL26tyLuLH9NzP3RJFqYPj5RJhJj5",
+    "name": "pubkey_policy_hook",
+    "repoUrl": "https://github.com/LayerZero-Labs/monorepo-external/tree/642d26aee4f29663ced6a95eb725a1c3b9a05360",
+    "verifiedAt": "2026-10-27T20:54:42"
+  },
+  {
+    "address": "7UHevY47LgbJv9hz4iymecR8FURy27jX55KYb1sxytZS",
+    "name": "orrery-node/orrery",
+    "repoUrl": "https://github.com/orrery-node/orrery/tree/6c04e0f7fbd0424b8b5ac10c5fa8494c54e0da90",
+    "verifiedAt": "2026-11-06T09:01:09"
+  },
+  {
+    "address": "7VM6AK4DwejGLZ1x28zHr8GCQhtTuHcQwQdHGVpi12eh",
+    "name": "example_ccip_sender_v2",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-21T11:17:01"
+  },
+  {
     "address": "7XrxoQejBoGouW4V3aozTSwub7xSDjYqB4Go7YLjF9rV",
     "name": "sablier_merkle_instant",
     "repoUrl": "https://github.com/sablier-labs/solsab/tree/fc876181736dbf07042ae71511d5680c51374117",
     "verifiedAt": "2025-10-02T01:55:56"
+  },
+  {
+    "address": "7YNA5pg5sxmKxma7XiKDJnpWgyF5VPc7SaqyuzNhqZtw",
+    "name": "nightcode112/pangea-solana-programs",
+    "repoUrl": "https://github.com/nightcode112/pangea-solana-programs/tree/e402144c97abb2cd9712797f1da7d00fd43e02c2",
+    "verifiedAt": "2026-11-03T07:16:07"
+  },
+  {
+    "address": "7YWUnPaP5tQjJTC5kZu235P5Qix2VpoJk5rTMgkXeCw7",
+    "name": "acidpump_er",
+    "repoUrl": "https://github.com/battlejoose/soltoshidice-programs/tree/8de09dd44ba32141ff031adebd7438cfcd10f52c",
+    "verifiedAt": "2026-11-07T01:20:35"
+  },
+  {
+    "address": "826vc5KcqkX3wLR6bRLqVhi62ExF6SFrGUcJYGJpD2hs",
+    "name": "smart_bond_vishnu",
+    "repoUrl": "https://github.com/ConvertibleCapital/Convertible.Capital.Solana/tree/d8c164e35cf691eeb51d56b775d6991d27f7f732",
+    "verifiedAt": "2026-08-13T21:27:41"
   },
   {
     "address": "82qR3ftARSeXPBg9wnVrsLsAepfvimBUCPdNuiV9unhV",
@@ -282,16 +810,58 @@
     "verifiedAt": "2026-03-18T11:44:58"
   },
   {
+    "address": "85b3FfAzz3akfnH7NPCqR4Pjna45N3N6e6MvPsxABJ6n",
+    "name": "yield_escrow",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/b488416bdb2b3880c4b2d8ba945adb808387a9ae",
+    "verifiedAt": "2026-07-20T17:19:52"
+  },
+  {
+    "address": "87UhRsuVHieTz8ZTWHW7YMGQCYgh5TJQjogQ9UbxTiME",
+    "name": "gudtekdonkey/floor-verified",
+    "repoUrl": "https://github.com/gudtekdonkey/floor-verified/tree/b2bdc848811b72c002620be767236b554c1cca6a",
+    "verifiedAt": "2026-11-03T15:37:13"
+  },
+  {
+    "address": "8B1ErpJ5h4PakrQ5N7fb7yJZ3NkmDkaaL7G42cAguAv",
+    "name": "uav_fun",
+    "repoUrl": "https://github.com/uavdotfun/uavprgm/tree/ca0b282080b7ae04320139c9da352f8dec6f5ace",
+    "verifiedAt": "2026-07-29T17:43:02"
+  },
+  {
+    "address": "8CVKFptWa13Z43e82tYufueoWH7tqJfsNQXB33g1WeVw",
+    "name": "spiko-tech/solana-contracts",
+    "repoUrl": "https://github.com/spiko-tech/solana-contracts/tree/afdab14fb1a59bf3abe2f263870023349a560e2e",
+    "verifiedAt": "2026-09-01T13:05:46"
+  },
+  {
     "address": "8CXTBdfjfwkR8HhznsBju3zLQzNhy1MSj7EJLeq4ZaT1",
     "name": "oft",
     "repoUrl": "https://github.com/LayerZero-Labs/devtools/tree/b69c2c7a168a05d318e208c1bb46678f44c6c038",
     "verifiedAt": "2026-05-13T09:32:16"
   },
   {
+    "address": "8DGic8UzRh9moa8pwko9tEszg2FrghzJeR5sKRFDcpv8",
+    "name": "garylhenderson/centralbankofbitcoin",
+    "repoUrl": "https://github.com/garylhenderson/centralbankofbitcoin/tree/d2ae5fcedb2d3435e0e9d0ae2814bd52714f7fb8",
+    "verifiedAt": "2026-10-10T21:01:44"
+  },
+  {
     "address": "8eqh8wppT9c5rw4ERqNCffvU6cNFJWff9WmkcYtmGiqC",
     "name": "lockrelease_token_pool",
-    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/9546a59bd0a3cee4ddc8ae4042da533e62225b78",
-    "verifiedAt": "2026-05-22T18:28:13"
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T14:51:33"
+  },
+  {
+    "address": "8fhNi6QHU5TYNhoPDM4vs89ZBztnpxp3LnBXRgkBVKtx",
+    "name": "amoeba-farm/amoeba-governance",
+    "repoUrl": "https://github.com/amoeba-farm/amoeba-governance/tree/9f141d413a71dce0a4bf79417ef893f60f082859",
+    "verifiedAt": "2026-10-17T09:53:12"
+  },
+  {
+    "address": "8gLoG9dDBvpjwACiP7ygfq1fBLjSLV3neHLVgBcZmqGz",
+    "name": "psditital-dev/program-6532ba",
+    "repoUrl": "https://github.com/psditital-dev/program-6532ba/tree/9294b162dc19d9d71ecdfff90461d250f6479b5d",
+    "verifiedAt": "2026-10-29T19:02:51"
   },
   {
     "address": "8Hcd5Kmi47JhgNr1GVYfAbMyXfwYo5T7UUYhGeEu8qPr",
@@ -302,14 +872,8 @@
   {
     "address": "8JbCYE7Zobe45cbbHZYKF87bbJQ54oCowuAbB9QzSUxh",
     "name": "bank",
-    "repoUrl": "https://gitlab.com/sorare/solana-public-programs-bank/tree/a8c6b73a008439a80d622087dbad994f1978467f",
-    "verifiedAt": "2025-11-20T11:10:05"
-  },
-  {
-    "address": "8NkYNEeX6eUiNrK89cHfNmZoigaUCdi5NLGKgRFJ77oZ",
-    "name": "duelpvp",
-    "repoUrl": "https://github.com/duelpvpfun/duelpvp/tree/c56d8e33b5064fb579b1c3b63e3230c4bcd08a8c",
-    "verifiedAt": "2026-06-20T02:43:31"
+    "repoUrl": "https://gitlab.com/sorare/solana-public-programs-bank/tree/2d3b9a92852d259f0cde976cb79ecfb7433018f7",
+    "verifiedAt": "2026-11-12T08:59:42"
   },
   {
     "address": "8o9XyJy6jvPfSmABmVdHyenjBFx83tTbgWziz8QMS3BC",
@@ -318,10 +882,34 @@
     "verifiedAt": "2026-06-01T12:11:12"
   },
   {
+    "address": "8PHKGu1HNRuNN2Q33ZFPsz7fU5q1ZcHE2mXTsJivTuX7",
+    "name": "ninobynd09-wq/chronvault-solana",
+    "repoUrl": "https://github.com/ninobynd09-wq/chronvault-solana/tree/73d556e112acc0d8c2e1718b48683e66beee796c",
+    "verifiedAt": "2026-10-19T07:24:49"
+  },
+  {
     "address": "8R6yamgQEWRZCD6JDPLytJBQNLRBweYNiLAoAizmwuWM",
     "name": "zeus-army/tip-verify",
     "repoUrl": "https://github.com/zeus-army/tip-verify/tree/d071d3ada52a2267381f1bf591e9211afd764629",
     "verifiedAt": "2026-04-15T12:04:54"
+  },
+  {
+    "address": "8tjnVSreJGBRQFyDBf1SyyhBgLsdBxa2rHYh9sbxFyX7",
+    "name": "tax_hook",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/38016b5",
+    "verifiedAt": "2026-10-20T18:34:06"
+  },
+  {
+    "address": "8vbugQ1PoVv3f3c5X1Np1K4s56juC72VMSKhtBp9bo2P",
+    "name": "sipLinchik/offchart-program",
+    "repoUrl": "https://github.com/sipLinchik/offchart-program/tree/ddaa52f97c0cb7759774de3c7d0e77cd7af2010d",
+    "verifiedAt": "2026-11-08T13:37:37"
+  },
+  {
+    "address": "8xeFnfKe6CrzS2MZoP9qVhRCAR1KX8isDpLNuurP9Lsd",
+    "name": "vote_program",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T13:46:27"
   },
   {
     "address": "8XJfG4mHqRZjByAd7HxHdEALfB8jVtJVQsdhGEmysTFq",
@@ -330,16 +918,22 @@
     "verifiedAt": "2026-02-26T03:03:37"
   },
   {
-    "address": "8zPmKwY3Wv9yVoP6xZnzkAUJX5BeqM7aVMDZio4PBDyb",
-    "name": "LayerZero-Labs/devtools",
-    "repoUrl": "https://github.com/LayerZero-Labs/devtools/tree/62efaf03fc3916312d7f7279f78ed6fdf2aa6c44",
-    "verifiedAt": "2025-06-10T13:21:27"
-  },
-  {
     "address": "91ahrFntCbnRAcJhsSQGd4j2QNdiUZTbESA6cJYKeovn",
     "name": "BetonDev/bsh",
     "repoUrl": "https://github.com/BetonDev/bsh/tree/5425a2270c5a4a83bdd0e007b9b2362eca52ab8c",
     "verifiedAt": "2026-06-09T22:01:01"
+  },
+  {
+    "address": "92DHWjMnbgcBdEmQ3hWoiJthFbP6Bk5e513pZAsQqoUG",
+    "name": "RLProtocol/vanish",
+    "repoUrl": "https://github.com/RLProtocol/vanish/tree/65301a1c89ca67caff045570e63b092ae751f874",
+    "verifiedAt": "2026-10-13T05:46:14"
+  },
+  {
+    "address": "95NpYm3RggbJt8quV8XW74YUeUdSm2eQAVoQ89Sogax6",
+    "name": "source/orbit-hooks-programs",
+    "repoUrl": "https://orbithooks.money/source/orbit-hooks-programs/tree/ee4cad62921af96aaccd78c780e70526b0fc129d",
+    "verifiedAt": "2026-10-03T17:23:28"
   },
   {
     "address": "95UyNHWjir7Jyjr4hSr7rCRZWxq9dfy6NGfbtmuFPvha",
@@ -348,22 +942,40 @@
     "verifiedAt": "2025-04-11T11:25:04"
   },
   {
+    "address": "96hGHn4JD3AyzXvNPdx4RyNtS8y7sQ5NizagMsdMAXhG",
+    "name": "battlejoose/soltoshidice-programs",
+    "repoUrl": "https://github.com/battlejoose/soltoshidice-programs/tree/d2c0b0b7fd14b727d925b137f64ee910261c9f3c",
+    "verifiedAt": "2026-10-17T14:17:50"
+  },
+  {
+    "address": "97V7JsExNC6yFWu5KjK1FLfVkNVvtMpAFL5QkLWKEGxY",
+    "name": "provenance-io/hastra-sol-vault",
+    "repoUrl": "https://github.com/provenance-io/hastra-sol-vault/tree/121e4cc600b976a97faa018359e00bda48113ec2",
+    "verifiedAt": "2026-08-12T20:23:57"
+  },
+  {
     "address": "9cstDz8WWRAFaq1vVpTjfHz6tjgh6SJaqYFeZWi1pFHG",
     "name": "credential_signer",
     "repoUrl": "https://github.com/alien-id/solana-attestation-signer/tree/cf90359175ab92e4d9f7efcaf658f976082c7a3e",
     "verifiedAt": "2026-01-28T14:49:00"
   },
   {
-    "address": "9DK1L9UF4EmkrMPpv9FZs4B63RvVPwJR34NGWm9NEbVy",
-    "name": "blitz_games",
-    "repoUrl": "https://github.com/Blitz99Win/blitz-games/tree/d5828d9b2cbc45d16435c04aa1bfc31ec72199d8",
-    "verifiedAt": "2026-03-02T05:25:13"
-  },
-  {
     "address": "9fhQBbumKEFuXtMBDw8AaQyAjCorLGJQiS3skWZdQyQD",
     "name": "Privacy-Cash/privacy-cash",
-    "repoUrl": "https://github.com/Privacy-Cash/privacy-cash/tree/ea9a1c0e8cc993a45d92137ea6209070059f77ba",
-    "verifiedAt": "2026-06-18T22:34:04"
+    "repoUrl": "https://github.com/Privacy-Cash/privacy-cash/tree/06ce337de4c62b8f559c3beb544d9ba383376fca",
+    "verifiedAt": "2026-09-30T03:53:40"
+  },
+  {
+    "address": "9fjiagKZvaJ1cW1zEiddZD6iBemEARKfFQ4dW1mV5FKa",
+    "name": "blindseal-dev/blindseal",
+    "repoUrl": "https://github.com/blindseal-dev/blindseal/tree/eb864b9643477de775d37efec5b9d18907a09a7a",
+    "verifiedAt": "2026-11-05T19:00:43"
+  },
+  {
+    "address": "9Gv5FLbNg4iKEDK9dM7twBrCjc65KEMpthG3SoYq53Aa",
+    "name": "alphabros_router",
+    "repoUrl": "https://github.com/newyugvr/alphabros-SolanaProgram/tree/24b567afd0ba7ecb181dc50014290545395dc61c",
+    "verifiedAt": "2026-10-07T08:39:57"
   },
   {
     "address": "9Mq2JHE2c38LTioLQYjqbLDd4jJkgftLj83VYiTYrfnJ",
@@ -390,16 +1002,94 @@
     "verifiedAt": "2026-02-02T16:25:04"
   },
   {
+    "address": "9RY54dNPYTzDyh3TfFqDdt2b2KMM56KW1tw9erRTGQo6",
+    "name": "fridge",
+    "repoUrl": "https://github.com/mikeminer/devfridge/tree/7f5bc49b6fbcd9ef66f8444facb7f80e1385b6ae",
+    "verifiedAt": "2026-11-04T10:39:45"
+  },
+  {
+    "address": "9tkZMhH7cf293wpGpJycqsZLb8eojkJ5jyUHJtqcS5zR",
+    "name": "swap_router",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/b488416bdb2b3880c4b2d8ba945adb808387a9ae",
+    "verifiedAt": "2026-07-20T17:22:30"
+  },
+  {
+    "address": "9vG8Qcwvv5uWbHJsvxT6G2HHCD7punB1tYhRLJW5wcby",
+    "name": "Jamielimq/kinlog",
+    "repoUrl": "https://github.com/Jamielimq/kinlog/tree/4aed89da472f901c358dc79d5b6af279b17da1cb",
+    "verifiedAt": "2026-09-26T10:10:20"
+  },
+  {
+    "address": "9WUyNREiPDMgwMh5Gt81Fd3JpiCKxpjZ5Dpq9Bo1RhMV",
+    "name": "provenance-io/hastra-sol-vault",
+    "repoUrl": "https://github.com/provenance-io/hastra-sol-vault/tree/b169cb01b49e139465b8be033f679dbda1d6dba5",
+    "verifiedAt": "2026-10-16T21:05:15"
+  },
+  {
+    "address": "9XiAk8AJVCWkypFstaRERag2DeKgtSergJR4PqTYeV9C",
+    "name": "Vermont-Secure-Computing/bitbet",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/bitbet/tree/0180a93cf761b70751b390192a77d4bcae100832",
+    "verifiedAt": "2025-05-22T07:57:35"
+  },
+  {
+    "address": "9YKVPrd2WJ8ea1PifQ8yWTX3romkFauSSBFmV1UFw273",
+    "name": "garylhenderson/centralbankofbitcoin",
+    "repoUrl": "https://github.com/garylhenderson/centralbankofbitcoin/tree/d2ae5fcedb2d3435e0e9d0ae2814bd52714f7fb8",
+    "verifiedAt": "2026-10-10T21:00:18"
+  },
+  {
+    "address": "A1TH3GZoz6QV4wPECMH2r3tnV3wEWvEtwZwGnfP3U6RX",
+    "name": "Vermont-Secure-Computing/truth-net",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/truth-net/tree/32404871916a8e83a1f96ff2e435a2b574b0f997",
+    "verifiedAt": "2026-09-07T01:48:39"
+  },
+  {
+    "address": "A5HbVwuMsBBwCxvm5EvHqa7pkPhb9qAJtxcvx334ceN9",
+    "name": "solmsg/solmsg",
+    "repoUrl": "https://git.solmsg.xyz/solmsg/solmsg/tree/24b793a4294eaa6ec8df20aab6a20536e7b80677",
+    "verifiedAt": "2026-09-22T05:24:25"
+  },
+  {
     "address": "A8W6AL4JhE4EDDcfXZ1Q8vQpwp83AnPj4UZ6y86gVFKN",
     "name": "oft",
     "repoUrl": "https://github.com/LayerZero-Labs/devtools/tree/3075d5401fe957e411554b8fc27053c4f62be6ad",
     "verifiedAt": "2026-01-30T12:24:59"
   },
   {
+    "address": "Aa9CbHs9yDt52x4jfyQfeyb6R7nYxUjABvYbbcgRMuro",
+    "name": "etop_escrow",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/b488416bdb2b3880c4b2d8ba945adb808387a9ae",
+    "verifiedAt": "2026-07-20T17:16:40"
+  },
+  {
+    "address": "AAAtde5ZAg136H2RrNtMohS7k8AVprbGBBEqhT1S8uGA",
+    "name": "nabla_orders",
+    "repoUrl": "https://github.com/Nabla-Solana/nabla-orders/tree/a7d79c6e869c5d042ce55b2e14372940ade8f273",
+    "verifiedAt": "2026-11-07T15:51:00"
+  },
+  {
+    "address": "Abe5vAe5X5FRuSvGcrxDcjz18tb6r3CHwgLopNWDSaDQ",
+    "name": "solmsg/solmsg",
+    "repoUrl": "https://git.solmsg.xyz/solmsg/solmsg/tree/24b793a4294eaa6ec8df20aab6a20536e7b80677",
+    "verifiedAt": "2026-09-22T05:23:41"
+  },
+  {
+    "address": "AbMmF8WUdwdEHu5z8uHTtGY75WNANRv8sCZ7mSFZarKq",
+    "name": "runners-family/runners-burn",
+    "repoUrl": "https://github.com/runners-family/runners-burn/tree/b867f26e71f64f707e5ff0a79efe8dfa1a2c9660",
+    "verifiedAt": "2026-10-15T20:11:00"
+  },
+  {
     "address": "ACFJxibNyTnVJVNTaYgBSi5YoFK3qy3xPqvmVmKynAC1",
     "name": "Syndaxia-org/contracts",
     "repoUrl": "https://github.com/Syndaxia-org/contracts/tree/ef22d9d8d5e431ea1225405393f52dd3c60f18f3",
     "verifiedAt": "2026-04-29T12:53:11"
+  },
+  {
+    "address": "AddressLookupTab1e1111111111111111111111111",
+    "name": "solana-program/address-lookup-table",
+    "repoUrl": "https://github.com/solana-program/address-lookup-table/tree/ac994f0976561fc2cb4b3e42458694e686273363",
+    "verifiedAt": "2026-03-12T09:49:50"
   },
   {
     "address": "AfJJJ5UqxhBKoE3grkKAZZsoXDE9kncbMKvqSHGsCNrE",
@@ -418,6 +1108,18 @@
     "name": "ai_dex",
     "repoUrl": "https://github.com/solanex-official/dex-contracts",
     "verifiedAt": "2025-04-10T12:16:01"
+  },
+  {
+    "address": "Aiondoc3kxg6Yekk87CUnCVsNoj5wJJvCBdybWk75RHK",
+    "name": "aion",
+    "repoUrl": "https://github.com/aionCodes/aion-doctrine-program/tree/45b6a210145a7afa64600b2bf3555de583d07a7b",
+    "verifiedAt": "2024-12-05T10:56:14"
+  },
+  {
+    "address": "AK6wXhwEBnWq7c1XY7Dkt6NeF4gWhEfQMeaSiokejPh7",
+    "name": "orbit_curve",
+    "repoUrl": "https://orbithooks.money/source/orbit-hooks-programs/tree/438ad22c2c8124c2f2e460e2b0264f6447adfb94",
+    "verifiedAt": "2026-10-02T08:08:21"
   },
   {
     "address": "AL7nyF8UR5MsmXrmnCf8SoAyT7ccK2DDQh6GZufbWcje",
@@ -441,13 +1143,19 @@
     "address": "AMMyu265tkBpRW21iGQxKGLaves3gKm2JcMUqfXNSpqD",
     "name": "amm",
     "repoUrl": "https://github.com/metaDAOproject/futarchy/tree/42813b42d1330e009be5aa4b7118f8490460f0bb",
-    "verifiedAt": "2025-03-13T06:17:47"
+    "verifiedAt": "2025-03-13T06:17:35"
   },
   {
-    "address": "ancA4duevpt3eSgS5J7cD8oJntmfLKJDM59GhMtegES",
-    "name": "transaction_example",
-    "repoUrl": "https://github.com/Woody4618/anchor-github-action-example/tree/a5ec9db090cafdae1a9395e81d720a5137508912",
-    "verifiedAt": "2025-10-18T04:43:51"
+    "address": "AnseMvrDzsJs3hGUEMPZku5jn76grMj8eZFM7rKMrPJQ",
+    "name": "AnsemBot/ansem-buyback",
+    "repoUrl": "https://github.com/AnsemBot/ansem-buyback/tree/49ddd6b59ecffece607e578cb8407006e559045b",
+    "verifiedAt": "2026-07-08T01:07:54"
+  },
+  {
+    "address": "AoodM6rkg968933giHnigMEwp9kiGi68ZEx9bPqk71Gt",
+    "name": "tokenlock",
+    "repoUrl": "https://github.com/upsideos/upsideos-solana-rwa/tree/6f34d5b",
+    "verifiedAt": "2025-12-23T22:58:56"
   },
   {
     "address": "AoSuboMm2mBgJMYrEnQ2HozyDvLdqruMstLzz8be8cdm",
@@ -456,10 +1164,100 @@
     "verifiedAt": "2025-06-20T19:14:21"
   },
   {
+    "address": "APNv3yTr5Zd5UYrv2LpHnfoLQ1WKA8K3gZ1Sk3DZeZL5",
+    "name": "DEDEvvv/ant-mine",
+    "repoUrl": "https://github.com/DEDEvvv/ant-mine/tree/de3b58775f243e15f8cbc636b02dbdce4ccc8bb6",
+    "verifiedAt": "2026-09-21T12:13:56"
+  },
+  {
+    "address": "AquaFurRSVeVin1wJPmf7bvP6fCEKBqQbdpq6fr3aPy5",
+    "name": "teamaquadoge/presale-solana",
+    "repoUrl": "https://github.com/teamaquadoge/presale-solana",
+    "verifiedAt": "2024-10-04T13:12:27"
+  },
+  {
+    "address": "ARaYNWtmxKtW9JHhLpQpSV89y9BTF9LaBA7TDZv6yvM4",
+    "name": "seedsower/soundpump",
+    "repoUrl": "https://github.com/seedsower/soundpump/tree/ba6ce90062778d9996d94f1dfa3a6cfd0dd6a413",
+    "verifiedAt": "2026-09-13T14:49:22"
+  },
+  {
+    "address": "atq2FYuvww5EF6qeB28gj9tkao6Ld9mEGUzF4M93cCC",
+    "name": "atomiqlabs/atomiq-contracts-solana",
+    "repoUrl": "https://github.com/atomiqlabs/atomiq-contracts-solana/tree/fa3f14606014f467ee231b2588fd2829c275ce42",
+    "verifiedAt": "2026-06-04T21:47:49"
+  },
+  {
+    "address": "AUDRBK6kVkQoEGm3EB7swd34SUPqrHZeNEkB5vZWVSv3",
+    "name": "audren-xyz/audren",
+    "repoUrl": "https://github.com/audren-xyz/audren/tree/842ada95af872735a6daf187223a310bb9629954",
+    "verifiedAt": "2026-11-24T20:23:43"
+  },
+  {
+    "address": "AutHysEUfKrWDETzrDA7S7MwL1eSSc2BjySR2W8EuSEr",
+    "name": "hack-chat/hackchat-sc",
+    "repoUrl": "https://github.com/hack-chat/hackchat-sc/tree/63bc9bf6d17aa4938190a89169fb7e756d9b3506",
+    "verifiedAt": "2026-08-30T02:00:44"
+  },
+  {
     "address": "autowMzCbM29YXMgVG3T62Hkgo7RcyrvgQQkd54fDQL",
     "name": "autocrat",
     "repoUrl": "https://github.com/metaDAOproject/futarchy/tree/4124b68f6021c1dde2782b6231cec3341518d0b9",
     "verifiedAt": "2025-03-21T16:44:31"
+  },
+  {
+    "address": "Aw3675He2MqACz3zkKi2hVEFpSdoYK5H8UG95kRoMD8k",
+    "name": "heatwave-dev/heatwave-protected-reserve",
+    "repoUrl": "https://github.com/heatwave-dev/heatwave-protected-reserve/tree/9d133770662a1d0746b3644bd952291eb5089d87",
+    "verifiedAt": "2026-10-18T06:46:04"
+  },
+  {
+    "address": "B1osUCap5eJ2iJnbRqfCQB87orhJM5EqZqPcGMbjJvXz",
+    "name": "hodlhunt",
+    "repoUrl": "https://github.com/uniwexLab/hodlhunt_program/tree/e4db1edb4885ab7a4efd851d8b07cdf7c6228b8e",
+    "verifiedAt": "2026-01-21T14:11:55"
+  },
+  {
+    "address": "B2RFzpckwjtHXHMrPMKarg6Cj6xkSdT6mru4gJiJE87L",
+    "name": "burn",
+    "repoUrl": "https://github.com/1win-token/1win-token-solana-programs/tree/68c301dfb8a2d4d0522bcd5a1d471a7905055fdc",
+    "verifiedAt": "2026-10-16T18:33:19"
+  },
+  {
+    "address": "B7HuaQfzmZJNbysz5dceFpRbeJSx9Uwni9MSyYoJms4P",
+    "name": "lifinance/intent-factory-solana-contract",
+    "repoUrl": "https://github.com/lifinance/intent-factory-solana-contract/tree/a5e3fd397fc220ddc44ca26e886958a66e243dec",
+    "verifiedAt": "2026-11-23T15:11:19"
+  },
+  {
+    "address": "B7xiwfxGcR2Xz7tcUKrkB8Ly6NV8jU7LH1m6GJZRUuf",
+    "name": "nerdscardano-payada/solhandle",
+    "repoUrl": "https://github.com/nerdscardano-payada/solhandle/tree/2f585518fe37149036b57f459c9476fd7b92a00d",
+    "verifiedAt": "2026-10-08T16:54:13"
+  },
+  {
+    "address": "B8XxuJynFpSVkuYumB6mXFxHEkDvdddavCudCHH7NJWM",
+    "name": "Vermont-Secure-Computing/bitbet",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/bitbet/tree/d25f270f75e10f42cf052a47a12715a6f1dc2dfb",
+    "verifiedAt": "2025-07-05T05:28:35"
+  },
+  {
+    "address": "B96dV3Luxzo6SokJx3xt8i5y8Mb7HRR6Eec8hCjJDT69",
+    "name": "spl_utils",
+    "repoUrl": "https://github.com/mayan-finance/spl-utils/tree/1af568b9b799cefba6c7b2616b1c6cafbc2ec44a",
+    "verifiedAt": "2025-02-02T07:47:06"
+  },
+  {
+    "address": "BbMWGQMAp4otzQLps5dkwHrCzaykdTCdBMqwomhBBwZV",
+    "name": "Vermont-Secure-Computing/openbazaar",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/openbazaar/tree/3e515724d47aabb9b7784f77f9a86de230385ab6",
+    "verifiedAt": "2026-10-23T13:40:19"
+  },
+  {
+    "address": "BBUzaamchPWZpKENmn7bopiuQWvRGm2Vg8TqLLgzgGGZ",
+    "name": "hook_timelock",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/38016b5",
+    "verifiedAt": "2026-10-20T18:36:36"
   },
   {
     "address": "BCE3naS4LHAfGeiN34dTTR42vBcKMC8tafF8SBDTAD5c",
@@ -468,10 +1266,58 @@
     "verifiedAt": "2024-12-31T09:29:57"
   },
   {
-    "address": "BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY",
-    "name": "bubblegum",
-    "repoUrl": "https://github.com/metaplex-foundation/mpl-bubblegum/tree/575f7292e64cdc2e6402bf5c5a52d4e05775494b",
-    "verifiedAt": "2026-06-09T22:44:06"
+    "address": "Bd2TngLMv4rgxriYs8d6DLUQbZ1z6eaLBKvxGDLGBURN",
+    "name": "Trappyonchain/smartburn.fun",
+    "repoUrl": "https://github.com/Trappyonchain/smartburn.fun/tree/f09e15064e4f140e1b62f59e63571e79d3f296f6",
+    "verifiedAt": "2026-08-31T13:26:01"
+  },
+  {
+    "address": "BenqJ8z7KVZ3Y5JvrUAh7Z7koa5c91GsoqbT8kPjV7Xr",
+    "name": "holdnow",
+    "repoUrl": "https://github.com/holdnow/contracts-release/tree/f099a9071d80a5eb08cbb349ef0bfb2c3029b419",
+    "verifiedAt": "2026-11-16T13:01:37"
+  },
+  {
+    "address": "Bff6QTTezbcfzhNtP6Gao2VtRVzXR9jdaof7aSzzAWGT",
+    "name": "blocfone_escrow",
+    "repoUrl": "https://github.com/ParisMind/blocfone-escrow-program/tree/65569b9caed2bab9f5fe2ba960caa1b5f40601bc",
+    "verifiedAt": "2026-09-18T16:10:52"
+  },
+  {
+    "address": "BGEwwP6EcQAvBqZhYQXPk5jPKpiBXFXqWKag9GsZpDx2",
+    "name": "tghost331-crypto/etchy-bridge",
+    "repoUrl": "https://github.com/tghost331-crypto/etchy-bridge/tree/ec3210a6ad8b3331f5f60d572fea8d20add2bef1",
+    "verifiedAt": "2026-10-17T21:43:41"
+  },
+  {
+    "address": "BJoVhD81MFEWzpbXKhuvZmh8HiA5bU3RJ9eirTbuSpNy",
+    "name": "merlo-team/resolved.fun",
+    "repoUrl": "https://github.com/merlo-team/resolved.fun/tree/7d6190509659d8bd246f4acfd85b015ceb8ebba8",
+    "verifiedAt": "2026-10-13T09:31:06"
+  },
+  {
+    "address": "BNbCKAX6x8YZ1f4MEUVf2RU9qLorXZz1SZkPg6PW8WBp",
+    "name": "scpcorp/solana-token",
+    "repoUrl": "https://gitlab.com/scpcorp/solana-token/tree/c187f51e38c1066fab07c197ee742780f2d597d0",
+    "verifiedAt": "2026-11-06T18:38:44"
+  },
+  {
+    "address": "BNCo74BKMR2jg4FLcvKpwbXJdABMzvYMzNwwaqefqnmu",
+    "name": "bouncer-sol-app/bouncer-program",
+    "repoUrl": "https://github.com/bouncer-sol-app/bouncer-program/tree/3911229ca64317521afadfc6fe12b5584e088660",
+    "verifiedAt": "2026-11-01T15:27:14"
+  },
+  {
+    "address": "BnnYuV7jnHX19UFQWkGYwAPQXTjNRW5XevLhfdbmNFAk",
+    "name": "atm_vault",
+    "repoUrl": "https://github.com/Tezig13/atm-vault/tree/b2c3069e9c1f8741a99719b8a49608b49daf4632",
+    "verifiedAt": "2026-10-09T19:21:57"
+  },
+  {
+    "address": "BnRqBnY6fJ9h4aawee3wa561Zxa3Lp5RnZiaiWrdvVcZ",
+    "name": "zimglads3/fluxifold-native-service-fee",
+    "repoUrl": "https://github.com/zimglads3/fluxifold-native-service-fee/tree/6d26e18ea70f1dfb5495860a1bcdb4e22517d5a2",
+    "verifiedAt": "2026-11-06T01:46:29"
   },
   {
     "address": "BoXzSxwNc9ZhX5RXChRDgageCKRzSZTDb2ZZwHRucmY7",
@@ -480,40 +1326,94 @@
     "verifiedAt": "2025-02-27T14:45:22"
   },
   {
+    "address": "BQ7nDFGKN4cYqmBkMXFCEzk3zPJhR6bNK9Maf8sQXrQm",
+    "name": "console_oft",
+    "repoUrl": "https://github.com/usdai-foundation/solana-oft-deployment/tree/7b3e659e224d06dac703b363df47dbe9f840eb42",
+    "verifiedAt": "2026-08-18T06:30:02"
+  },
+  {
+    "address": "BRjCjFUFQmd3tVCSvWH8NqkJyULbgRKzTTbFzdZzsotV",
+    "name": "Vermont-Secure-Computing/predictsol",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/predictsol/tree/5327ec258ee13ed60785a734267d559fe727eac",
+    "verifiedAt": "2026-09-07T08:03:05"
+  },
+  {
     "address": "BRoueHsu3h2SfEse9ohXipm1R9uRGRSe3zPYsAT8RySr",
     "name": "LayerZero-Labs/execution-beacon",
     "repoUrl": "https://github.com/LayerZero-Labs/execution-beacon/tree/f7c5b82ce2cf7bb019154c92ae51aac255fd7b9d",
     "verifiedAt": "2026-01-13T17:06:12"
   },
   {
+    "address": "btc2WHkrjoZU9xzFJupDCmMaUTRHyYTzJE25LvEi9Ls",
+    "name": "atomiqlabs/atomiq-contracts-solana",
+    "repoUrl": "https://github.com/atomiqlabs/atomiq-contracts-solana/tree/fa3f14606014f467ee231b2588fd2829c275ce42",
+    "verifiedAt": "2026-06-04T21:47:31"
+  },
+  {
+    "address": "BURNSZMs9SKHsR5mqVDipDDShLXrPeGDXQUBZPJSQ1dg",
+    "name": "rektpage/rekt-contracts",
+    "repoUrl": "https://github.com/rektpage/rekt-contracts/tree/86553e3d63828573dcfa17e7fc63f8ce5151e1f6",
+    "verifiedAt": "2026-10-17T21:04:39"
+  },
+  {
     "address": "BUYuxRfhCMWavaUWxhGtPP3ksKEDZxCD5gzknk3JfAya",
     "name": "let_me_buy",
     "repoUrl": "https://github.com/Woody4618/bar/tree/07e3f708df2b9483426515bf3bcd8065c57f7a79",
-    "verifiedAt": "2025-05-18T02:11:18"
+    "verifiedAt": "2025-05-18T02:10:44"
   },
   {
     "address": "BUzLPyNSfEGnKY3RozDtny4us72bYPbiCq2njQLjtaff",
     "name": "contest",
     "repoUrl": "https://github.com/istina-dev/smart-contracts/tree/81a1d5a39cfc5e452ea9195b45303269ce1cbfcd",
-    "verifiedAt": "2026-05-26T11:22:59"
+    "verifiedAt": "2026-05-26T11:19:25"
   },
   {
-    "address": "C5JTCJ5K9uhCkQHqCzFLw5MHTdYjTqvU9F5kxZXjDWJ9",
-    "name": "Goodgrek/mai_presale_native",
-    "repoUrl": "https://github.com/Goodgrek/mai_presale_native/tree/9292be645009922e1cf6e9f21caa571b558015a2",
-    "verifiedAt": "2026-04-12T13:27:49"
+    "address": "BVYJzfEnjGqmrkqn6mzAfsUToJjmrkqt8TNEhK5wddiw",
+    "name": "get-bust/bust-program",
+    "repoUrl": "https://github.com/get-bust/bust-program/tree/735df6f",
+    "verifiedAt": "2026-11-18T15:04:20"
+  },
+  {
+    "address": "BzEhK3gW6C1uJfRR8Uu2xjKPyYiQGRfR8tr6UNdb6u1k",
+    "name": "LayerZero-Labs/LayerZero-v2",
+    "repoUrl": "https://github.com/LayerZero-Labs/LayerZero-v2/tree/88428755be6caa71cb1d2926141d73c8989296b5",
+    "verifiedAt": "2025-04-17T02:44:28"
+  },
+  {
+    "address": "CART9hmcuf38a58NCYhRJmtGXJjh16eXmLr9hmhAqPZo",
+    "name": "Bread-Heads-Studios/bgl-gamebient-engine",
+    "repoUrl": "https://github.com/Bread-Heads-Studios/bgl-gamebient-engine/tree/7691d2c24960a59914005a95b7da9051440b6896",
+    "verifiedAt": "2026-11-22T02:41:23"
+  },
+  {
+    "address": "CaWcaw5YfBYQZ1jraTPqiLx2CJc5CwBL8J4Z1DN5neVs",
+    "name": "ThugDAO/thugz-swap-program",
+    "repoUrl": "https://github.com/ThugDAO/thugz-swap-program/tree/4c90ffc4e479a59f6027520375138731d2bcb297",
+    "verifiedAt": "2026-08-31T13:41:57"
+  },
+  {
+    "address": "CbYiUaBi9nx1m3XhADWTdPoN25zeg5qDFBpbEfWKmrCL",
+    "name": "example_ccip_receiver_v2",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T15:07:36"
   },
   {
     "address": "Ccip842gzYHhvdDkSyi2YVCoAWPbYJoApMFzSxQroE9C",
     "name": "ccip_router",
-    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/9546a59bd0a3cee4ddc8ae4042da533e62225b78",
-    "verifiedAt": "2026-05-22T16:45:12"
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T14:45:01"
   },
   {
     "address": "CCiTPESGEevd7TBU8EGBKrcxuRq7jx3YtW6tPidnscaZ",
     "name": "cctp_token_pool",
-    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/9546a59bd0a3cee4ddc8ae4042da533e62225b78",
-    "verifiedAt": "2026-05-22T16:52:04"
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T14:56:01"
+  },
+  {
+    "address": "ccJYP5gjZqcEHaphcxAZvkxCrnTVfYMjyhSYkpQtf8Z",
+    "name": "Flipcash Reserve Contract",
+    "repoUrl": "https://github.com/code-payments/flipcash-program/tree/1624bcbea8fc822d2e9a028f6a8b093567995aab",
+    "verifiedAt": "2026-03-25T02:55:24"
   },
   {
     "address": "CCtxb36kEPtkznyzZ2khxBsoUjiesYMT7gcXWewuGYms",
@@ -528,22 +1428,46 @@
     "verifiedAt": "2026-06-16T01:54:06"
   },
   {
-    "address": "CdvSq48QUukYuMczgZAVNZrwcHNshBdtqrjW26sQiGPs",
-    "name": "polymer_prover",
-    "repoUrl": "https://github.com/polymerdao/solana-prover-contracts/tree/v1.0.3",
-    "verifiedAt": "2026-05-21T13:40:46"
+    "address": "CDPwGWGWbAE8FL5f2oVdzfkTutrnsKJcAcgqWktC3dwZ",
+    "name": "pepper_curve",
+    "repoUrl": "https://github.com/Pepperoni-team/custom-program/tree/770c33aa9bc1e992a68e59e2d2883042cbf98e33",
+    "verifiedAt": "2026-11-09T13:31:43"
   },
   {
-    "address": "CftvdSTmVaaXg4YGKhuCCWo2uPhd9RTY35JyyKqadXnX",
-    "name": "amm_v3",
-    "repoUrl": "https://github.com/clar/raydium-clmm/tree/cf6c906",
-    "verifiedAt": "2026-03-15T12:06:58"
+    "address": "CdvSq48QUukYuMczgZAVNZrwcHNshBdtqrjW26sQiGPs",
+    "name": "polymer_prover",
+    "repoUrl": "https://github.com/polymerdao/solana-prover-contracts/tree/v1.0.4",
+    "verifiedAt": "2026-05-21T13:38:41"
+  },
+  {
+    "address": "CfNgJSbDHZ3z3ooywTJ9wCg3pmUMRkHURpegbFScLWbz",
+    "name": "lifinance/intent-factory-solana-contract",
+    "repoUrl": "https://github.com/lifinance/intent-factory-solana-contract/tree/39e053627dff8f4f038949c4e7a968b601bf527b",
+    "verifiedAt": "2026-11-23T15:25:22"
+  },
+  {
+    "address": "ChiefQnUMyz7V1U9odcoxCar66ngVZn1wXFDecnN7yQw",
+    "name": "chiefliquidity",
+    "repoUrl": "https://github.com/TibaneLabs/chiefliquidity/tree/26114a2",
+    "verifiedAt": "2026-07-10T06:38:25"
   },
   {
     "address": "ChiefYGYadRjMCgMNqbbFV8GUfiP2TqfRWzcWNynEoPh",
     "name": "chiefsplitter",
-    "repoUrl": "https://github.com/KarpelesLab/chiefsplitter/tree/e103f23b810fe1f8b3af51ab0a4fa592cb8372f1",
-    "verifiedAt": "2026-03-29T04:45:45"
+    "repoUrl": "https://github.com/KarpelesLab/chiefsplitter/tree/8042aac157ab1130b5cbcd265756833ff22f6236",
+    "verifiedAt": "2026-11-10T21:15:54"
+  },
+  {
+    "address": "ChnryP5RcZtMvP8vvVyPGUhwCg6uDJc53vCe3sxr11Sz",
+    "name": "chancery",
+    "repoUrl": "https://github.com/SolomonLabs/chancery/tree/0dafa95d1aded954de098208f0f515d436aa496c",
+    "verifiedAt": "2026-09-03T18:45:00"
+  },
+  {
+    "address": "ChompZg47TcVy5fk2LxPEpW6SytFYBES5SHoqgrm8A4D",
+    "name": "jarry-xiao/chomping-glass",
+    "repoUrl": "https://github.com/jarry-xiao/chomping-glass",
+    "verifiedAt": "2024-12-19T21:44:35"
   },
   {
     "address": "ci8d4uxy3f37gNQwsZV4MRYZwHp66WdFyi4x1BMbjof",
@@ -552,10 +1476,22 @@
     "verifiedAt": "2025-02-05T13:30:53"
   },
   {
-    "address": "CLaim2U9C1AYg1APkb16PdxFVgeqSwzT9HDVESHhAxTt",
-    "name": "claim_sol",
-    "repoUrl": "https://github.com/ClaimSol/claim-sol/tree/a8fa7f2",
-    "verifiedAt": "2026-05-16T09:40:53"
+    "address": "CiQPQrmQh6BPhb9k7dFnsEs5gKPgdrvNKFc5xie5xVGd",
+    "name": "transfer_hook",
+    "repoUrl": "https://github.com/MetalLegBob/fantastical-finance-factory/tree/43a1fa37a2c20cb87fe9ef409e708c1547554579",
+    "verifiedAt": "2026-11-03T13:49:01"
+  },
+  {
+    "address": "CJk8npPjjdwjJoBS1fW1dvw1WDJ9JVSRwsbsVAwnKks7",
+    "name": "agxfoundation/agx_eco",
+    "repoUrl": "https://github.com/agxfoundation/agx_eco/tree/5694b9143c811e8ed59bf8360c3d26a61b90c8cc",
+    "verifiedAt": "2026-09-01T15:45:32"
+  },
+  {
+    "address": "CK9bscEwv3uJRrtVFCaf55ascDR7ufgdk4udGsAWWbi8",
+    "name": "Spinx-fun/spinx-contract",
+    "repoUrl": "https://github.com/Spinx-fun/spinx-contract/tree/f4913e03ea1af05631357e776ac9f2585aa51138",
+    "verifiedAt": "2025-10-08T20:18:33"
   },
   {
     "address": "CMACYFENjoBMHzapRXyo1JZkVS6EtaDDzkjMrmQLvr4J",
@@ -564,28 +1500,34 @@
     "verifiedAt": "2026-05-29T18:42:27"
   },
   {
-    "address": "CMAGAKJ67e9hRZgfC5SFTbZH8MgEmtqazKXjmkaJjWTJ",
-    "name": "candy_guard",
-    "repoUrl": "https://github.com/metaplex-foundation/mpl-core-candy-machine/tree/ea3620b7436004f62e1e7bc3d69147f4feef2ae0",
-    "verifiedAt": "2026-05-29T18:58:02"
-  },
-  {
     "address": "cmtDvXumGCrqC1Age74AVPhSRVXJMd8PJS91L8KbNCK",
     "name": "spl_account_compression",
     "repoUrl": "https://github.com/solana-labs/solana-program-library/tree/404466d0157b3979b2963fe401dc304be778a91a",
     "verifiedAt": "2024-12-19T20:19:55"
   },
   {
-    "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
-    "name": "metaplex-foundation/mpl-core",
-    "repoUrl": "https://github.com/metaplex-foundation/mpl-core/tree/3eb3f91ca0b3af48505ec9c7f865ee472ef53961",
-    "verifiedAt": "2026-06-17T20:01:33"
+    "address": "Config1111111111111111111111111111111111111",
+    "name": "solana-program/config",
+    "repoUrl": "https://github.com/solana-program/config/tree/65ecb85a10e8ddd8827c0e212c34e7cf59034f53",
+    "verifiedAt": "2026-03-12T09:54:54"
   },
   {
-    "address": "cov9UDypG7nsryxdgMcKhKU2spRVWLVjxT2iTv6do5Y",
-    "name": "open-covenant/covenant",
-    "repoUrl": "https://github.com/open-covenant/covenant/tree/6193580f65ebcfd54c1467b62d7433510660c0a7",
-    "verifiedAt": "2026-05-28T13:13:35"
+    "address": "cookieAAc8qiHmnJLuhHokCLLccipBYnKRzyFCMgcFE",
+    "name": "mr-fahrenheit/sol-cookie",
+    "repoUrl": "https://github.com/mr-fahrenheit/sol-cookie",
+    "verifiedAt": "2024-09-11T16:30:40"
+  },
+  {
+    "address": "CoriumcqGZW3cdnAiyWz6jHHveMUmdrw9RC1KXfMsF8S",
+    "name": "soldust",
+    "repoUrl": "https://github.com/corium-solana/corium-core/tree/78e4b5b39361f09de95352c0aa174e234a53e000",
+    "verifiedAt": "2026-09-18T06:06:27"
+  },
+  {
+    "address": "Cr4RMFXbbnRU85PUQtLuUJebD4cVUh5nPmN5YBq9PYsH",
+    "name": "mudwater_digital_swaps",
+    "repoUrl": "https://github.com/mudwater-cards/escrow-program-source/tree/e044d9e94fd2458f752d00906be32bbf46239701",
+    "verifiedAt": "2026-11-25T08:31:39"
   },
   {
     "address": "Crab3VG41zLxPMy4WkVvJTip8TrjSY6zjfi8Dv69a5A3",
@@ -594,10 +1536,130 @@
     "verifiedAt": "2025-11-13T14:26:44"
   },
   {
+    "address": "CSDD31Zmm3pRMHAMB8c3TBqsj9mbmH2rXBzV7jrsJhcd",
+    "name": "koshak01/tidex6",
+    "repoUrl": "https://github.com/koshak01/tidex6/tree/37c2d30864321d64d63b0ccc03ec22e43db6f2f3",
+    "verifiedAt": "2026-06-30T13:17:53"
+  },
+  {
+    "address": "CSr95BsXvtx2RkrXjgdd2BJhAzwGJaJ23hoEZG2tjfUe",
+    "name": "token_manager",
+    "repoUrl": "https://github.com/LayerZero-Labs/monorepo-external/tree/642d26aee4f29663ced6a95eb725a1c3b9a05360",
+    "verifiedAt": "2026-10-27T20:53:53"
+  },
+  {
+    "address": "CtB3xQvmUGZtFRALhmkhhissargBJ51WPLCDFhGVy6Lx",
+    "name": "tlp_provider_vault",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/3271a99caf67666f976aa2c710335cfe642a3497",
+    "verifiedAt": "2026-08-01T08:12:20"
+  },
+  {
+    "address": "CtLkuFVitoXHTa86Hfp8KmfSDfqJaMYFWr6EGmQVsKb7",
+    "name": "bordrless_bridge",
+    "repoUrl": "https://github.com/BordrlessDex/bordrless-programs/tree/be0f9feb5503d246f3d71d7d641cc325c8ec2e08",
+    "verifiedAt": "2026-10-08T00:02:46"
+  },
+  {
+    "address": "CuTLp7pDmNGkFgi4aoh8Ef1YSjc2BzECQRLzYqaoVWBR",
+    "name": "battlejoose/soltoshidice-programs",
+    "repoUrl": "https://github.com/battlejoose/soltoshidice-programs/tree/8c86ff6a501d385508fbe4953f7aa515f2054cb7",
+    "verifiedAt": "2026-10-21T02:37:51"
+  },
+  {
+    "address": "CV2s8jsYhx9th8pyZ4pN7apLELAB42e5j4XqWhqTdWCm",
+    "name": "committee_verifier",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-21T11:20:59"
+  },
+  {
+    "address": "CVMSSc2XeCUuaqYXq7hVmxr2BK7kTATcrtWmM7CwMYGY",
+    "name": "crytles_lock",
+    "repoUrl": "https://github.com/crytles/crytles-lock/tree/7622746",
+    "verifiedAt": "2026-10-31T20:26:53"
+  },
+  {
+    "address": "CVzSF4nNHwu12giZUo9WZYGBw5VAbmgFN11ywVXizfmo",
+    "name": "detox267/aaped-launch",
+    "repoUrl": "https://github.com/detox267/aaped-launch/tree/f6e93366c83b2b798cc492115cdcfd7dd69d6074",
+    "verifiedAt": "2026-11-19T07:06:48"
+  },
+  {
+    "address": "CXGRA5SCc8jxDbaQPZrmmZNu2JV34DP7gFW4m31uC1zs",
+    "name": "example_cctp_with_executor",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-cctp-with-executor-svm/tree/9916fe37146c3a77ca0d8cec255a149414ae3747",
+    "verifiedAt": "2025-05-08T18:27:39"
+  },
+  {
+    "address": "D1MRTECLfpTN6tNUTeAXwZ8t8FZ2WNzPSf9K5CDukweE",
+    "name": "Tezig13/contrat_vicecard",
+    "repoUrl": "https://github.com/Tezig13/contrat_vicecard/tree/9f563222a84e3fb28131da1e6307c92259c61007",
+    "verifiedAt": "2026-10-22T00:25:48"
+  },
+  {
+    "address": "D5BvneVCi2dAtMR5qUnKAnankgqdpiwTFDZCTCoNn7oe",
+    "name": "z39repo/tree",
+    "repoUrl": "https://possess-absolutely-twiki-women.trycloudflare.com/z39repo/tree/d9e13010654707f77d8e7bb451277a7552cc1a3c",
+    "verifiedAt": "2026-11-09T19:31:49"
+  },
+  {
+    "address": "D5da3JKtoreW5VmXryRNKL9GP3kmUFxsVLWEZ97bASHj",
+    "name": "scpcorp/solana-token",
+    "repoUrl": "https://gitlab.com/scpcorp/solana-token/tree/c187f51e38c1066fab07c197ee742780f2d597d0",
+    "verifiedAt": "2026-11-06T17:24:31"
+  },
+  {
+    "address": "D5Th7ozaTzvj4v5GMrLkMH6sef3hmZAqmrNAugmLsGiH",
+    "name": "side_market",
+    "repoUrl": "https://github.com/makedotfun/side-market/tree/04480ba1a5e6121bd10d64db359513eb203cfb23",
+    "verifiedAt": "2026-11-19T00:33:38"
+  },
+  {
+    "address": "DAanVG7q38LfrTsxuGPn6gxWU7jKtEChXhiiJVNCZv4G",
+    "name": "Vermont-Secure-Computing/bitbet",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/bitbet/tree/e4162b216f1363593385d323989a275cbe07b650",
+    "verifiedAt": "2026-09-07T05:06:55"
+  },
+  {
     "address": "Dash3ZZKehWHGNvbCpkde6gvJTR2io7YZCt5DyU73PuJ",
     "name": "flipdash_router",
     "repoUrl": "https://github.com/HuntlerX/flipdash-router/tree/85da7ef",
     "verifiedAt": "2026-05-01T02:48:18"
+  },
+  {
+    "address": "DawnxS4Adzh591GmqiDNfrSZBS4ENdQ9VDRStRJJ8qt7",
+    "name": "dawn",
+    "repoUrl": "https://github.com/DAWN-Foundation/dawn/tree/752c885dc6ea41dce46eec1343380ff6806f2502",
+    "verifiedAt": "2026-09-18T20:15:46"
+  },
+  {
+    "address": "DBc9SEQghiJUj52YPqTKk8R4CMRgagBxi2LU1yBbeMpk",
+    "name": "detox267/moonz-launchpad",
+    "repoUrl": "https://github.com/detox267/moonz-launchpad/tree/91b5e18452e44d9889493cb788f3eae2536c9884",
+    "verifiedAt": "2026-08-17T14:35:21"
+  },
+  {
+    "address": "DCcHikMZLtykhHRToKGSTYTeyvogsYTkEhFKmHf2NQQr",
+    "name": "launch_pad",
+    "repoUrl": "https://github.com/ovuspad/smart-contracts/tree/ccfceef",
+    "verifiedAt": "2026-11-11T23:10:09"
+  },
+  {
+    "address": "De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44",
+    "name": "solana-foundation/subscriptions",
+    "repoUrl": "https://github.com/solana-foundation/subscriptions/tree/364a41976c33347d092902443bbec2def9227e75",
+    "verifiedAt": "2026-08-10T17:35:30"
+  },
+  {
+    "address": "DE4a5y8j57asmWfKPBqzPAsiQimPADSYuZSzTSLJ1ohX",
+    "name": "degatedev/solana_lp_handler",
+    "repoUrl": "https://github.com/degatedev/solana_lp_handler/tree/1e572699d978882d0a8266fd2435af89133c84fd",
+    "verifiedAt": "2026-10-13T10:00:10"
+  },
+  {
+    "address": "Degens1tGHNhGYcMGNjTj4fMP32zrwcyeJ8ti28sfScJ",
+    "name": "jankenDegen/contract",
+    "repoUrl": "https://github.com/jankenDegen/contract/tree/43f35b94ffd6e32fd8a84492f0d259ebb2bf56e6",
+    "verifiedAt": "2026-11-10T08:34:38"
   },
   {
     "address": "DeHa6pyZ2CFSbQQiNMm7FgoCXqmkX6tXG77C4Qycpta6",
@@ -606,10 +1668,58 @@
     "verifiedAt": "2026-01-28T14:44:33"
   },
   {
+    "address": "DeLegABhDLREbDpwwcsbkHvDS5MwqKPAw1CJKoooUXFQ",
+    "name": "leverage_delegate",
+    "repoUrl": "https://github.com/omnipair/dusk/tree/aa196e3423fd5f46b00630a4f161d91f95ef7b3d",
+    "verifiedAt": "2026-11-19T09:14:04"
+  },
+  {
+    "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+    "name": "delegation-program",
+    "repoUrl": "https://github.com/magicblock-labs/delegation-program/tree/0c551fa64cd13d6dabc51dbf6d1575bde2d38067",
+    "verifiedAt": "2026-11-03T09:36:59"
+  },
+  {
+    "address": "DGXACBwbUqRKRVR1TQojZBoRuV2TZJ8wVnQSuLKm2nJJ",
+    "name": "plantsweb3/bunker",
+    "repoUrl": "https://github.com/plantsweb3/bunker/tree/9bb08566514b7107f5d226cbf8e591da22092786",
+    "verifiedAt": "2026-10-19T19:03:02"
+  },
+  {
+    "address": "DLv3NggMiSaef97YCkew5xKUHDh13tVGZ7tydt3ZeAru",
+    "name": "svm_spoke",
+    "repoUrl": "https://github.com/across-protocol/contracts/tree/d8da3000f1aba2593e712a9942a3249bf8e8205b",
+    "verifiedAt": "2026-08-05T08:20:13"
+  },
+  {
+    "address": "Dm3SXYSbQJJjiFR346vLh41wdPnXSJcq4pMsheuWnfU4",
+    "name": "Vermont-Secure-Computing/bitbet",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/bitbet/tree/9c4fe5391e12d6b6a8a578bcfdfb672e7ecca8f1",
+    "verifiedAt": "2025-06-03T03:02:02"
+  },
+  {
+    "address": "DmnfCzQNbx4ZAWEwBoAKqTALgwuUXwYxZL1dRqXoZ1Md",
+    "name": "KEKBULL-ICHOR-DAO/ichor",
+    "repoUrl": "https://github.com/KEKBULL-ICHOR-DAO/ichor/tree/c48af44453e026ac93650cde3999888100686193",
+    "verifiedAt": "2026-09-07T16:25:05"
+  },
+  {
+    "address": "DNwHyasEkHQYfswjPAxvnudCgN1gdZuHA2y2TSp8GVXE",
+    "name": "Actuarus/escrow-program",
+    "repoUrl": "https://github.com/Actuarus/escrow-program/tree/b456c4b8a499d40bfff0290474b1e5e612e97b6f",
+    "verifiedAt": "2026-11-12T08:58:34"
+  },
+  {
     "address": "DoajfR5tK24xVw51fWcawUZWhAXD8yrBJVacc13neVQA",
     "name": "timelock",
     "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/0ee732e80586",
     "verifiedAt": "2025-09-30T21:49:43"
+  },
+  {
+    "address": "DuskWhswJYrzABDn8GqQD191X9RobRi5jhgGntXEdnKj",
+    "name": "dusk",
+    "repoUrl": "https://github.com/omnipair/dusk/tree/aa196e3423fd5f46b00630a4f161d91f95ef7b3d",
+    "verifiedAt": "2026-11-19T09:09:50"
   },
   {
     "address": "DuwVxzTcYrXrBJWKeHeJp4H9PAF8pQbEqpNhrUpyYub1",
@@ -625,9 +1735,21 @@
   },
   {
     "address": "DXxCKeaee3YD1HeA1UcBxTiHGZYFDZQ34Q2bjY87Nyoc",
-    "name": "setto_payment",
+    "name": "setto-labs/gasless-solana",
     "repoUrl": "https://github.com/setto-labs/gasless-solana/tree/38d2b7114fb2d0416026fc3cf43ff0f0b4353239",
     "verifiedAt": "2026-04-02T14:54:45"
+  },
+  {
+    "address": "DYR2SfXreL4wMPKjWzgWv17r7qHJk3kyp1R7k3MsKkEV",
+    "name": "polsolbridge/riftbeam-program",
+    "repoUrl": "https://github.com/polsolbridge/riftbeam-program/tree/3f16621338c9f839c584ec1a6e8ae9d08da09204",
+    "verifiedAt": "2026-11-08T18:08:08"
+  },
+  {
+    "address": "DZzj8jz1vicWa6WAqSNrxwDQg8uH9Um6QeE7yLnfw3H3",
+    "name": "uncmatteth/uncle-matts-randomifier-source",
+    "repoUrl": "https://github.com/uncmatteth/uncle-matts-randomifier-source/tree/a825560649f735dc34c4688d21287e3730346f9b",
+    "verifiedAt": "2026-10-17T00:35:11"
   },
   {
     "address": "E1fcPKuV1UJEsTJPpab2Jr8y87ZN73i4CHTPLbWQE6CA",
@@ -654,10 +1776,28 @@
     "verifiedAt": "2025-07-14T12:02:10"
   },
   {
+    "address": "E67f8sC5GbpeKCm3595t7sYVzd2k5frcqZAZZ1v4QECo",
+    "name": "example_ccip_sender",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T15:09:38"
+  },
+  {
+    "address": "E9UThbDmqpjFMbkVWqJXzgGrg5BYmwogtoFWs5D6RxRs",
+    "name": "rogueisles/Rogue-Solana-Bridge",
+    "repoUrl": "https://github.com/rogueisles/Rogue-Solana-Bridge/tree/0448bd36af1f279538f684a3a5cbbf4eddaac723",
+    "verifiedAt": "2026-11-23T16:18:27"
+  },
+  {
     "address": "Ea3YcYPZ7ZgGmxbyu31Fw5UQrv867c3AWXrKUGn6yupP",
     "name": "paydefi-inc/solana-program",
     "repoUrl": "https://github.com/paydefi-inc/solana-program/tree/95d4aad5e7909b2fdff689710057eaefb1880a0a",
     "verifiedAt": "2025-02-06T04:18:27"
+  },
+  {
+    "address": "EB2uVvsaThLp4PWt3LwAWveTCa9ZynPVbWzZfUhMf2aa",
+    "name": "garylhenderson/centralbankofbitcoin",
+    "repoUrl": "https://github.com/garylhenderson/centralbankofbitcoin/tree/d2ae5fcedb2d3435e0e9d0ae2814bd52714f7fb8",
+    "verifiedAt": "2026-10-10T20:58:38"
   },
   {
     "address": "EBbTdxbjNRifn8HFa4rtcjBy3R95PaD2aSq8gKEFYzSt",
@@ -666,22 +1806,226 @@
     "verifiedAt": "2025-09-11T13:07:10"
   },
   {
-    "address": "EcoFvY9tDz6kaxAQxNHga68sQm535DskDBCgKm3tziaT",
+    "address": "EBtR3iq42WRcqy6kGkMUTYo33etutkjMjS1VTrA8ZL4m",
+    "name": "LayerZero-Labs/devtools",
+    "repoUrl": "https://github.com/LayerZero-Labs/devtools/tree/c6144b126b81cf879a5740d943fc7e8a2bd57031",
+    "verifiedAt": "2026-09-22T22:41:12"
+  },
+  {
+    "address": "Eco15kAffgJXRztRGzc8SLrLasEAkfrsc4jc31VgANSk",
+    "name": "cctp_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T19:23:27"
+  },
+  {
+    "address": "Eco2niFoZhaXD7xrz3oXRFLRopo2CWPFqeBbrr2RP88y",
     "name": "flash_fulfiller",
-    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/eff58e197f79847d573da95f90c9c9b4c988e49d",
-    "verifiedAt": "2026-05-14T07:16:03"
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T18:55:43"
   },
   {
-    "address": "EcoPZL6PoZ5zHUUpmJLfux1jw126W7jhBB8zrVaFaK1y",
+    "address": "Eco2T1QjEwvagVe7XTWmZyi5PKbfXroeDnZAi9x8vCcC",
+    "name": "proof_helper",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T19:01:38"
+  },
+  {
+    "address": "Eco5LYyiX9y8wVcjJo9Y76vc2iDZ27pMaMrinpDNJNzS",
+    "name": "aggregator_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T18:16:55"
+  },
+  {
+    "address": "Eco7tuYW4DsKQTEcMbo9b3PMXrnbBL8c2nDvpTyxhjMf",
     "name": "local_prover",
-    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a3fba4638f945c07dfa9bd13020fe25a97b1d21c",
-    "verifiedAt": "2026-05-14T06:58:49"
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T18:48:37"
   },
   {
-    "address": "EcoS9WNe7onaxkS9STYMHhUKsvjQGte1eitKhXCpvSPi",
+    "address": "Eco8nUaVtNw3pXDVn8dtyjE5fhe47D4RQ6pykQ3Q5n6o",
+    "name": "hyper_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T18:30:21"
+  },
+  {
+    "address": "EcoACmxgWf3v4o3UBqro2qBaYxgidaXnqdAT55ue1UFe",
+    "name": "aggregator_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a866b19adf8a07ae492f7cb8c7b999cef2f4a2b0",
+    "verifiedAt": "2026-10-01T20:31:42"
+  },
+  {
+    "address": "Ecoc3Xg8oNs4BFgrmzkoJKdc2DuyrV2Md8DVWwTtPDpF",
+    "name": "aggregator_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/e8f88b771557ac73c180b283b91ea45c5f6e1e2f",
+    "verifiedAt": "2026-11-19T23:15:10"
+  },
+  {
+    "address": "EcocrTAHg8yRSZp8Rgm8Xz8ac9J4JQnx5dKp44pnppyz",
+    "name": "layerzero_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T19:15:53"
+  },
+  {
+    "address": "EcoFiZiPRTZzcQhHHUZqL9VGMjzYWvfQbDgJwaNsSXbQ",
+    "name": "flash_fulfiller",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/3bace91f32a3e1c0dfb715992ac0ce8165bed67b",
+    "verifiedAt": "2026-08-19T20:49:39"
+  },
+  {
+    "address": "EcoFPd5rxoSdvW3sdkrx3DLAmATfVaibfNvLq3ZUh9ge",
+    "name": "flash_fulfiller",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a866b19adf8a07ae492f7cb8c7b999cef2f4a2b0",
+    "verifiedAt": "2026-10-01T20:25:29"
+  },
+  {
+    "address": "EcoFXc9egMWmADWMHqDcJgMc13iytrdjfZmGtyn7Zxig",
+    "name": "flash_fulfiller",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/5aa308c6386edc1e92413c30b35958023a003215",
+    "verifiedAt": "2026-06-25T18:41:45"
+  },
+  {
+    "address": "EcoHDiDaKXryeHsvRwoJNPEeS56uhmPDd9ksuPyF68ky",
+    "name": "hyper_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/5aa308c6386edc1e92413c30b35958023a003215",
+    "verifiedAt": "2026-06-25T18:12:15"
+  },
+  {
+    "address": "EcoHgBEV6nVQttvDZF6y3k6t481GLHaigae5KXo4JUY9",
+    "name": "hyper_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/3bace91f32a3e1c0dfb715992ac0ce8165bed67b",
+    "verifiedAt": "2026-08-19T20:44:30"
+  },
+  {
+    "address": "EcoHjwFYKtiHp5ZuFQBc87GDikm9Lc5EYapKywjNAQQF",
+    "name": "hyper_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a866b19adf8a07ae492f7cb8c7b999cef2f4a2b0",
+    "verifiedAt": "2026-10-01T20:22:29"
+  },
+  {
+    "address": "EcoiBpweBgv8guGqQd5FwERWnWBM9Knmg3NwB3PCAPj6",
+    "name": "intent_chainer",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/83328171cff6b3e5940df417408650ed1b0206b0",
+    "verifiedAt": "2026-10-27T17:57:50"
+  },
+  {
+    "address": "EcoLAP7GStetXHQa3R1UcKb2iBbodpwcSajQkiJKgF2U",
+    "name": "local_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/5aa308c6386edc1e92413c30b35958023a003215",
+    "verifiedAt": "2026-06-25T18:39:22"
+  },
+  {
+    "address": "EcoLE4mTBSCZ4BwyxfBrCvX8tBRAXEyd1UfurM1CKDdV",
+    "name": "local_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/3bace91f32a3e1c0dfb715992ac0ce8165bed67b",
+    "verifiedAt": "2026-08-19T20:47:04"
+  },
+  {
+    "address": "EcoLGDxv2hnDijPfHX9fAbFeMmUmGQ1XzLNUfCHyEw91",
+    "name": "local_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a866b19adf8a07ae492f7cb8c7b999cef2f4a2b0",
+    "verifiedAt": "2026-10-01T20:19:28"
+  },
+  {
+    "address": "EcoN71qfZMZtxwqW1Ps1kzbNKyfpCEd1izZhh58PqsDb",
+    "name": "portal",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T18:24:22"
+  },
+  {
+    "address": "Ecoog459avhoPbVoNnh8616uSHixCQdPPtedqNXohLLK",
+    "name": "eco/eco-routes-svm",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/cb7476cc7635db9a3efefe1c9f9ca6800ec75733",
+    "verifiedAt": "2026-06-04T18:58:51"
+  },
+  {
+    "address": "EcooiHrTiMnfUBMw297gvPwX55HD8SCxA61tBBLV3yaV",
+    "name": "portal",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/5aa308c6386edc1e92413c30b35958023a003215",
+    "verifiedAt": "2026-06-25T01:39:54"
+  },
+  {
+    "address": "EcooM1j9JpiW6dKyHQXKQxSE6RA9J9Kob89ByYW4pg3j",
+    "name": "eco/eco-routes-svm",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/cb7476cc7635db9a3efefe1c9f9ca6800ec75733",
+    "verifiedAt": "2026-06-04T18:28:49"
+  },
+  {
+    "address": "EcoomzsaoaceYwxUSkiNqDYRyP5djqCY3AFExxKyX5rx",
+    "name": "eco/eco-routes-svm",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/cb7476cc7635db9a3efefe1c9f9ca6800ec75733",
+    "verifiedAt": "2026-06-04T18:59:46"
+  },
+  {
+    "address": "EcooswwC1NggsckZyF5SeAL9WsgJs3UhPbrqY1apV73F",
+    "name": "portal",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/3bace91f32a3e1c0dfb715992ac0ce8165bed67b",
+    "verifiedAt": "2026-08-19T20:33:45"
+  },
+  {
+    "address": "EcoouNeez8PvCP9NJTywGdjYFAXnZ6pkMapZwymxg2GC",
+    "name": "eco/eco-routes-svm",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/cb7476cc7635db9a3efefe1c9f9ca6800ec75733",
+    "verifiedAt": "2026-06-04T18:59:51"
+  },
+  {
+    "address": "EcooVeaWfmakN2sDgPFRPZpShjtLSAKd7JNHmFAq6Jyq",
+    "name": "eco/eco-routes-svm",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/cb7476cc7635db9a3efefe1c9f9ca6800ec75733",
+    "verifiedAt": "2026-06-04T18:54:19"
+  },
+  {
+    "address": "EcoowmRRrMyYtQCuh5fCvMDWcD6B9ZDZkpgedf2bWKXi",
+    "name": "portal",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a866b19adf8a07ae492f7cb8c7b999cef2f4a2b0",
+    "verifiedAt": "2026-10-01T20:16:30"
+  },
+  {
+    "address": "EcoPSkJe6BYMwkuYmpsEbhHX3ikDbnG2BdwavGquSwRV",
+    "name": "polymer_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/a866b19adf8a07ae492f7cb8c7b999cef2f4a2b0",
+    "verifiedAt": "2026-10-01T20:28:31"
+  },
+  {
+    "address": "EcoRW3SykP1PEH21hchgmmi7bKpWfvbjUWbtL3C7insw",
+    "name": "polymer_prover",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/f2d06e6a81e28bd1d5e0d8cf8fb4b7d542e42376",
+    "verifiedAt": "2026-10-20T19:09:04"
+  },
+  {
+    "address": "EcoSEcjWKSEG5NqLW3mpzhC3kP4xWNkUEaywJihB5E84",
+    "name": "intent_chainer",
+    "repoUrl": "https://github.com/eco/eco-routes-svm/tree/c2946ab2749a4ecb82ecdd857b78ac8de9715fdc",
+    "verifiedAt": "2026-10-28T23:28:24"
+  },
+  {
+    "address": "EcoSEtxisQpF6BcSVkQBk1AYdM1H41j95t28JiFE7aQB",
     "name": "eco_swap_gateway",
-    "repoUrl": "https://github.com/eco/eco-swap-gateway/tree/188d57fbf47a08b6be8baf7f1a4f3058be7647ce",
-    "verifiedAt": "2026-05-14T17:19:41"
+    "repoUrl": "https://github.com/eco/eco-swap-gateway/tree/cde9a0118c949063dd8e980d3dc5ee93eac62020",
+    "verifiedAt": "2026-08-20T06:53:25"
+  },
+  {
+    "address": "EcoSKGQcT8FD5WyAAN9txJXMWQnvdy4SZZrUTNafLD7F",
+    "name": "eco/eco-swap-gateway",
+    "repoUrl": "https://github.com/eco/eco-swap-gateway/tree/4d16f036af1abddf2956a77a902043b53dd3b6f7",
+    "verifiedAt": "2026-06-05T15:59:37"
+  },
+  {
+    "address": "EcoSZQx12vNZMCCSRgK682MrLog2RQtffohYh4oQecha",
+    "name": "eco_swap_gateway",
+    "repoUrl": "https://github.com/eco/eco-swap-gateway/tree/f35590c1be84cacb868afef9c05e1549a3563061",
+    "verifiedAt": "2026-10-14T07:02:57"
+  },
+  {
+    "address": "EcoSZwpd4VnXXqfBHc4xBDzvidSRsNTPW744hs62hvWS",
+    "name": "eco_swap_gateway",
+    "repoUrl": "https://github.com/eco/eco-swap-gateway/tree/0f599cbe498b86a3539d11c09a9020dd5bb89b9a",
+    "verifiedAt": "2026-09-29T05:43:47"
+  },
+  {
+    "address": "ED2a4EqgPCKRiAV1rF4pK3r44w8xzhU8h9VLYGTXNEMd",
+    "name": "spancandle/span",
+    "repoUrl": "https://github.com/spancandle/span/tree/8554d512f4d7435e64a63b34a831cdf11fd92a72",
+    "verifiedAt": "2026-11-11T14:18:29"
   },
   {
     "address": "EDSh6vJ7KDsB6UStKYt4mDBcAJqVtS7JWoPbDXw81LSr",
@@ -692,8 +2036,20 @@
   {
     "address": "EDY4bp4fXWkAJpJhXUMZLL7fjpDhpKZQFPpygzsTMzro",
     "name": "dmd_anchor",
-    "repoUrl": "https://github.com/LongosBongos/DMD-Allocatetd/tree/515dfea53f38562fada57a2c75fbedfc531c0811",
-    "verifiedAt": "2026-03-18T00:28:14"
+    "repoUrl": "https://github.com/LongosBongos/DMD-Allocatetd/tree/77e35bc4ccf32e9014cfb72c951c2ab008536c50",
+    "verifiedAt": "2026-07-08T13:19:07"
+  },
+  {
+    "address": "EefJuupWjZbyqbKt11b1nn11nT57N7goeLg7CBA5E3rZ",
+    "name": "solcard_staking",
+    "repoUrl": "https://github.com/SolCardDev/staking-program/tree/fa2e6b314066b351262b51cd61cc8e61e8469659",
+    "verifiedAt": "2026-10-21T22:38:10"
+  },
+  {
+    "address": "EFaNWErqAtVWufdNb7yofSHHfWFos843DFpu4JBw24at",
+    "name": "wormhole-foundation/wormhole",
+    "repoUrl": "https://github.com/wormhole-foundation/wormhole/tree/28e2d012982e4a1b0b42fe116248383193b5f6ed",
+    "verifiedAt": "2025-04-09T22:46:30"
   },
   {
     "address": "EHYqhQQLKRy1Don3p57B3FozPM8TVHKip6tsSx9Nhp4k",
@@ -702,10 +2058,28 @@
     "verifiedAt": "2026-04-03T17:11:45"
   },
   {
-    "address": "EjpziSWGRcEiDHLXft5etbUtcJiZxEttkwz1tqiuzzWU",
-    "name": "creator_share_hook",
-    "repoUrl": "https://github.com/4626fun/creator-share-hook-verifiable/tree/94e2854b5d52d0c98692b35c58bcdce89ac9fa00",
-    "verifiedAt": "2026-06-09T13:39:39"
+    "address": "EjKyCEqT3GkDP6PJajYqjrsWQNosfYFWZE2US2rWp7bR",
+    "name": "forgacst/solana-trading-vault",
+    "repoUrl": "https://github.com/forgacst/solana-trading-vault/tree/53a0b08f4e4b333ccc6b5a4cc8b892586d9e2888",
+    "verifiedAt": "2026-08-28T21:50:45"
+  },
+  {
+    "address": "EmAQwVNSBkKUDPziofdhSNdD4HYacQSYyfuDn7c4QKe2",
+    "name": "battlejoose/soltoshidice-programs",
+    "repoUrl": "https://github.com/battlejoose/soltoshidice-programs/tree/dc468fb446450aa86f525c2ae922e1733a687138",
+    "verifiedAt": "2026-10-21T21:38:52"
+  },
+  {
+    "address": "EMs5GHLJ1MMGrvVxVQKLjpSXpmkeNfc2gXjvAVEhBr2J",
+    "name": "kryptoxerk-dot/lockedin",
+    "repoUrl": "https://github.com/kryptoxerk-dot/lockedin/tree/ca4700bb2f145433df86429827981b76325746df",
+    "verifiedAt": "2026-10-05T13:41:17"
+  },
+  {
+    "address": "EtZMZM22ViKMo4r5y4Anovs3wKQ2owUmDpjygnMMcdEX",
+    "name": "wormhole-foundation/wormhole",
+    "repoUrl": "https://github.com/wormhole-foundation/wormhole/tree/28e2d012982e4a1b0b42fe116248383193b5f6ed",
+    "verifiedAt": "2025-04-09T22:49:37"
   },
   {
     "address": "EVe1TGsNGiEJJRgAxu8C2gXfHcMb6FEy1dFkunTXw4SF",
@@ -714,22 +2088,64 @@
     "verifiedAt": "2025-08-14T15:47:04"
   },
   {
+    "address": "execXUrAsMnqMmTHj5m7N1YQgsDz3cwGLYCYyuDRciV",
+    "name": "executor",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-messaging-executor/tree/5428c3bc37097023ef68eddc33b11fe0d69fdd58",
+    "verifiedAt": "2025-05-08T14:58:00"
+  },
+  {
+    "address": "Exex3nkLcxMFASH75gudot5ZSQXUMRc8BrYaYHTDJrt4",
+    "name": "executor",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-21T11:22:17"
+  },
+  {
+    "address": "EzHqcdJssenE2R8xogJ8wpL66PRQet9M6ubpsX4QxpPb",
+    "name": "cow_settlement",
+    "repoUrl": "https://github.com/cowprotocol/solana-programs/tree/9418355e2fc4921eac6b42046f67ec6cd6e1455e",
+    "verifiedAt": "2026-11-15T19:32:17"
+  },
+  {
     "address": "f1tUoNEKrDp1oeGn4zxr7bh41eN6VcfHjfrL3ZqQday",
     "name": "igneous-labs/S",
     "repoUrl": "https://github.com/igneous-labs/S/tree/658f728dd476ca5f99ba11810e8ad8621caca70b",
     "verifiedAt": "2024-03-25T12:29:30"
   },
   {
+    "address": "FAAWGvgG5KNinoW4UJDF2MMU33DXeUb16tqapAgNbowR",
+    "name": "LayerZero-Labs/LayerZero-v2",
+    "repoUrl": "https://github.com/LayerZero-Labs/LayerZero-v2/tree/88428755be6caa71cb1d2926141d73c8989296b5",
+    "verifiedAt": "2025-05-26T01:29:44"
+  },
+  {
     "address": "FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr",
     "name": "farms",
-    "repoUrl": "https://github.com/Kamino-Finance/kfarms/tree/72c94b4dbb6197b0f061943be65fbea5bd706838",
-    "verifiedAt": "2025-11-16T02:25:50"
+    "repoUrl": "https://github.com/Kamino-Finance/kfarms/tree/bfa186034ba8ecd36e7faf27cae6b38ee24d0bc4",
+    "verifiedAt": "2026-09-03T18:09:28"
+  },
+  {
+    "address": "FAv6eoP4y6wJz2qCTDdKwcLQ2mE93trMi8sZpYdrvpoQ",
+    "name": "GridMineSolana/gridmine",
+    "repoUrl": "https://github.com/GridMineSolana/gridmine/tree/22ea19b88af4b5d43c85d8ce62c8b9e5f57088b0",
+    "verifiedAt": "2026-10-07T10:34:00"
+  },
+  {
+    "address": "Feature111111111111111111111111111111111111",
+    "name": "solana_feature_gate_program",
+    "repoUrl": "https://github.com/solana-program/feature-gate/tree/da848e43ec8ec7623d5679bd627fb70125a77866",
+    "verifiedAt": "2026-03-12T09:59:58"
   },
   {
     "address": "FeeQPGkKDeRV1MgoYfMH6L8o3KeuYjwUZrgn4LRKfjHi",
     "name": "fee_quoter",
-    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/cb23ec38649f9d23aabd0350e30d3d649ebc2174",
-    "verifiedAt": "2026-03-17T18:23:11"
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T14:47:15"
+  },
+  {
+    "address": "FFL71XjBkjq5gce7EtpB7Wa5p8qnRNueLKSzM4tkEMoc",
+    "name": "lukassaul/truth-it2",
+    "repoUrl": "https://github.com/lukassaul/truth-it2/tree/2d30a3a43e86147d992e6f801e1088f8475a075b",
+    "verifiedAt": "2025-07-05T13:53:22"
   },
   {
     "address": "FGrGEthyEeu5vmb84u7TG6HGWeHUrpim7y8jDCjrxCsT",
@@ -738,10 +2154,40 @@
     "verifiedAt": "2025-07-08T00:21:20"
   },
   {
+    "address": "FhGABn7RcdhGc4CrNx4ohDdAsFUFiHz48y4QDMfxe2UF",
+    "name": "stonksauce/stonksauce-contracts",
+    "repoUrl": "https://github.com/stonksauce/stonksauce-contracts/tree/738c5383ac9e42b5112b6a7c16facd7148a880c2",
+    "verifiedAt": "2026-10-21T11:27:25"
+  },
+  {
+    "address": "Fhud5X7RHZT6159Mr964dhZA6SUDj5Dt8Zk54K4x6Twf",
+    "name": "Vermont-Secure-Computing/predictsol",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/predictsol/tree/bc1a34d3dc08da9c994a3c272858723c0507f043",
+    "verifiedAt": "2026-02-20T10:54:01"
+  },
+  {
     "address": "Fii8GURTsfPZrpBZNd99BRPMDztUUGm7Th1XfoANDHVh",
     "name": "factory",
     "repoUrl": "https://github.com/Bit-Global/wbtc-solana-program/tree/62f35bf13520064fe2a4c561245ea472180096b3",
     "verifiedAt": "2026-05-02T13:20:22"
+  },
+  {
+    "address": "FirstEdiieqh7C68MpvA4ZBkhvRvL7YanQP5CuJAifhM",
+    "name": "marketing_vault",
+    "repoUrl": "https://github.com/CryptoMehis/Marketing-Program/tree/bae3420c3a5d21cfed4f6b2f323ee0b162b1f080",
+    "verifiedAt": "2026-07-15T08:36:07"
+  },
+  {
+    "address": "FirstJpXgzGf2oBDsEa2eAqez2fKJdAUJi6R7gP7PXbj",
+    "name": "pumpfun_vault",
+    "repoUrl": "https://github.com/CryptoMehis/Firstance-Program/tree/c18a9ae7c2220ffd9770f67bfbac7f05cf375c3d",
+    "verifiedAt": "2026-07-10T15:25:47"
+  },
+  {
+    "address": "FJs1EM1ND89L9sUXaS8VBKYXjmoXCkkVSJKRE19hmYxS",
+    "name": "asset_registry",
+    "repoUrl": "https://github.com/Mancipatio/Mancipatio/tree/ec254c4087d3b21596959e69cbd716a4a0220a7d",
+    "verifiedAt": "2026-10-02T18:44:25"
   },
   {
     "address": "Fk1RpqsfeWt8KnFCTW9NQVdVxYvxuqjGn6iPB9wrmM8h",
@@ -768,22 +2214,28 @@
     "verifiedAt": "2026-01-07T09:24:49"
   },
   {
-    "address": "FrzDrykT4XSp5BwdYdSJdLHbDVVPuquN2cDMJyVJ35iJ",
-    "name": "fd_pointer",
-    "repoUrl": "https://github.com/freezedry-protocol/fd-pointer/tree/3e5c0cfe37b470fb0689e6d7e7bc4ede49374aaf",
-    "verifiedAt": "2026-05-28T21:51:59"
+    "address": "FRMiX94PWHbndvySq8xyRx185GvPeggUeKaLmZgVdd4",
+    "name": "Fermi-DEX/fermi-v1-programs",
+    "repoUrl": "https://github.com/Fermi-DEX/fermi-v1-programs/tree/f9d09456b478197bc65184e558576e845b815680",
+    "verifiedAt": "2026-10-27T16:06:23"
   },
   {
-    "address": "FsD4uqAyXiAcQapVTokNvdz1ZC5hMHjY6a93nYmEqZQS",
-    "name": "sponsored_cctp_src_periphery",
-    "repoUrl": "https://github.com/across-protocol/contracts/tree/2795d340dd108c7aadaebc58069fd7e523c39989",
-    "verifiedAt": "2026-02-20T09:34:55"
+    "address": "Fs3JSo44ppo1pE99KstL9Ae2U4piMeKAWKjzu8gPd711",
+    "name": "Bilal9275/jindoge_dynamicStaking",
+    "repoUrl": "https://github.com/Bilal9275/jindoge_dynamicStaking/tree/8f1651dd374331313578442b3300e0621aaa4474",
+    "verifiedAt": "2026-07-27T14:21:46"
   },
   {
     "address": "FSoLvf9dv17a4DzMGYKxqFnDGj9EiXRW5wKrwQ39UDH",
     "name": "fragmetric-labs/fragmetric-contracts",
     "repoUrl": "https://github.com/fragmetric-labs/fragmetric-contracts/tree/719afd4122c5c471036b47411551734f53250f28",
     "verifiedAt": "2026-01-07T09:23:22"
+  },
+  {
+    "address": "FtpEAgur3VALsDw91PfNre82eXVrtgiDNf9EG3JeBd2r",
+    "name": "provenance-io/hastra-sol-vault",
+    "repoUrl": "https://github.com/provenance-io/hastra-sol-vault/tree/121e4cc600b976a97faa018359e00bda48113ec2",
+    "verifiedAt": "2026-08-12T20:52:17"
   },
   {
     "address": "FTUi8srvZA5Gng8sfiDFsdN352ydQPnUABWvVqp5qGqF",
@@ -804,10 +2256,22 @@
     "verifiedAt": "2026-03-23T12:13:31"
   },
   {
+    "address": "FUjkkUVKa9Pofs5mBdiYQe2cBVwzrhX8SunAZhGXRkog",
+    "name": "dividends",
+    "repoUrl": "https://github.com/upsideos/upsideos-solana-rwa/tree/6f34d5b",
+    "verifiedAt": "2025-12-23T22:59:55"
+  },
+  {
     "address": "FUTARELBfJfQ8RDGhg1wdhddq1odMAJUePHFuBYfUxKq",
     "name": "futarchy",
-    "repoUrl": "https://github.com/metaDAOproject/programs/tree/6558679f6d90345950e36c1a94ce6a998a6c5f49",
-    "verifiedAt": "2026-05-29T20:03:54"
+    "repoUrl": "https://github.com/metaDAOproject/programs/tree/56a23aeeac47c08f53f1d37bb78b1a22d201342b",
+    "verifiedAt": "2026-10-20T22:45:49"
+  },
+  {
+    "address": "FUTrVnQuWRvAMcxDDkcvDig3mYnLUqzimZ6ZLBHB8BNw",
+    "name": "Futurity-DeFi/smart-contract-solana",
+    "repoUrl": "https://github.com/Futurity-DeFi/smart-contract-solana/tree/665da02f7103b6254006af605be7f72690c4c217",
+    "verifiedAt": "2025-06-12T03:22:51"
   },
   {
     "address": "Fuww9mfc8ntAwxPUzFia7VJFAdvLppyZwhPJoXySZXf7",
@@ -834,6 +2298,18 @@
     "verifiedAt": "2025-08-07T13:04:30"
   },
   {
+    "address": "FxqFvpptTRCeKCxCuxt86AJze6v16Vk9M8UZCQ8tJvbi",
+    "name": "heisto-dev/heisto-contracts",
+    "repoUrl": "https://github.com/heisto-dev/heisto-contracts/tree/b562a214241e16ef10ba383b4d6d8779e7578f3e",
+    "verifiedAt": "2026-11-13T12:45:31"
+  },
+  {
+    "address": "G1SRHec1Mig66xKJ169kmmVRy4WX81VLKCUfdExThQdo",
+    "name": "paxosglobal/solana-programs",
+    "repoUrl": "https://github.com/paxosglobal/solana-programs/tree/c570652b2952b7edd0d9faa5fc9b6e7b980044cb",
+    "verifiedAt": "2025-02-19T17:27:15"
+  },
+  {
     "address": "G7G2o7vaMvacSkMENdBjqjECjpK3USBpDmSzpDo6JWrf",
     "name": "liquidity_pool",
     "repoUrl": "https://github.com/prism-protocol-amm/prism-liquidity-pool/tree/1d8fbab421263b1a76e8f9997a1e8277f6898e4f",
@@ -858,6 +2334,30 @@
     "verifiedAt": "2026-05-05T13:15:04"
   },
   {
+    "address": "GATEzzqxhJnsWF6vHRsgtixxSB8PaQdcqGEVTEHWiULz",
+    "name": "solana-foundation/token-acl-gate",
+    "repoUrl": "https://github.com/solana-foundation/token-acl-gate/tree/c525fa710883a55cedd0cd7bf2a5aef6eac05171",
+    "verifiedAt": "2026-10-16T16:43:56"
+  },
+  {
+    "address": "GBDyesyTr266LqKeFq95r1DeigRyHpfw6ACWdjENHAPy",
+    "name": "transfer_hook",
+    "repoUrl": "https://github.com/Mancipatio/Mancipatio/tree/ec254c4087d3b21596959e69cbd716a4a0220a7d",
+    "verifiedAt": "2026-10-02T18:41:48"
+  },
+  {
+    "address": "GcLnquNequt8UwNigWDzyfA2DpeeTMnQnyUbHxHL8cfC",
+    "name": "affiliate_registry",
+    "repoUrl": "https://github.com/topbit-io/topbit/tree/b488416bdb2b3880c4b2d8ba945adb808387a9ae",
+    "verifiedAt": "2026-07-20T17:25:30"
+  },
+  {
+    "address": "GdWxRsHF5wneNgLQmdoKS9Zcu6enMVzoVTe9EFaxJxcU",
+    "name": "pepper_dividends",
+    "repoUrl": "https://github.com/Pepperoni-team/custom-program/tree/c01fc8bfe353a492807139e1eda5f8655d812910",
+    "verifiedAt": "2026-11-19T14:05:50"
+  },
+  {
     "address": "GeMsK5Ru78XGVCQoyLkc4ECbpFZEgKkK1ukAiMWadHpc",
     "name": "shuihu_dapp",
     "repoUrl": "https://github.com/jiaozi996/shuihu_contract/tree/3b43ab7c5c306f6f2d323ca254d5a796909af95a",
@@ -872,8 +2372,8 @@
   {
     "address": "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo",
     "name": "gmsol_store",
-    "repoUrl": "https://github.com/gmsol-labs/gmx-solana/tree/6d1cfe84c50ddcdf39982469b092e2494ea1dd30",
-    "verifiedAt": "2026-03-20T15:48:45"
+    "repoUrl": "https://github.com/gmsol-labs/gmx-solana/tree/8af1e70c0c0b6ff9d6b41ba4997910588fbcec28",
+    "verifiedAt": "2026-10-21T08:35:39"
   },
   {
     "address": "GoB3WxFTNYh8kqicpC1eYjnJCx9qpcy2TuGsVqB38pmz",
@@ -882,16 +2382,70 @@
     "verifiedAt": "2026-03-13T17:51:26"
   },
   {
-    "address": "GooseA4bSoxitTMPa4ppe2zUQ9fu4139u8pEk6x65SR",
-    "name": "saguarocrypto/coalesce-program",
-    "repoUrl": "https://github.com/saguarocrypto/coalesce-program/tree/30db7a761d6987e2c6184ac415cf9de557a92fd7",
-    "verifiedAt": "2026-03-25T17:24:17"
+    "address": "GooHiyMEYnVAUkajiAc33fA9rQjF5K8ZvFojHNzhrShg",
+    "name": "shunpike-program/shunpike-program",
+    "repoUrl": "https://github.com/shunpike-program/shunpike-program/tree/6b9f5c5e42184e34cbed400b4c024ef689e20d6e",
+    "verifiedAt": "2026-08-19T18:41:05"
+  },
+  {
+    "address": "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU",
+    "name": "svmgov_program",
+    "repoUrl": "https://github.com/solana-foundation/solana-governance/tree/4be0e49d4e7f9ddccaae8269bb5b0695603a1cb0",
+    "verifiedAt": "2026-09-10T14:45:55"
+  },
+  {
+    "address": "GqaTGY2s6PesfziBiQC5dVxaAagyZoFHHoFfQxe5VsRg",
+    "name": "nakamoto",
+    "repoUrl": "https://github.com/psyko-chiller/nakamoto-verifiable/tree/82e629dbde6461c0c4686e94a94e75af0270476a",
+    "verifiedAt": "2026-02-08T02:23:42"
+  },
+  {
+    "address": "gr8tqq2ripsM6N46gLWpSDXtdrH6J9jaXoyya1ELC9t",
+    "name": "token_migrator",
+    "repoUrl": "https://github.com/metaDAOproject/token-migrator/tree/6b736cf65eb2296faf1f0af9bce0976715a6ba58",
+    "verifiedAt": "2026-06-25T22:47:06"
+  },
+  {
+    "address": "GrA1LdMTRsZPrLZLjbZbQ9Cx4XNbyL1bz7enprBkDv49",
+    "name": "grail_grove",
+    "repoUrl": "https://github.com/TheChimpions/grail-grove/tree/1e0ab7793658d17367b103bc3c902ff93ec121aa",
+    "verifiedAt": "2026-10-09T08:51:11"
+  },
+  {
+    "address": "gram5fpWcCWgE65u3DGKncvnxKqFPdbeRZqQg9joE8L",
+    "name": "grams",
+    "repoUrl": "https://github.com/regolith-labs/grams/tree/cd001acfd504167fb52023a2810486c8772baa9f",
+    "verifiedAt": "2026-09-12T20:39:45"
+  },
+  {
+    "address": "Gsb7AGhK4qE1otS6EW1ZQ6AGxSJaCeNXoEyKKQwLmQjo",
+    "name": "garylhenderson/centralbankofbitcoin",
+    "repoUrl": "https://github.com/garylhenderson/centralbankofbitcoin/tree/d2ae5fcedb2d3435e0e9d0ae2814bd52714f7fb8",
+    "verifiedAt": "2026-10-10T21:04:43"
+  },
+  {
+    "address": "GsSCS3vPWrtJ5Y9aEVVT65fmrex5P5RGHXdZvsdbWgfo",
+    "name": "uncx_solana_lp_locker",
+    "repoUrl": "https://github.com/uncx-network/raydium-amm-lp-locker",
+    "verifiedAt": "2024-10-01T10:58:14"
+  },
+  {
+    "address": "Gt1duB4bPj2CmW9y7eiGzekeCfiR1UckjiyPGSbyWRVU",
+    "name": "koshak01/tidex6",
+    "repoUrl": "https://github.com/koshak01/tidex6/tree/2965920f690e4695c24c6fc84bd31315a7cd967d",
+    "verifiedAt": "2026-06-30T11:32:38"
   },
   {
     "address": "GTkcUnQCncDf24pwxkksGNuo9PrVFY2YFkiN8u922XSp",
     "name": "controller",
     "repoUrl": "https://github.com/Bit-Global/wbtc-solana-program/tree/62f35bf13520064fe2a4c561245ea472180096b3",
     "verifiedAt": "2026-05-02T12:32:56"
+  },
+  {
+    "address": "GtUakBxu2UXwv68PkLYmkzyAUtLXwqhtbi7W8GUmPmTb",
+    "name": "genloss-36/gl-36",
+    "repoUrl": "https://github.com/genloss-36/gl-36/tree/0404bee464ff21a62da8b2f3465e3ca98db40c27",
+    "verifiedAt": "2026-11-02T22:02:05"
   },
   {
     "address": "GTuvYD5SxkTq4FLG6JV1FQ5dkczr1AfgDcBHaFsBdtBg",
@@ -906,34 +2460,76 @@
     "verifiedAt": "2026-05-05T13:07:21"
   },
   {
+    "address": "GUhcaRccPyjdXtXmRWWopvsERfTEweqSS1Sa1FsFLooR",
+    "name": "gudtekdonkey/floor-verified",
+    "repoUrl": "https://github.com/gudtekdonkey/floor-verified/tree/4ff4baf93f43b5b5b9076ee5b29ac7fbf56520c5",
+    "verifiedAt": "2026-11-24T00:51:59"
+  },
+  {
+    "address": "GVeXtwSWuSF9zhSBBzDGAusrSVrwKwfYTPuJL42NCnjQ",
+    "name": "batoota1/deploy-a-token-staking",
+    "repoUrl": "https://github.com/batoota1/deploy-a-token-staking/tree/8478a18e7bffd928e811d00a282dcadc26bbf93e",
+    "verifiedAt": "2026-08-31T20:34:30"
+  },
+  {
     "address": "gvnr27cVeyW3AVf3acL7VCJ5WjGAphytnsgcK1feHyH",
     "name": "mint_governor",
     "repoUrl": "https://github.com/metaDAOproject/programs/tree/496db48d11b7b025b69bd1b223be304a0d840168",
     "verifiedAt": "2026-05-29T21:56:21"
   },
   {
-    "address": "GXn1b7LVSwb7xwenDycdmn71hJPz2fYfM73FjdBj6ekH",
-    "name": "thereap_escrow",
-    "repoUrl": "https://github.com/lougerone/thereap-escrow/tree/e7788be",
-    "verifiedAt": "2026-04-18T04:27:15"
+    "address": "GWvQinGBRa7ZUzhXY23MrLjdsx3KfRGxH8yXURBwrz1R",
+    "name": "sale",
+    "repoUrl": "https://github.com/1win-token/1win-token-solana-programs/tree/68c301dfb8a2d4d0522bcd5a1d471a7905055fdc",
+    "verifiedAt": "2026-10-16T19:34:27"
   },
   {
-    "address": "GYy4kM6GHhpgLCUscuABbzkD2ZbJ2fneYryaZ6Ch7fFU",
-    "name": "privacy_pool",
-    "repoUrl": "https://github.com/VeiloSolana/privacy-program/tree/471860f7a2c390adfc42ebcbd39e78e6e2ff3c0f",
-    "verifiedAt": "2026-05-27T07:34:37"
+    "address": "GXn1b7LVSwb7xwenDycdmn71hJPz2fYfM73FjdBj6ekH",
+    "name": "thereap_escrow",
+    "repoUrl": "https://github.com/lougerone/thereap-escrow/tree/6946724bdba208dc9599ef43881a67ecf1a9666d",
+    "verifiedAt": "2026-09-15T12:26:08"
+  },
+  {
+    "address": "GyBmDLN72kg6xwAnZfj9c7fjeaJ3GvhkHNhFns83f8f7",
+    "name": "donlucasx/sprouts",
+    "repoUrl": "https://github.com/donlucasx/sprouts/tree/5fcb790",
+    "verifiedAt": "2026-10-05T19:22:55"
+  },
+  {
+    "address": "GYCJoDiZCh7mbqyWRjYJmpPUt3nPLs6887tGm58rmK3v",
+    "name": "brinkmarkets/brink-programs",
+    "repoUrl": "https://github.com/brinkmarkets/brink-programs/tree/a17664c4969f0444bcb42b612665b86ad7bdbbd1",
+    "verifiedAt": "2026-10-07T19:12:08"
   },
   {
     "address": "Gz9o1yxV5kVfyC53fFu7StTVeetPZWa2sohzvxJiLxMP",
     "name": "transfer_proxy",
-    "repoUrl": "https://gitlab.com/sorare/solana-public-programs-transfer-proxy/tree/c6f6bff1c52b529d2baa88d25dedaf8c12d29a16",
-    "verifiedAt": "2025-12-23T15:05:13"
+    "repoUrl": "https://gitlab.com/sorare/solana-public-programs-transfer-proxy/tree/a10585ab4278c66357b4109cb9a710bd8f7cf8fd",
+    "verifiedAt": "2026-11-12T09:32:22"
+  },
+  {
+    "address": "GZoRrzqnSor9tQMB1VsZa2hyFPVnzBGvWtSCLQqqvuBN",
+    "name": "wanesurf/meanwhile-treasury",
+    "repoUrl": "https://github.com/wanesurf/meanwhile-treasury/tree/823633e8f4106aee54af8f1c3b62def13343138d",
+    "verifiedAt": "2026-07-11T07:34:43"
   },
   {
     "address": "H59K28q5kyteWfAGqt34pwkduNwntcambE75tXVp3nZF",
     "name": "solanaadmin/trading-pool-contract",
     "repoUrl": "https://github.com/solanaadmin/trading-pool-contract/tree/f953826657dbfd9f6a676fb460f290b96f49ff2a",
     "verifiedAt": "2026-05-26T22:18:18"
+  },
+  {
+    "address": "H6ZM85L5ktQGxR3dTbLckxSX3ac4P4FWnKfFGb2gAx3j",
+    "name": "tisquantum/money-game-program",
+    "repoUrl": "https://github.com/tisquantum/money-game-program/tree/0cb5dd737c5ef83ac5b3b0f326dec43acfa8e73f",
+    "verifiedAt": "2026-11-19T03:48:24"
+  },
+  {
+    "address": "Haio3oNYt8MtL9traoQNJ9RXK1XEVaQBBrZZKXt2VXjz",
+    "name": "haio_vesting",
+    "repoUrl": "https://github.com/HAiO-labs/HAiO-vesting-program/tree/8d317570d4a2c9ae26213a4f78a5f8efee7e2f50",
+    "verifiedAt": "2025-07-16T09:14:16"
   },
   {
     "address": "haio6iJNBgiAcm6DfxbqAfwNpsqhd4n2qswjPNhxuzF",
@@ -945,7 +2541,7 @@
     "address": "HaQe51FWtnmaEcuYEfPA7MRCXKrtqptat4oJdJ8zV5Be",
     "name": "multicall_handler",
     "repoUrl": "https://github.com/across-protocol/contracts/tree/d2562c78353f18b780b32bf090644079cb7392b1",
-    "verifiedAt": "2025-06-26T16:47:52"
+    "verifiedAt": "2025-06-26T16:45:05"
   },
   {
     "address": "HCMBs4McFkMXzrCi9xbgSejtok3q8qD2WHZbbHwGxWLy",
@@ -954,10 +2550,28 @@
     "verifiedAt": "2025-01-16T07:12:29"
   },
   {
+    "address": "HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP",
+    "name": "Deep-Liquidity/contracts",
+    "repoUrl": "https://github.com/Deep-Liquidity/contracts/tree/cfa931ba0ea8b1dbf1507ee8bf6b79657e058596",
+    "verifiedAt": "2026-10-14T20:44:46"
+  },
+  {
+    "address": "HDTbJM8xLj9LbWGxG7BqZqtACoKmwVmXvFLpCQBgLztU",
+    "name": "pockless-ai/contracts",
+    "repoUrl": "https://github.com/pockless-ai/contracts/tree/1fd34f85d08374d1de34754a8e5abfef90c58e99",
+    "verifiedAt": "2026-09-13T15:24:18"
+  },
+  {
     "address": "HEBAUSMDyqBGbEr74ywsctAJJYiJpWarNWgRCyGgkffN",
     "name": "walien_pool",
     "repoUrl": "https://github.com/alien-id/market-sol-contract/tree/3c453b4b2ee076e4c2ed78103df049006071e474",
     "verifiedAt": "2026-01-15T21:10:16"
+  },
+  {
+    "address": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+    "name": "scope",
+    "repoUrl": "https://github.com/Kamino-Finance/scope/tree/a09283d8dd94a96947e4eaef2903b3fad4c3bc26",
+    "verifiedAt": "2026-11-10T10:16:52"
   },
   {
     "address": "HfU7iK2hyesWG1abBD8nXDpsw2ijrA2vpdiNYNj3Hg3c",
@@ -966,10 +2580,10 @@
     "verifiedAt": "2026-01-21T04:56:27"
   },
   {
-    "address": "HfYCWUgFuUbuzZTeQAAGzVkXw2uFM51QRoDfhFV8vyCj",
-    "name": "ydelta",
-    "repoUrl": "https://github.com/IMEF-FEMI/yDelta/tree/0aec176eeaeb663f49a7e3c1149c3aa4297b4ec1",
-    "verifiedAt": "2026-06-14T10:03:00"
+    "address": "HJsZ53Zb27b8QMRbQpuDngE44AdwCGxvEZr61Zmxw1xK",
+    "name": "agenc_coordination",
+    "repoUrl": "https://github.com/tetsuo-ai/agenc-protocol/tree/154d286659592c799bd111bf416fdba7ccc704b4",
+    "verifiedAt": "2026-11-21T15:56:30"
   },
   {
     "address": "HKsNKvMdLGseSCT1SSgr8N5kqTC48jeTWnLuHB9AjRH5",
@@ -984,10 +2598,34 @@
     "verifiedAt": "2025-09-10T22:36:57"
   },
   {
+    "address": "HMPj2NkqVJJUpjg4TxMjCfDCc8NLSUV5VN32DRzzy25n",
+    "name": "deoplacido28/deozera-cofre",
+    "repoUrl": "https://github.com/deoplacido28/deozera-cofre/tree/e86979342fa3bb77b6564e4622af2b70c433f92e",
+    "verifiedAt": "2026-10-28T09:55:22"
+  },
+  {
     "address": "HNarfxC3kYMMhFkxUFeYb8wHVdPzY5t9pupqW5fL2meM",
     "name": "fusion_swap",
     "repoUrl": "https://github.com/1inch/solana-fusion-protocol/tree/84ecfdd18266188f5d77fb0cd4c00d97abb70a34",
     "verifiedAt": "2025-04-29T15:20:53"
+  },
+  {
+    "address": "HnosXNWPvKSFkY6xjUpCJ9nhbvTRhdfNTfWpgp3m4GK",
+    "name": "solve3fi/contracts",
+    "repoUrl": "https://github.com/solve3fi/contracts/tree/2d401c941b5ee23d820fbc94fefe0acf5f78cd3f",
+    "verifiedAt": "2026-10-27T21:24:57"
+  },
+  {
+    "address": "Ho1ezeQ2fb1zEL3aK94e4q5j7g3vwGfi5PguPWGjB2VC",
+    "name": "stonksauce/stonksauce-contracts",
+    "repoUrl": "https://github.com/stonksauce/stonksauce-contracts/tree/ca99544be86f4feb54d786e7603362c1c1ae4317",
+    "verifiedAt": "2026-10-15T05:40:03"
+  },
+  {
+    "address": "HQ6RgB3GGJvrkpj4dRiVMEQJAcEq4bAwtmaH6swnvDQC",
+    "name": "nightcode112/pangea-solana-programs-v4",
+    "repoUrl": "https://github.com/nightcode112/pangea-solana-programs-v4/tree/6f53d96348c57cd462c5a8fdf091b2f347819d59",
+    "verifiedAt": "2026-11-13T00:08:16"
   },
   {
     "address": "HrtgpRUW9NmFoXsiXLsJGZqX7pkbJ6PmBpqmuwE4syDc",
@@ -1002,16 +2640,46 @@
     "verifiedAt": "2026-02-09T21:13:55"
   },
   {
+    "address": "HU8yeZR8P2EqMYVNSfmmwWabfCr58DAbqnE8y5nwX825",
+    "name": "pubkey_policy",
+    "repoUrl": "https://github.com/LayerZero-Labs/monorepo-external/tree/642d26aee4f29663ced6a95eb725a1c3b9a05360",
+    "verifiedAt": "2026-10-27T20:54:08"
+  },
+  {
+    "address": "HVo1eRwj5SHtjkmHa4cVSV5KeL2BenN2d5qM2bqFLooR",
+    "name": "gudtekdonkey/floor-verified",
+    "repoUrl": "https://github.com/gudtekdonkey/floor-verified/tree/b2bdc848811b72c002620be767236b554c1cca6a",
+    "verifiedAt": "2026-11-03T15:37:47"
+  },
+  {
+    "address": "HwNU4xXd7GVuTcjWTtWdT83d27ACJtwSGiFFWDxaELkn",
+    "name": "nightcode112/pangea-solana-programs",
+    "repoUrl": "https://github.com/nightcode112/pangea-solana-programs/tree/e402144c97abb2cd9712797f1da7d00fd43e02c2",
+    "verifiedAt": "2026-11-03T07:18:56"
+  },
+  {
+    "address": "HwR1J9JTTECN2cvEWgUdVoM5BbHQhYoBrca3Y7Ytr1os",
+    "name": "Thewreckitral/bextree-programs",
+    "repoUrl": "https://github.com/Thewreckitral/bextree-programs/tree/e427ebebaed1a0bcca51d7fe5f17cfe7eea5753b",
+    "verifiedAt": "2026-07-20T21:26:16"
+  },
+  {
     "address": "HxdhCwohSbt23EHpHH2yzub82nkdmZP69NFrXwyUe2cU",
     "name": "members",
     "repoUrl": "https://github.com/Bit-Global/wbtc-solana-program/tree/62f35bf13520064fe2a4c561245ea472180096b3",
     "verifiedAt": "2026-05-02T12:51:13"
   },
   {
-    "address": "HyciDEYB9hXdmmLMexTHv2QYDaJmuZr1AF7sipBbVLLH",
-    "name": "signitoprivacy/signito-vault",
-    "repoUrl": "https://github.com/signitoprivacy/signito-vault/tree/255bbbe0ac481b47eb2e265ba10d4a7939a961b9",
-    "verifiedAt": "2026-05-28T10:09:13"
+    "address": "HxNq5HC7Sz6mwYTGv4wQeH7LVWFNYVMrK9XE55hvfGZk",
+    "name": "psditital-dev/program-b8c4f9",
+    "repoUrl": "https://github.com/psditital-dev/program-b8c4f9/tree/ac48e6ee28a13077d6abe2115b85db1b3548efb5",
+    "verifiedAt": "2026-10-28T14:50:59"
+  },
+  {
+    "address": "HZpL2omA5uGDGZgdjdhygFhSUQn2NHpRqhmZGYZE9BQn",
+    "name": "source/orbit-hooks-programs",
+    "repoUrl": "https://orbithooks.money/source/orbit-hooks-programs/tree/438ad22c2c8124c2f2e460e2b0264f6447adfb94",
+    "verifiedAt": "2026-10-02T08:07:20"
   },
   {
     "address": "ic429goRDdS7BXEDYr2nZeAYMxtT6FL3AsB3sneaSu7",
@@ -1020,16 +2688,52 @@
     "verifiedAt": "2026-02-26T01:42:03"
   },
   {
+    "address": "ifxmwWVVZDmXN2DUVf7wtJYCXTRY4QsL5rzmNkXzxbj",
+    "name": "ifx",
+    "repoUrl": "https://github.com/ifx-run/ifx/tree/522a2f9d8640c38d8f334207b6b3b509cd075a2c",
+    "verifiedAt": "2026-08-02T13:55:41"
+  },
+  {
     "address": "itsAUdHnV2K99ppbM6d6WUDac8MD54RAE7dUKHnw1Eg",
     "name": "solana_axelar_its",
     "repoUrl": "https://github.com/axelarnetwork/axelar-amplifier-solana/tree/3a1f2e7fa4c545e00f3334befa6b07d9f6d6a08c",
     "verifiedAt": "2026-05-05T13:28:36"
   },
   {
-    "address": "JARSq9S9RgyynuAwcdWh2yEG6MbhfntWq7zjXjAo87uQ",
-    "name": "soljar",
-    "repoUrl": "https://github.com/soljar-xyz/soljar/tree/f9fb417f39f3b38253ef1018f79cfc6eb3a3c81e",
-    "verifiedAt": "2025-03-23T08:14:22"
+    "address": "iwhrLHdsgrvmnwU8GF2FSmyabSMjfHwFGJAX2ufJ3ZN",
+    "name": "whirlpool",
+    "repoUrl": "https://github.com/orca-so/whirlpools/tree/b5cb6b8aa69ddbc2c868c3389f2de4f1e2709984",
+    "verifiedAt": "2026-05-18T09:08:49"
+  },
+  {
+    "address": "ixCPtHBGeiuHL8uGFvCr2Lr9LYijeBjeRbXJEK7qSPL",
+    "name": "pTokenSPL/token",
+    "repoUrl": "https://github.com/pTokenSPL/token/tree/1d2eb32",
+    "verifiedAt": "2026-02-13T03:25:01"
+  },
+  {
+    "address": "J24jWEosQc5jgkdPm3YzNgzQ54CqNKkhzKy56XXJsLo2",
+    "name": "onreapp",
+    "repoUrl": "https://github.com/onre-finance/onre-sol/tree/c0490831f438074562ebf51e437ca5f8e027596b",
+    "verifiedAt": "2026-09-21T13:10:55"
+  },
+  {
+    "address": "J6oeUYbGXSdKyH4d1YhtHoCuEA79d9FQurmsim82KN5A",
+    "name": "sol_shop_escrow",
+    "repoUrl": "https://github.com/Vermont-Secure-Computing/simple-solana-escrow/tree/0660ec1c17b7bd9131ea8b27e4bc89c2c0a09125",
+    "verifiedAt": "2026-09-15T05:51:24"
+  },
+  {
+    "address": "J78vo6a5GaE58zxwhy8tw3S8GvMSx5WeuUzBfD4NnN4j",
+    "name": "squadzdotfun/fair-launch-protocol-v2",
+    "repoUrl": "https://github.com/squadzdotfun/fair-launch-protocol-v2/tree/ae60e5dc4376717b299fa0540fc99e856b8b62ef",
+    "verifiedAt": "2026-11-09T21:17:19"
+  },
+  {
+    "address": "J9CwiaxYkQPtr2UDtEsD5EtEePmKxwPWczuH4oAeb4HR",
+    "name": "SimuZSkyNeT/claimsol-tx",
+    "repoUrl": "https://github.com/SimuZSkyNeT/claimsol-tx/tree/b904fd5714a569f0f1bada982ae6004e94e2d7d4",
+    "verifiedAt": "2026-10-13T09:37:01"
   },
   {
     "address": "JAZWcGrpSWNPTBj8QtJ9UyQqhJCDhG9GJkDeMf5NQBiq",
@@ -1044,10 +2748,10 @@
     "verifiedAt": "2025-01-10T15:34:58"
   },
   {
-    "address": "JPDGXJky3iRkPmJx3cixg5cxJGGwP9kXBJzMpT5GLir",
-    "name": "jupiter_delegate",
-    "repoUrl": "https://github.com/UnipayFI/jupiter-delegate/tree/5e69054ed98917c21199a80a39a98a8e3e147454",
-    "verifiedAt": "2026-06-08T02:31:41"
+    "address": "JsNFnUs9e2vDk3mUR5hjVr69j6JpM4VtoDk7QiZUSPL",
+    "name": "pTokenSPL/token",
+    "repoUrl": "https://github.com/pTokenSPL/token/tree/8bf4d49a3d7247e5f3eb0717502701a54e58a603",
+    "verifiedAt": "2026-02-13T02:20:45"
   },
   {
     "address": "kGYz2q2WUYCXhKpgUF4AMR3seDA9eg8sbirP5dhbyhy",
@@ -1058,20 +2762,32 @@
   {
     "address": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",
     "name": "kamino_lending",
-    "repoUrl": "https://github.com/Kamino-Finance/klend/tree/37592174054e3aa669a7fe6db6272d4be82b2268",
-    "verifiedAt": "2026-05-28T13:02:12"
+    "repoUrl": "https://github.com/Kamino-Finance/klend/tree/686913ee421e0c5f3dc44c4c8344461ee0e4fb89",
+    "verifiedAt": "2026-11-23T12:10:51"
   },
   {
     "address": "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd",
     "name": "kamino_vault",
-    "repoUrl": "https://github.com/Kamino-Finance/kvault/tree/fb1b34578b899fc6244c7c923a8c2caa81689ecf",
-    "verifiedAt": "2026-06-19T11:34:32"
+    "repoUrl": "https://github.com/Kamino-Finance/kvault/tree/3b53fa0b9bd2f8ce52b9b7eeaa3025155edc7b1c",
+    "verifiedAt": "2026-10-26T12:19:43"
+  },
+  {
+    "address": "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95",
+    "name": "jac0xb/lighthouse",
+    "repoUrl": "https://github.com/jac0xb/lighthouse",
+    "verifiedAt": "2024-10-07T05:32:34"
   },
   {
     "address": "LazorjRFNavitUaBu5m3WaNPjU1maipvSW2rZfAFAKi",
     "name": "lazorkit_program",
     "repoUrl": "https://github.com/lazor-kit/lazorkit-protocol/tree/6bfc67eaa543127f02500de2ada5b0a6bad12ead",
     "verifiedAt": "2026-04-29T17:15:19"
+  },
+  {
+    "address": "LendVMybdnkGL9yX9VFJamrtCSzL3izpUoB9JDhSU6M",
+    "name": "lending_protocol",
+    "repoUrl": "https://github.com/FDR-3/lending_protocol/tree/1f2386a35c6516858671788f8dcbfe867db937db",
+    "verifiedAt": "2026-09-08T04:18:35"
   },
   {
     "address": "LFfJcgJCCXkGG9hLn8yRKeqm7yK9WHSHAvXzkbgZGmW",
@@ -1082,20 +2798,26 @@
   {
     "address": "LiQnowFbFQdYyZhF4pUbpsrZCjxRTQ1upKJxZ2VXjde",
     "name": "liquidation",
-    "repoUrl": "https://github.com/metaDAOproject/programs/tree/fcb7e10d058e590e9b770cc925a3de24b9fb1440",
-    "verifiedAt": "2026-03-10T21:54:23"
+    "repoUrl": "https://github.com/metaDAOproject/programs/tree/cde70a44a72413c1a31e0dd51be5c644fc8f9d7d",
+    "verifiedAt": "2026-11-25T18:52:20"
+  },
+  {
+    "address": "Liquidbdbaw2nFfqbjGGggc4vr4m48sfLzkAoQ7sw4n",
+    "name": "meme-liquid/oracle-price",
+    "repoUrl": "https://github.com/meme-liquid/oracle-price/tree/9344b68d11c8a3d51ef893f3266db388f6279589",
+    "verifiedAt": "2026-02-10T17:38:19"
+  },
+  {
+    "address": "LmFEsQUpHAV39wLYWaDJyny67t9Fk6zW3KNsHqW3Qup",
+    "name": "scpcorp/solana-token",
+    "repoUrl": "https://gitlab.com/scpcorp/solana-token/tree/c187f51e38c1066fab07c197ee742780f2d597d0",
+    "verifiedAt": "2026-11-06T12:46:08"
   },
   {
     "address": "Lom9TMiPbqkXk8ddFooUY1gbHqt87TCmVfTfv8AHgYx",
     "name": "lombard-finance/sol-svm-contracts",
-    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/21d81cff91da2632c83f91ce7a21c87facdceb7f",
-    "verifiedAt": "2026-05-26T09:56:03"
-  },
-  {
-    "address": "Lomb8TTCwJKEhZrJ1J8UbsCRjNSf7NNQUEr4qo3dkSk",
-    "name": "lombard-finance/sol-svm-contracts",
-    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/21d81cff91da2632c83f91ce7a21c87facdceb7f",
-    "verifiedAt": "2026-05-26T10:16:17"
+    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/e90556261faf9004f74bab72cc540f03e3cd7341",
+    "verifiedAt": "2026-07-27T11:35:17"
   },
   {
     "address": "LomeavGUocL4Rn5TboDYFQEwUp3wBKodUTRKE8KqbE6",
@@ -1112,8 +2834,8 @@
   {
     "address": "Lomsq4ZNkZQGysC1pQc2NqNiAbXQm6C8nLmKcUoESEA",
     "name": "lombard-finance/sol-svm-contracts",
-    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/21d81cff91da2632c83f91ce7a21c87facdceb7f",
-    "verifiedAt": "2026-05-26T10:28:44"
+    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/e90556261faf9004f74bab72cc540f03e3cd7341",
+    "verifiedAt": "2026-07-27T11:46:04"
   },
   {
     "address": "LomuEULX7VPwCBVTjxsgFjBLz7HJwE8V1DyaSqXj1dc",
@@ -1122,16 +2844,22 @@
     "verifiedAt": "2026-05-26T10:22:04"
   },
   {
-    "address": "Lomva5kTftuXE8992qRufkaeq3XrXV47qv3C1W9xW6Z",
-    "name": "lombard-finance/sol-svm-contracts",
-    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/21d81cff91da2632c83f91ce7a21c87facdceb7f",
-    "verifiedAt": "2026-05-26T10:09:22"
-  },
-  {
     "address": "LomyRmBeQiuqiwcPmr23RRA1SMLAuDEgj5tHHe7rsDn",
     "name": "lombard-finance/sol-svm-contracts",
-    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/21d81cff91da2632c83f91ce7a21c87facdceb7f",
-    "verifiedAt": "2026-05-26T11:29:18"
+    "repoUrl": "https://github.com/lombard-finance/sol-svm-contracts/tree/e90556261faf9004f74bab72cc540f03e3cd7341",
+    "verifiedAt": "2026-07-27T11:51:52"
+  },
+  {
+    "address": "LongtNv8Jfv4EBVwRfoU67iaT9vcD2Sk1FF3XYi2zSt",
+    "name": "uplongfun/uplong-vault",
+    "repoUrl": "https://github.com/uplongfun/uplong-vault/tree/d993e67",
+    "verifiedAt": "2026-10-12T14:23:05"
+  },
+  {
+    "address": "LootPA5hJEEsBNz6WcDY2CnS9UZe1f34n9pfuqVLkqk",
+    "name": "loot_wheel_secure",
+    "repoUrl": "https://github.com/estoniaking/lootwheel/tree/c853d8ebdd6f9bcf3eb89d32d6e22ce8f66e5cd5",
+    "verifiedAt": "2026-01-31T14:36:42"
   },
   {
     "address": "LPMWczEVgXyQ3979XaqqEttanCXmYGvtJqPVtw1PvC8",
@@ -1142,8 +2870,8 @@
   {
     "address": "LuxnEkqEwYi9VGxGd5oyc7ddHHYCEhnq42ZrGeYfzgg",
     "name": "Luxor-Foundation/luxor-swap",
-    "repoUrl": "https://github.com/Luxor-Foundation/luxor-swap/tree/7bb6613ba92aaa8eb9b53398c4bc98a7fa9206e7",
-    "verifiedAt": "2025-12-15T05:09:32"
+    "repoUrl": "https://github.com/Luxor-Foundation/luxor-swap/tree/00402bf",
+    "verifiedAt": "2026-09-02T01:13:48"
   },
   {
     "address": "LvPibsi1V7z71Nmqt3pnafDBgaoeMhiwNVDYMdYc2tG",
@@ -1182,22 +2910,34 @@
     "verifiedAt": "2026-05-05T13:23:40"
   },
   {
+    "address": "mERKcfxMC5SqJn4Ld4BUris3WKZZ1ojjWJ3A3J5CKxv",
+    "name": "merkle_distributor",
+    "repoUrl": "https://github.com/jito-foundation/distributor",
+    "verifiedAt": "2024-04-10T12:25:31"
+  },
+  {
+    "address": "meta3cxKzFBmWYgCVozmvCQAS3y9b3fGxrG9HkHL7Wi",
+    "name": "autocrat_v0",
+    "repoUrl": "https://github.com/metaDAOproject/meta-dao",
+    "verifiedAt": "2023-11-07T21:43:40"
+  },
+  {
     "address": "metaRK9dUBnrAdZN6uUDKvxBVKW5pyCbPVmLtUZwtBp",
     "name": "autocrat_v0",
     "repoUrl": "https://github.com/metaDAOproject/futarchy",
     "verifiedAt": "2024-03-28T16:11:03"
   },
   {
+    "address": "mextzNVPUbLbvyBwqBqnC5J1SSwjDLjjR4yppf6EBzc",
+    "name": "m_ext",
+    "repoUrl": "https://github.com/m0-platform/solana-m-extensions/tree/12b2db4c7047eeccf9dd77db4e2d2e17b7e91c05",
+    "verifiedAt": "2026-11-18T15:53:16"
+  },
+  {
     "address": "MFJTHPwiRg8FmQDsnwCd82aGGfHXGgR6PdJkVRcqN2T",
     "name": "caspertsang99/solana-verify",
     "repoUrl": "https://github.com/caspertsang99/solana-verify/tree/a06bb1163bae879eb36577595f4a8d9d3827a93f",
     "verifiedAt": "2025-05-27T09:37:06"
-  },
-  {
-    "address": "MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA",
-    "name": "marginfi",
-    "repoUrl": "https://github.com/mrgnlabs/marginfi-v2/tree/843aa82df852b9e9a3c555e67ffd12aa53f4805b",
-    "verifiedAt": "2026-04-21T20:39:37"
   },
   {
     "address": "MidasZepq8k2oFNCCm1rm31rbbj68JSPJeXwqQu6NfZ",
@@ -1214,8 +2954,20 @@
   {
     "address": "mineWsRs2Rmw2jPMkVbgAbDjV1E23yQ8TEodaX3iza4",
     "name": "zenx-labs/godl-program",
-    "repoUrl": "https://github.com/zenx-labs/godl-program/tree/9f088a5d3452c166f2952036adb9a6fa9d668210",
-    "verifiedAt": "2026-06-16T00:10:44"
+    "repoUrl": "https://github.com/zenx-labs/godl-program/tree/8cbbc86341445d11e3779dfd5be9363474d75683",
+    "verifiedAt": "2026-10-15T22:43:09"
+  },
+  {
+    "address": "mintwGiwfvL3uVNi9aKxKu1Y5LQbDuwdvpfis4fyE7X",
+    "name": "zenx-labs/godl-mint",
+    "repoUrl": "https://github.com/zenx-labs/godl-mint/tree/14bee762344023db9570a32be0e533ea7e771675",
+    "verifiedAt": "2026-06-01T20:20:49"
+  },
+  {
+    "address": "mintzxW6Kckmeyh1h6Zfdj9QcYgCzhPSGiC8ChZ6fCx",
+    "name": "regolith-labs/ore-mint",
+    "repoUrl": "https://github.com/regolith-labs/ore-mint/tree/67cbf80dc5c20d78a44a5169473d806f284297d2",
+    "verifiedAt": "2025-12-09T19:21:24"
   },
   {
     "address": "MkabCfyUD6rBTaYHpgKBBpBo5qzWA2pK2hrGGKMurJt",
@@ -1226,8 +2978,8 @@
   {
     "address": "MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms",
     "name": "Bonasa-Tech/manifest",
-    "repoUrl": "https://github.com/Bonasa-Tech/manifest/tree/e6093c767089efb96bdd2eb030e671d1ec63fff1",
-    "verifiedAt": "2026-04-23T20:56:48"
+    "repoUrl": "https://github.com/Bonasa-Tech/manifest/tree/d4e908b34f7a050d63cad38cb7175b2e88008465",
+    "verifiedAt": "2026-11-12T17:27:48"
   },
   {
     "address": "moonDJUoHteKkGATejA5bdJVwJ6V6Dg74gyqyJTx73n",
@@ -1262,20 +3014,32 @@
   {
     "address": "MooNyh4CBUYEKyXVnjGYQ8mEiJDpGvJMdvrZx1iGeHV",
     "name": "launchpad",
-    "repoUrl": "https://github.com/metaDAOproject/programs/tree/0feb058b900f3bf1ad7f655f3a34c18793372fac",
-    "verifiedAt": "2026-03-22T21:57:56"
+    "repoUrl": "https://github.com/metaDAOproject/programs/tree/8e4fa021d1bb91bc8ac4e1fbc97f9ebbec168ca8",
+    "verifiedAt": "2026-03-22T21:55:59"
+  },
+  {
+    "address": "Moook87DzJ25dELx3LXJ3dnu5a4ERVFwKo1PWWF4p7Y",
+    "name": "cow_settlement",
+    "repoUrl": "https://github.com/cowprotocol/solana-programs/tree/9418355e2fc4921eac6b42046f67ec6cd6e1455e",
+    "verifiedAt": "2026-11-15T22:22:57"
+  },
+  {
+    "address": "moosEjJg5mbGRPRU7Vg4AaHZLvbbgknevWR9J1bNgME",
+    "name": "cow_settlement",
+    "repoUrl": "https://github.com/cowprotocol/solana-programs/tree/f99f7c721daccc0c8a8b93d01118d79ec1158114",
+    "verifiedAt": "2026-07-09T05:19:12"
   },
   {
     "address": "MPL4o4wMzndgh8T1NVDxELQCj5UQfYTYEkabX3wNKtb",
     "name": "metaplex-foundation/mpl-hybrid",
-    "repoUrl": "https://github.com/metaplex-foundation/mpl-hybrid/tree/aacf1a53c8a43bf395db7b562c02cf016ce604c5",
-    "verifiedAt": "2026-05-27T18:37:07"
+    "repoUrl": "https://github.com/metaplex-foundation/mpl-hybrid/tree/806b2f26bfa0e311d3e644f33f66adb953aaca3b",
+    "verifiedAt": "2026-10-20T19:08:51"
   },
   {
     "address": "MPSoLoEnfNRFReRZSVH2V8AffSmWSR4dVoBLFm1YpAW",
     "name": "mp_sol_restaking",
-    "repoUrl": "https://github.com/Meta-Pool/solana-restaking-aggregator",
-    "verifiedAt": "2025-07-01T23:06:41"
+    "repoUrl": "https://github.com/Meta-Pool/solana-restaking-aggregator/tree/71675487046ce830d56257650767107c7d7937dd",
+    "verifiedAt": "2026-09-25T19:58:49"
   },
   {
     "address": "mRXspNQ2wBD4ekkCE2wP5gxKAjuHovJzqTh42KY3Zbn",
@@ -1284,10 +3048,70 @@
     "verifiedAt": "2025-07-09T09:14:13"
   },
   {
+    "address": "MSwapi3WhNKMUGm9YrxGhypgUEt7wYQH3ZgG32XoWzH",
+    "name": "ext_swap",
+    "repoUrl": "https://github.com/m0-platform/solana-m-extensions/tree/9566f9acc146cbc309e962544d8a53c21f259ebc",
+    "verifiedAt": "2026-11-18T15:50:02"
+  },
+  {
     "address": "MTA14NBri1ojys9tnxYuRKHTtVNAssT9bHo5Lt21vDa",
     "name": "token_authority",
     "repoUrl": "https://github.com/midas-apps/contracts-solana/tree/07ff12bbdb4e695eb56e83714ea7ee37e6cb428c",
     "verifiedAt": "2026-02-19T11:35:11"
+  },
+  {
+    "address": "mz2vDzjbQDUDXBH6FPF5s4odCJ4y8YLE5QWaZ8XdZ9Z",
+    "name": "earn",
+    "repoUrl": "https://github.com/m0-platform/solana-m/tree/4eca032a648611b19046d542e64ac71fa033e990",
+    "verifiedAt": "2026-11-18T15:43:31"
+  },
+  {
+    "address": "MzkicG4ev5reLESn2RZvPVufghwgwQhRqvhNqVr8oNb",
+    "name": "sig-0/mozaikpay-solana",
+    "repoUrl": "https://github.com/sig-0/mozaikpay-solana/tree/a9de509a77d127bf42a1814b0ad44959360677d3",
+    "verifiedAt": "2026-10-09T11:11:35"
+  },
+  {
+    "address": "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf",
+    "name": "ncn_snapshot",
+    "repoUrl": "https://github.com/solana-foundation/solana-governance/tree/2cc40baa9917000dd1845883108bcdd6642fe823",
+    "verifiedAt": "2026-08-03T08:38:30"
+  },
+  {
+    "address": "nex1gkSWtRBheEJuQZMqHhbMG5A45qPU76KqnCZNVHR",
+    "name": "example_ntt_with_executor",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-ntt-with-executor-svm/tree/10c51da84ee5deb9dee7b2afa69382ce90984eae",
+    "verifiedAt": "2025-06-05T18:36:05"
+  },
+  {
+    "address": "nosJhNRqr2bc9g1nfGDcXXTXvYUmxD4cVwy2pMWhrYM",
+    "name": "nosana_jobs",
+    "repoUrl": "https://github.com/nosana-ci/nosana-programs/tree/v2.2.12",
+    "verifiedAt": "2026-10-28T10:01:44"
+  },
+  {
+    "address": "nosNeZR64wiEhQc5j251bsP4WqDabT6hmz4PHyoHLGD",
+    "name": "nosana_nodes",
+    "repoUrl": "https://github.com/nosana-ci/nosana-programs/tree/v2.2.6",
+    "verifiedAt": "2026-07-14T13:16:09"
+  },
+  {
+    "address": "nosPdZrfDzND1LAR28FLMDEATUPK53K8xbRBXAirevD",
+    "name": "nosana_pools",
+    "repoUrl": "https://github.com/nosana-ci/nosana-programs/tree/v2.2.8",
+    "verifiedAt": "2026-07-14T14:54:07"
+  },
+  {
+    "address": "nosRB8DUV67oLNrL45bo2pFLrmsWPiewe2Lk2DRNYCp",
+    "name": "nosana_rewards",
+    "repoUrl": "https://github.com/nosana-ci/nosana-programs/tree/v2.2.8",
+    "verifiedAt": "2026-07-15T14:02:41"
+  },
+  {
+    "address": "nosScmHY2uR24Zh751PmGj9ww9QRNHewh9H59AfrTJE",
+    "name": "nosana_staking",
+    "repoUrl": "https://github.com/nosana-ci/nosana-programs/tree/v2.2.8",
+    "verifiedAt": "2026-07-15T13:59:45"
   },
   {
     "address": "notary95bwkGXj74HV2CXeCn4CgBzRVv5nmEVfqonVY",
@@ -1296,10 +3120,22 @@
     "verifiedAt": "2026-03-13T15:42:22"
   },
   {
+    "address": "NovanpiewpH4zvYgtzAQN2zWQ94KcKWrHCTswWdZ1Y1",
+    "name": "corium-solana/corium-launch",
+    "repoUrl": "https://github.com/corium-solana/corium-launch/tree/969f9e1dc9517b95a26d778a1953e811724fbcd6",
+    "verifiedAt": "2026-09-30T15:41:05"
+  },
+  {
     "address": "NTTLfv5maZDudMfd9gNjn99dcEgRMY3E5johLyE4Pm2",
     "name": "redstone-finance/native-token-transfers",
     "repoUrl": "https://github.com/redstone-finance/native-token-transfers/tree/red-deployment",
     "verifiedAt": "2025-05-23T11:10:20"
+  },
+  {
+    "address": "off43sBHBsmWTU6VbfwKYCNwyJ4rSDhunYvz3QL7bF9",
+    "name": "ccip_offramp",
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-21T11:19:18"
   },
   {
     "address": "offqSMQWgQud6WJz694LRzkeN5kMYpCHTpXQr3Rkcjm",
@@ -1308,46 +3144,16 @@
     "verifiedAt": "2026-06-05T20:46:08"
   },
   {
-    "address": "oho1YinN7pMfvDUhunvB8NZnz9nUiQPoU3Bkgo2J5Ve",
-    "name": "ohwoo_harvest",
-    "repoUrl": "https://github.com/OhwooProtocol/contract/tree/e6b080ab9464ea8b2f088299121c8141d46b1fcb",
-    "verifiedAt": "2026-03-14T11:01:58"
-  },
-  {
-    "address": "oho2ZBYfZ4YvLVFKtL9fvqs7Bwmqb7viAHDhDTqSiL9",
-    "name": "ohwoo_swap",
-    "repoUrl": "https://github.com/OhwooProtocol/contract/tree/e6b080ab9464ea8b2f088299121c8141d46b1fcb",
-    "verifiedAt": "2026-03-14T11:56:46"
-  },
-  {
-    "address": "oho3tqbU2FQDcngMqnU8uGyfj2xQD6KZ6cHp1UBJ9HG",
-    "name": "ohwoo_distributor",
-    "repoUrl": "https://github.com/OhwooProtocol/contract/tree/e6b080ab9464ea8b2f088299121c8141d46b1fcb",
-    "verifiedAt": "2026-03-14T14:30:09"
-  },
-  {
-    "address": "oho63UvjRqStVqSZjMYZYfXSUubTAacHFkYdeEKNY3L",
-    "name": "ohwoo_pool",
-    "repoUrl": "https://github.com/OhwooProtocol/contract/tree/b5d97d9ac654bea6a78598fe979fdb7a57d49729",
-    "verifiedAt": "2026-03-17T19:58:51"
-  },
-  {
-    "address": "oho8S9Fyivr1SHdSVgfnzJ8MgruJKh5uXmzdTzXLh3t",
-    "name": "ohwoo_market",
-    "repoUrl": "https://github.com/OhwooProtocol/contract/tree/e6b080ab9464ea8b2f088299121c8141d46b1fcb",
-    "verifiedAt": "2026-03-14T10:25:04"
-  },
-  {
-    "address": "oho922CXzmZJUjJH7EErgtYr3eCCYsZCoMabeZYEPe3",
-    "name": "ohwoo_staking",
-    "repoUrl": "https://github.com/OhwooProtocol/contract/tree/e6b080ab9464ea8b2f088299121c8141d46b1fcb",
-    "verifiedAt": "2026-03-14T14:50:43"
-  },
-  {
     "address": "omnixgS8fnqHfCcTGKWj6JtKjzpJZ1Y5y9pyFkQDkYE",
     "name": "omnipair",
-    "repoUrl": "https://github.com/omnipair/omnipair-rs/tree/3e90a0bc8906975e25fb7789cdfaa5df716d053c",
-    "verifiedAt": "2026-05-31T10:44:31"
+    "repoUrl": "https://github.com/omnipair/omnipair-rs/tree/32a6d1691ed8fad156f1014b21661bdd07b6a193",
+    "verifiedAt": "2026-08-16T22:28:14"
+  },
+  {
+    "address": "onreuGhHHgVzMWSkj2oQDLDtvvGvoepBPkqyaubFcwe",
+    "name": "onreapp",
+    "repoUrl": "https://github.com/onre-finance/onre-sol/tree/c0490831f438074562ebf51e437ca5f8e027596b",
+    "verifiedAt": "2026-10-02T07:53:08"
   },
   {
     "address": "opre2VP8uvjq3YS15NRhRagsWvsY5DybitvCeLPAwbK",
@@ -1356,40 +3162,40 @@
     "verifiedAt": "2026-05-05T13:18:45"
   },
   {
-    "address": "ord1qJZ3DB52s9NoG8nuoacW85aCyNvECa5kAqcBVBu",
-    "name": "oridion",
-    "repoUrl": "https://github.com/Oridion/oridion/tree/51c3ff40645f96f0ed61e761a1c137f2548bc30a",
-    "verifiedAt": "2025-10-04T14:40:36"
-  },
-  {
     "address": "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv",
     "name": "regolith-labs/ore",
-    "repoUrl": "https://github.com/regolith-labs/ore/tree/83a3fef7455b26c726d58f2ca51879878d71e6f9",
-    "verifiedAt": "2026-06-19T21:05:04"
+    "repoUrl": "https://github.com/regolith-labs/ore/tree/48c203bd75db3cc45105ec29d8f8db719e5a2263",
+    "verifiedAt": "2026-10-02T17:52:59"
+  },
+  {
+    "address": "par1tyqusak2f2DXg9RHv78SVHNWXkJLSbtJZQSuWjV",
+    "name": "Exceed-Finance/exceed-program-library",
+    "repoUrl": "https://github.com/Exceed-Finance/exceed-program-library/tree/5e66e8b08ea59db35ac9da72116912a8eac02018",
+    "verifiedAt": "2026-10-20T20:59:45"
+  },
+  {
+    "address": "paxosVkYuJBKUQoZGAidRA47Qt4uidqG5fAt5kmr1nR",
+    "name": "paxosglobal/cross-chain-contracts",
+    "repoUrl": "https://github.com/paxosglobal/cross-chain-contracts/tree/ada04e7707846afd290407c23a2b7b9004d9a420",
+    "verifiedAt": "2025-01-23T04:40:24"
   },
   {
     "address": "pbPPQH7jyKoSLu8QYs3rSY3YkDRXEBojKbTgnUg7NDS",
     "name": "price_based_performance_package",
-    "repoUrl": "https://github.com/metaDAOproject/futarchy/tree/d9a82a8e5c8ab8d17532b305e29f95ead447126b",
-    "verifiedAt": "2026-03-22T22:38:59"
+    "repoUrl": "https://github.com/metaDAOproject/programs/tree/8e4fa021d1bb91bc8ac4e1fbc97f9ebbec168ca8",
+    "verifiedAt": "2026-03-22T22:37:01"
   },
   {
     "address": "pcWKVSdcdDUKabPz4pVfaQ2jMod1kWv3LqeQivjKXiF",
-    "name": "Ellipsis-Labs/punchcard",
+    "name": "Punchcard",
     "repoUrl": "https://github.com/Ellipsis-Labs/punchcard/tree/b7efd3ba1e1b3f385eb982c047ac1ffb7d90d5de",
-    "verifiedAt": "2026-02-19T01:03:53"
+    "verifiedAt": "2026-02-19T01:03:27"
   },
   {
     "address": "PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY",
     "name": "Ellipsis-Labs/phoenix-v1",
-    "repoUrl": "https://github.com/Ellipsis-Labs/phoenix-v1/",
+    "repoUrl": "https://github.com/Ellipsis-Labs/phoenix-v1",
     "verifiedAt": "2024-12-12T13:23:28"
-  },
-  {
-    "address": "PLDG12YsnCxRHa9CkWDnzkA9vsbEFpThXHR9zgnDTDp",
-    "name": "pledge",
-    "repoUrl": "https://github.com/timknapp12/pledge/tree/c048f107d1767f4dc8f28a439c79bb4326d80528",
-    "verifiedAt": "2026-04-29T02:59:13"
   },
   {
     "address": "pPV2pfrxnmstSb9j7kEeCLny5BGj6SNwCWGd6xbGGzz",
@@ -1410,6 +3216,12 @@
     "verifiedAt": "2025-04-15T18:07:17"
   },
   {
+    "address": "proToJQCyRGaRSmWW4sQDLUaeoQPTwoCUhbHbSU761S",
+    "name": "regolith-labs/protobook",
+    "repoUrl": "https://github.com/regolith-labs/protobook/tree/96f43705d147588c8ba2a0668f7d6adf00d35c10",
+    "verifiedAt": "2025-12-09T16:57:27"
+  },
+  {
     "address": "PSMxQbAoDWDbvd9ezQJgARyq6R9L5kJAasaLDVcZwf1",
     "name": "Ellipsis-Labs/phoenix-seat-manager-v1",
     "repoUrl": "https://github.com/Ellipsis-Labs/phoenix-seat-manager-v1",
@@ -1422,10 +3234,22 @@
     "verifiedAt": "2024-09-13T21:52:21"
   },
   {
-    "address": "pyti8TM4zRVBjmarcgAPmTNNAXYKJv7WVHrkrm6woLN",
-    "name": "integrity_pool",
-    "repoUrl": "https://github.com/pyth-network/governance/tree/6f1c536b8b19d30332c554e67da828490ad88f1f",
-    "verifiedAt": "2024-09-13T21:46:18"
+    "address": "qtr9vj7SZLPGvpJmf3rQTzTQhcekXLeEnZnNE87Mzwu",
+    "name": "wormholelabs-xyz/example-messaging-executor",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-messaging-executor/tree/55f9427455edf8aaf293c95da695c1b2ed63b69d",
+    "verifiedAt": "2026-09-16T10:44:26"
+  },
+  {
+    "address": "qtrrRdaps9XAeQK6zmyBkab8XP1qfK9Fd73eD1DLDL5",
+    "name": "wormholelabs-xyz/example-messaging-executor",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-messaging-executor/tree/55f9427455edf8aaf293c95da695c1b2ed63b69d",
+    "verifiedAt": "2026-09-16T10:46:04"
+  },
+  {
+    "address": "QvorCTciEhpzwCVUCcLcbGFp15rpwFSsdQzHkgGBGHA",
+    "name": "LayerZero-Labs/LayerZero-v2",
+    "repoUrl": "https://github.com/LayerZero-Labs/LayerZero-v2/tree/88428755be6caa71cb1d2926141d73c8989296b5",
+    "verifiedAt": "2025-06-11T06:47:57"
   },
   {
     "address": "qYFPQppWpM5Ss1TxChtpUb1uLusc5oKZP6Jit1zND4A",
@@ -1440,6 +3264,12 @@
     "verifiedAt": "2025-12-03T20:29:25"
   },
   {
+    "address": "REKTKhydBNJMvFZX6iELQ6eiTggPa18WYzwAdjQGCNH",
+    "name": "rektpage/rekt-contracts",
+    "repoUrl": "https://github.com/rektpage/rekt-contracts/tree/73779655faf641d454d34ea3bbb1e8e8bc24d79d",
+    "verifiedAt": "2026-10-17T21:01:58"
+  },
+  {
     "address": "RiPnkGhwuYN7ET3aMuGUAdomE3CFxBPUSonXsJrW4HS",
     "name": "solrip_contract",
     "repoUrl": "https://github.com/SolRIP/tracking-program/tree/e9b48708d6bf1a4e51d765da56995a69a2f8c043",
@@ -1448,14 +3278,20 @@
   {
     "address": "RmnXLft1mSEwDgMKu2okYuHkiazxntFFcZFrrcXxYg7",
     "name": "rmn_remote",
-    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip/tree/cb23ec38649f9d23aabd0350e30d3d649ebc2174",
-    "verifiedAt": "2026-03-17T20:11:51"
+    "repoUrl": "https://github.com/smartcontractkit/chainlink-ccip-solana/tree/eb216bf476c25845cd2dda0033822b1fa238e496",
+    "verifiedAt": "2026-11-20T14:53:03"
   },
   {
     "address": "rngJSm78htuZREU5F3tb3JKnYSaPx1nMHZxyvNNFmxy",
     "name": "zenx-labs/entropy-program",
     "repoUrl": "https://github.com/zenx-labs/entropy-program/tree/b57b5658382b23f8dce098261a6aaf7165827782",
     "verifiedAt": "2026-06-04T14:33:41"
+  },
+  {
+    "address": "rqPbThPVCPKgoK823z6gFbn2EcP7QmQRqn297LC1ass",
+    "name": "sam3dsol/notch-classic",
+    "repoUrl": "https://github.com/sam3dsol/notch-classic/tree/c6060df5bc5f8cead2bbc8a14dee1becc73994fd",
+    "verifiedAt": "2026-07-13T05:00:34"
   },
   {
     "address": "satiRkxEiwZ51cv8PRu8UMzuaqeaNU9jABo6oAFMsLe",
@@ -1500,6 +3336,30 @@
     "verifiedAt": "2024-09-30T13:52:04"
   },
   {
+    "address": "SEAMoEpc4YkQM8cajQnWT85NMx3AajQW5dPNJKkoDfM",
+    "name": "seam-protocol/seam-protocol",
+    "repoUrl": "https://github.com/seam-protocol/seam-protocol/tree/d7bfbc98e520ab1945269b1bb8f90d5e8eec92e0",
+    "verifiedAt": "2026-03-27T18:03:47"
+  },
+  {
+    "address": "sHC7T46CaBxEdRZjZCVX5D1o9cyomsr4oUA1bHH2MDd",
+    "name": "prize_escrow",
+    "repoUrl": "https://github.com/makedotfun/prize-escrow/tree/9394a159740604e2c66661b8d5bd7a986438f637",
+    "verifiedAt": "2026-11-11T21:37:17"
+  },
+  {
+    "address": "SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu",
+    "name": "squads_mpl",
+    "repoUrl": "https://github.com/squads-protocol/squads-mpl/tree/c95b7673d616c377a349ca424261872dfcf8b19d",
+    "verifiedAt": "2025-01-16T17:01:07"
+  },
+  {
+    "address": "SNyKyiZYU4R54SF9sYLmjCaCUsa1sC6QouNAj3x3Zzf",
+    "name": "nightcode112/pangea-solana-programs",
+    "repoUrl": "https://github.com/nightcode112/pangea-solana-programs/tree/3d75fabc8e5a2f126d7d5f3e075deab63e053f03",
+    "verifiedAt": "2026-11-03T07:23:09"
+  },
+  {
     "address": "soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz",
     "name": "solvbtc",
     "repoUrl": "https://github.com/solv-finance/SolvBTC-Solana-Contract/tree/4c8f194bb4c42faa617af820ed22e24b685feafb",
@@ -1518,10 +3378,10 @@
     "verifiedAt": "2025-11-26T16:25:12"
   },
   {
-    "address": "SquidjXLN8SX6wkLqK2miXGGciCGUrVqEtasjiZ2UWc",
-    "name": "squidgameholders/solanaoft",
-    "repoUrl": "https://github.com/squidgameholders/solanaoft/tree/85f39c02894fc96037f5bfe4625761d83e8a032f",
-    "verifiedAt": "2025-07-19T23:09:43"
+    "address": "SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2",
+    "name": "ephemeral_spl_token",
+    "repoUrl": "https://github.com/magicblock-labs/ephemeral-spl-token/tree/41476b754747f5555fbee92e0d2a57477150b912",
+    "verifiedAt": "2026-11-20T14:16:38"
   },
   {
     "address": "SRSPsMqHaSLJjPNKEoQbTeF6TSvospw2PXGkfj4VzhD",
@@ -1537,13 +3397,13 @@
   },
   {
     "address": "stakecNP3FpiExZPCgZfqRgumVzi6dNqnfrjwXyTgeH",
-    "name": "regolith-labs/ore-stake",
+    "name": "ore-stake",
     "repoUrl": "https://github.com/regolith-labs/ore-stake/tree/7628af733d9338e9560b353ef731a66efe9db3c8",
     "verifiedAt": "2026-06-19T19:38:56"
   },
   {
     "address": "storeD7bEkywTTMrje19WRoyrkEhbhrvyjVnLxWih6a",
-    "name": "regolith-labs/ore-lst",
+    "name": "ore-lst",
     "repoUrl": "https://github.com/regolith-labs/ore-lst/tree/308df3539bdc073200d4a4024093a236866c899f",
     "verifiedAt": "2026-06-19T19:53:36"
   },
@@ -1596,10 +3456,16 @@
     "verifiedAt": "2026-01-27T11:16:26"
   },
   {
-    "address": "superB6bzm82y1To5rRaMr7KmqkLNVnCUGwUBemtJV3",
-    "name": "super_txn",
-    "repoUrl": "https://github.com/onsol-labs/super-txn/tree/63f83de736705f77aa0b16177a2eac4aca6c5648",
-    "verifiedAt": "2025-05-31T13:28:16"
+    "address": "SVSPxpvHdN29nkVg9rPapPNDddN5DipNLRUFhyjFThE",
+    "name": "solana-program/single-pool",
+    "repoUrl": "https://github.com/solana-program/single-pool/tree/f7670b19d94fe9aa7133bbebb45ec1cc90112c6d",
+    "verifiedAt": "2026-11-03T19:47:38"
+  },
+  {
+    "address": "SwonkvzfFqvSuNRtL9UrtTcWYG5ZJuc6UZC4tXciHrb",
+    "name": "swonk",
+    "repoUrl": "https://github.com/Swonkswap/swonk-program/tree/92aa5f5cf521cc318c5c200a9731d642e113c7aa",
+    "verifiedAt": "2026-11-04T14:51:56"
   },
   {
     "address": "SWPammPnp7L9qFgV436u3CSPmcxU6ZQm6ttawzDTRuw",
@@ -1608,10 +3474,52 @@
     "verifiedAt": "2026-02-13T20:51:24"
   },
   {
+    "address": "sxzuA7TuRvjVbrXkJUgrYq2hfjVf3RFd8WFaSxt2rYm",
+    "name": "vesting",
+    "repoUrl": "https://github.com/1win-token/1win-token-solana-programs/tree/68c301dfb8a2d4d0522bcd5a1d471a7905055fdc",
+    "verifiedAt": "2026-10-19T13:55:49"
+  },
+  {
+    "address": "T95WDuuLJAyMtESkf9adxKxLZqP36cUxfb6TEUhLock",
+    "name": "vicky-dev000/solana-wallet-locktime",
+    "repoUrl": "https://github.com/vicky-dev000/solana-wallet-locktime/tree/7521873e3d882feee02546d5487a3c0757d86e55",
+    "verifiedAt": "2026-10-15T22:01:46"
+  },
+  {
+    "address": "TACLkU6CiCdkQN2MjoyDkVg2yAH9zkxiHDsiztQ52TP",
+    "name": "solana-foundation/token-acl",
+    "repoUrl": "https://github.com/solana-foundation/token-acl/tree/87c5f9a4182357f90955ef1d02909a3433ebbe67",
+    "verifiedAt": "2026-10-16T16:43:46"
+  },
+  {
+    "address": "tbr7Qje6qBzPwfM52csL5KFi8ps5c5vDyiVVBLYVdRf",
+    "name": "token_bridge_relayer",
+    "repoUrl": "https://github.com/wormholelabs-xyz/example-permissionless-token-bridge-executor-shim/tree/cdb6332f7a4507ecee448e392cd70abc335a203b",
+    "verifiedAt": "2025-07-08T12:16:58"
+  },
+  {
+    "address": "TGLDv9L2xHKHRi2yQJSKt5QCKpH6fZrAz4kJ4wydPhR",
+    "name": "toggld",
+    "repoUrl": "https://github.com/plungarini/toggld-program/tree/cfd9212c28f7cf02f7a77267f95def9f3ce9770e",
+    "verifiedAt": "2026-09-25T21:23:14"
+  },
+  {
+    "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "name": "solana-program/token",
+    "repoUrl": "https://github.com/solana-program/token/tree/a94dd19750dc3b2409f73e15bb74754935b2a489",
+    "verifiedAt": "2026-06-04T03:10:01"
+  },
+  {
+    "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "name": "solana-program/token-2022",
+    "repoUrl": "https://github.com/solana-program/token-2022/tree/8867f751c0f69367ba03af4f85510b5611989491",
+    "verifiedAt": "2026-10-23T15:43:22"
+  },
+  {
     "address": "TRibg8W8zmPHQqWtyAD1rEBRXEdyU13Mu6qX1Sg42tJ",
     "name": "tributary",
-    "repoUrl": "https://github.com/tributary-so/tributary/tree/516a5b3c35e16ec78eb990d8d0405d02beb53d7b",
-    "verifiedAt": "2026-06-17T07:49:13"
+    "repoUrl": "https://github.com/tributary-so/tributary/tree/b1c7fef9e4fc90c8465d5b0c147b3cf99341c807",
+    "verifiedAt": "2026-08-01T22:25:39"
   },
   {
     "address": "twAP5sArq2vDS1mZCT7f4qRLwzTfHvf5Ay5R5Q5df1m",
@@ -1620,10 +3528,46 @@
     "verifiedAt": "2024-03-26T20:32:16"
   },
   {
+    "address": "TWAP7frdvD3ia7TWc8e9SxZMmrpd2Yf3ifSPAHS8VG3",
+    "name": "openbook_twap",
+    "repoUrl": "https://github.com/metaDAOproject/openbook-twap",
+    "verifiedAt": "2023-10-29T15:47:16"
+  },
+  {
+    "address": "TWAPrdhADy2aTKN5iFZtNnkQYXERD9NvKjPFVPMSCNN",
+    "name": "openbook_twap",
+    "repoUrl": "https://github.com/metaDAOproject/openbook-twap",
+    "verifiedAt": "2023-11-07T14:26:14"
+  },
+  {
+    "address": "TXTCELhcJEVUMoMJxapBN7fsrX5rZ8Dr4dWDvkmboGY",
+    "name": "txtcel/txtcel-program",
+    "repoUrl": "https://github.com/txtcel/txtcel-program/tree/77091f905080445cee40e2a2c4f1c0f25387c798",
+    "verifiedAt": "2026-08-11T15:54:54"
+  },
+  {
+    "address": "up12bytoZBmwofqsySf2uqKQ7zpfeKiAWwfvqzJjtRt",
+    "name": "august_vault",
+    "repoUrl": "https://github.com/fractal-protocol/solana-upshift-vault-programs/tree/87c0f2d41e5b6a1f4d504548edd070d303b2c163",
+    "verifiedAt": "2026-10-14T18:00:15"
+  },
+  {
+    "address": "upQhC7mgYwmHLVaatRWoGAu394piLT9th9FiQZHnPrW",
+    "name": "fractal-protocol/solana-upshift-vault-programs",
+    "repoUrl": "https://github.com/fractal-protocol/solana-upshift-vault-programs/tree/87c0f2d41e5b6a1f4d504548edd070d303b2c163",
+    "verifiedAt": "2026-10-14T19:00:59"
+  },
+  {
     "address": "V1RALU8Rkwxb6uc6bALeNeMgdNoMZMx4L14Dojkgy2X",
     "name": "raffle_program",
     "repoUrl": "https://github.com/viralvaultgg/solana-program/tree/77b0099b51dfb1ce9207fb8b002917960111cd01",
     "verifiedAt": "2025-03-14T08:55:52"
+  },
+  {
+    "address": "vaU1tVLj8RFk7mNj1BxqgAsMKKaL8UvEUHvU3tdbZPe",
+    "name": "conditional_vault",
+    "repoUrl": "https://github.com/metaDAOproject/meta-dao",
+    "verifiedAt": "2023-11-07T21:41:58"
   },
   {
     "address": "vAuLTQjV5AZx5f3UgE75wcnkxnQowWxThn1hGjfCVwP",
@@ -1641,25 +3585,31 @@
     "address": "VestF59gEqPp83UV8JKn85zXsEn1SuLq8mdz8QxxKzY",
     "name": "shorthusk_vesting",
     "repoUrl": "https://github.com/shorthusk/shorthusk-vesting/tree/bbd14120ef31ee69db647800b8bdbf375525bcd1",
-    "verifiedAt": "2025-10-18T04:56:05"
+    "verifiedAt": "2025-10-18T04:52:42"
   },
   {
     "address": "VLTX1ishMBbcX3rdBWGssxawAo1Q2X2qxYFYqiGodVg",
     "name": "conditional_vault",
     "repoUrl": "https://github.com/metaDAOproject/programs/tree/ff0a79e331e610ed681d184ec3bb3b0a165310ad",
-    "verifiedAt": "2026-02-10T01:13:35"
+    "verifiedAt": "2026-02-10T01:06:24"
   },
   {
     "address": "vmZ1WUq8SxjBWcaeTCvgJRZbS84R61uniFsQy5YMRTJ",
     "name": "code_vm",
-    "repoUrl": "https://github.com/code-payments/code-vm/tree/ce88869f1da0d27d5347ea0aa75d0987ef8f5da8",
-    "verifiedAt": "2026-05-14T14:49:43"
+    "repoUrl": "https://github.com/code-payments/code-vm/tree/563232cc013c6e3b6739a064a46f8eaf6cb751b8",
+    "verifiedAt": "2026-07-22T17:13:32"
   },
   {
-    "address": "VRFVeF2xDSja6K4rxrjHQDornm5amU1jajpwmRiQcBL",
-    "name": "vrfcloud/vrf-solana",
-    "repoUrl": "https://github.com/vrfcloud/vrf-solana/tree/aec558fd3593e17a0faaf45a5faad0fe942fb03f",
-    "verifiedAt": "2026-05-27T06:01:54"
+    "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz",
+    "name": "solana_vrf",
+    "repoUrl": "https://github.com/magicblock-labs/solana-vrf/tree/4c6c97d150ba0740b7a8f12382654983081db0e0",
+    "verifiedAt": "2026-10-16T09:46:45"
+  },
+  {
+    "address": "vsr2nfGVNHmSY8uxoBGqq8AQbwz3JwaEaHqGbsTPXqQ",
+    "name": "Mythic-Project/voter-stake-registry",
+    "repoUrl": "https://github.com/Mythic-Project/voter-stake-registry/tree/c5f91c549d657030c35d0415b88ce2ddd0311115",
+    "verifiedAt": "2026-09-29T12:29:19"
   },
   {
     "address": "WALL8ucBuUyL46QYxwYJjidaFYhdvxUFrgvBxPshERx",
@@ -1668,16 +3618,22 @@
     "verifiedAt": "2026-03-22T22:33:23"
   },
   {
-    "address": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
-    "name": "whirlpool",
-    "repoUrl": "https://github.com/orca-so/whirlpools/tree/e5f089bc5c49b01f5c8abb43c78457ab6c440568",
-    "verifiedAt": "2026-02-04T18:49:13"
+    "address": "whCPiKnNSoKXaKtSf3potS9iZcEVnWP9PgLeTCAmFWN",
+    "name": "wormholelabs-xyz/executor-helpers",
+    "repoUrl": "https://github.com/wormholelabs-xyz/executor-helpers/tree/1279c789eea904399e249728c31b784cc7644599",
+    "verifiedAt": "2026-09-25T08:49:45"
+  },
+  {
+    "address": "wMXX1K1nca5W4pZr1piETe78gcAVVrEFi9f4g46uXko",
+    "name": "m_ext",
+    "repoUrl": "https://github.com/m0-platform/solana-m-extensions/tree/c05b13e14f0df6daa735dec614ea6061b9052f7d",
+    "verifiedAt": "2026-11-18T15:44:27"
   },
   {
     "address": "wocur7QRRMdzPZN52688gBa5iJD4mLkNWSxN5xGGRjY",
     "name": "workflow_tutorial",
-    "repoUrl": "https://github.com/Woody4618/workflow-tutorial/tree/326c758185a4670b81464a1154ca848c45d9ed30",
-    "verifiedAt": "2026-04-29T20:18:49"
+    "repoUrl": "https://github.com/Woody4618/workflow-tutorial/tree/88f139fb8c15a26fe14e7bd551c9337b36bdf566",
+    "verifiedAt": "2026-08-04T17:21:55"
   },
   {
     "address": "wsoGmxQLSvwWpuaidCApxN5kEowLe2HLQLJhCQnj4bE",
@@ -1692,10 +3648,16 @@
     "verifiedAt": "2026-04-13T05:14:46"
   },
   {
+    "address": "xoVUinQWoi4Bxre6oqEJHp9WrJaHacs74gtYtondogm",
+    "name": "ondo_gm",
+    "repoUrl": "https://github.com/ondoprotocol/global-markets-solana/tree/7e6417fb43430fa37e29f7a3e467f517e5378b35",
+    "verifiedAt": "2026-10-13T14:16:10"
+  },
+  {
     "address": "XzTT4XB8m7sLD2xi6snefSasaswsKCxx5Tifjondogm",
     "name": "ondo_gm",
-    "repoUrl": "https://github.com/ondoprotocol/global-markets-solana/tree/138bce37d7aa30e94abaef1d80b7158b6acfe487",
-    "verifiedAt": "2026-01-10T00:28:22"
+    "repoUrl": "https://github.com/ondoprotocol/global-markets-solana/tree/7e6417fb43430fa37e29f7a3e467f517e5378b35",
+    "verifiedAt": "2026-10-19T22:09:28"
   },
   {
     "address": "yoAKw22kCCCStCP5uJ9mkMa8NGjYdtnGgNDxBrv8kfe",
@@ -1710,6 +3672,12 @@
     "verifiedAt": "2026-05-20T21:17:10"
   },
   {
+    "address": "ZDLT3oh8VxZJcSTxi1LgG4GqMsiF4jFrQho6hnJj5Gy",
+    "name": "zirodelta/seeker-staking",
+    "repoUrl": "https://github.com/zirodelta/seeker-staking/tree/0452861",
+    "verifiedAt": "2026-07-02T13:59:42"
+  },
+  {
     "address": "ZKGMUfxiRCXFPnqz9zgqAnuqJy15jk7fKbR4o6FuEQM",
     "name": "HannaPrints/equium",
     "repoUrl": "https://github.com/HannaPrints/equium/tree/5a16084bd341269de526bf25a3f5fa1910672c86",
@@ -1722,9 +3690,21 @@
     "verifiedAt": "2025-12-16T18:47:58"
   },
   {
+    "address": "ZUPYzr87cgminBywohtbUxnaiFMwXNy8A5pD9cCcvVU",
+    "name": "zupy-fmartinelli/zupy-token-program",
+    "repoUrl": "https://github.com/zupy-fmartinelli/zupy-token-program/tree/17e1e140781ad63524b47f6d59815956b05347c0",
+    "verifiedAt": "2026-10-13T17:39:32"
+  },
+  {
     "address": "ZYNKctWoaYeAdN9szq1joeu6rRPf7LK72pUurkcBpBY",
     "name": "Zynklabs/zynk-protocol-solana-programs.public",
-    "repoUrl": "https://github.com/Zynklabs/zynk-protocol-solana-programs.public/tree/cc81cc7a61fd72b46ac3b4bcbb708a2d72d116f3",
-    "verifiedAt": "2026-06-03T09:28:14"
+    "repoUrl": "https://github.com/Zynklabs/zynk-protocol-solana-programs.public/tree/e966d5f24c96b3f7b3c6bdd52aff3fdedf09ad81",
+    "verifiedAt": "2026-09-19T06:46:38"
+  },
+  {
+    "address": "ZYNKopsYjG6gaGqdwz8HLAgvCAEFwCET56kRQKkjxfc",
+    "name": "Zynklabs/zynk-protocol-solana-programs.public",
+    "repoUrl": "https://github.com/Zynklabs/zynk-protocol-solana-programs.public/tree/e966d5f24c96b3f7b3c6bdd52aff3fdedf09ad81",
+    "verifiedAt": "2026-09-19T07:24:15"
   }
 ]

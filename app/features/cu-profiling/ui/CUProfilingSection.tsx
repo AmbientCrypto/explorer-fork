@@ -1,51 +1,41 @@
-import { CUProfilingCard, formatInstructionLogs } from '@entities/compute-unit';
-import { useCluster, useClusterInfo } from '@providers/cluster';
+import { BaseCUProfilingCard, toInstructionCUData, type TransactionOutcome } from '@entities/compute-unit';
+import { parseProgramLogs } from '@entities/program-logs';
+import { useTransactionInstructionNames } from '@entities/transaction-data/client';
 import { useTransactionDetails } from '@providers/transactions';
-import type { ParsedTransactionWithMeta } from '@solana/web3.js';
-import type { Cluster } from '@utils/cluster';
-import { getEpochForSlot } from '@utils/epoch-schedule';
 import type { SignatureProps } from '@utils/index';
-import { type InstructionLogs, parseProgramLogs } from '@utils/program-logs';
-import React from 'react';
+import { getTransactionInstructionError } from '@utils/program-err';
+import { useMemo } from 'react';
 
-// FIXME: missing Storybook story — needs useTransactionDetails provider + ParsedTransactionWithMeta fixture.
+// FIXME: missing Storybook story — needs useTransactionDetails provider + TransactionWithMeta fixture.
 export function CUProfilingSection({ signature }: SignatureProps) {
     const details = useTransactionDetails(signature);
-    const { cluster } = useCluster();
-    const clusterInfo = useClusterInfo();
 
     const transactionWithMeta = details?.data?.transactionWithMeta;
-    const logMessages = transactionWithMeta?.meta?.logMessages || null;
+    const logMessages = transactionWithMeta?.meta?.logMessages || undefined;
     const unitsConsumed = transactionWithMeta?.meta?.computeUnitsConsumed || undefined;
-    const slot = transactionWithMeta?.slot;
-
-    const instructionLogs: InstructionLogs[] = React.useMemo(
-        () => formatTransactionLogs(transactionWithMeta, cluster),
-        [transactionWithMeta, cluster],
+    const error = transactionWithMeta?.meta?.err;
+    const outcome = useMemo(
+        (): TransactionOutcome =>
+            error
+                ? { failedInstructionIndex: getTransactionInstructionError(error)?.index, status: 'failed' }
+                : { status: 'succeeded' },
+        [error],
     );
 
-    const instructionsForCU = React.useMemo(() => {
-        if (!transactionWithMeta || !slot || !clusterInfo) return [];
+    const logs = useMemo(() => parseProgramLogs(logMessages ?? []), [logMessages]);
 
-        const epoch = getEpochForSlot(clusterInfo.epochSchedule, BigInt(slot));
+    // Undefined names leave the card on its "Instruction #N" fallback, which is also what shows while the
+    // IDL fetch is still in flight.
+    const instructions = useTransactionInstructionNames(transactionWithMeta);
 
-        return formatInstructionLogs({
-            cluster,
-            epoch,
-            instructionLogs,
-            instructions: transactionWithMeta.transaction.message.instructions,
-        });
-    }, [transactionWithMeta, instructionLogs, cluster, slot, clusterInfo]);
+    const instructionsForCU = useMemo(
+        () => toInstructionCUData({ instructions, logs, outcome }),
+        [instructions, logs, outcome],
+    );
 
-    if (!logMessages || logMessages.length === 0) return null;
-    if (instructionsForCU.length === 0) return null;
+    if (!logMessages || logMessages.length === 0) return undefined;
 
-    return <CUProfilingCard instructions={instructionsForCU} unitsConsumed={unitsConsumed} />;
-}
+    if (instructionsForCU.length === 0) return undefined;
 
-function formatTransactionLogs(transactionWithMeta: ParsedTransactionWithMeta | null | undefined, cluster: Cluster) {
-    const logMessages = transactionWithMeta?.meta?.logMessages || null;
-    const err = transactionWithMeta?.meta?.err || undefined;
-
-    return logMessages ? parseProgramLogs(logMessages, err, cluster) : [];
+    return <BaseCUProfilingCard instructions={instructionsForCU} unitsConsumed={unitsConsumed} />;
 }

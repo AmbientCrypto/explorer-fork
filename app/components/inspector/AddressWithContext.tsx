@@ -1,7 +1,8 @@
 import { Address } from '@components/common/Address';
-import { Account, useAccountInfo, useAddressLookupTable, useFetchAccountInfo } from '@providers/accounts';
+import { cn } from '@components/shared/utils';
+import { type Account, useAccountInfo, useAddressLookupTable, useFetchAccountInfo } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
-import { PublicKey, SystemProgram } from '@solana/web3.js';
+import { type PublicKey, SystemProgram } from '@solana/web3.js';
 import { ClusterStatus } from '@utils/cluster';
 import { lamportsToSolString } from '@utils/index';
 import { addressLabel } from '@utils/tx';
@@ -30,10 +31,12 @@ export function AddressFromLookupTableWithContext({
     lookupTableKey,
     lookupTableIndex,
     hideInfo = false,
+    align = 'right',
 }: {
     lookupTableKey: PublicKey;
     lookupTableIndex: number;
     hideInfo?: boolean;
+    align?: 'left' | 'right';
 }) {
     const lookupTableInfo = useAddressLookupTable(lookupTableKey.toBase58());
     const lookupTable = lookupTableInfo && lookupTableInfo[0];
@@ -46,13 +49,12 @@ export function AddressFromLookupTableWithContext({
         );
     } else if (typeof lookupTable === 'string') {
         return <div>Invalid Lookup Table</div>;
-    } else if (lookupTableIndex >= lookupTable.state.addresses.length) {
-        return <div>Invalid Lookup Table Index</div>;
     } else {
-        const pubkey = lookupTable.state.addresses[lookupTableIndex];
+        const pubkey = lookupTable.state.addresses.at(lookupTableIndex);
+        if (!pubkey) return <div>Invalid Lookup Table Index</div>;
         return (
-            <div className="flex flex-col items-end">
-                <Address pubkey={pubkey} link alignRight />
+            <div className={cn('flex flex-col', align === 'left' ? 'items-start' : 'items-end')}>
+                <Address pubkey={pubkey} link alignRight={align === 'right'} />
                 {hideInfo ? null : <AccountInfo pubkey={pubkey} />}
             </div>
         );
@@ -63,20 +65,28 @@ export function AddressWithContext({
     pubkey,
     validator,
     hideInfo = false,
+    align = 'right',
+    badges,
+    wrapLabel,
 }: {
     pubkey: PublicKey;
     validator?: AccountValidator;
     hideInfo?: boolean;
+    align?: 'left' | 'right';
+    // Optional content rendered directly under the address, before the account-info explanation.
+    badges?: React.ReactNode;
+    wrapLabel?: boolean;
 }) {
     return (
-        <div className="flex flex-col items-end">
-            <Address pubkey={pubkey} link alignRight />
+        <div className={cn('flex flex-col', align === 'left' ? 'items-start' : 'items-start md:items-end')}>
+            <Address pubkey={pubkey} link alignRight={align === 'right'} wrapLabel={wrapLabel} />
+            {badges}
             {hideInfo ? null : <AccountInfo pubkey={pubkey} validator={validator} />}
         </div>
     );
 }
 
-function AccountInfo({ pubkey, validator }: { pubkey: PublicKey; validator?: AccountValidator }) {
+function AccountInfo({ pubkey, validator }: { pubkey: PublicKey; validator?: AccountValidator | undefined }) {
     const address = pubkey.toBase58();
     const fetchAccount = useFetchAccountInfo();
     const info = useAccountInfo(address);
@@ -109,7 +119,7 @@ function AccountInfo({ pubkey, validator }: { pubkey: PublicKey; validator?: Acc
     const ownerLabel = addressLabel(ownerAddress, cluster);
 
     return (
-        <span className="text-dk-gray-700">
+        <span className="mt-0.5 text-xs text-outer-space-300">
             {`Owned by ${ownerLabel || ownerAddress}.`}
             {` Balance is ${lamportsToSolString(account.lamports)} SOL.`}
             {account.space !== undefined && ` Size is ${new Intl.NumberFormat('en-US').format(account.space)} byte(s).`}

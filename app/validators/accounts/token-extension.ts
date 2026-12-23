@@ -1,7 +1,20 @@
+import { BigIntFromUnsignedInteger } from '@validators/number';
 import { PublicKeyFromString } from '@validators/pubkey';
-import { any, array, boolean, enums, Infer, nullable, number, string, type } from 'superstruct';
+import {
+    any,
+    array,
+    boolean,
+    define,
+    enums,
+    type Infer,
+    nullable,
+    number,
+    optional,
+    string,
+    type,
+    union,
+} from 'superstruct';
 
-export type TokenExtensionType = Infer<typeof ExtensionType>;
 const ExtensionType = enums([
     'transferFeeConfig',
     'transferFeeAmount',
@@ -27,21 +40,31 @@ const ExtensionType = enums([
     'groupMemberPointer',
     'tokenGroup',
     'tokenGroupMember',
+    'confidentialMintBurn',
     'scaledUiAmountConfig',
     'pausableAccount',
     'pausableConfig',
+    'permissionedBurnConfig',
     'unparseableExtension',
 ]);
 
+declare const unknownExtensionName: unique symbol;
+// The brand stops the union with ExtensionType from widening to string.
+type UnknownExtensionName = string & { [unknownExtensionName]: true };
+const UnknownExtensionName = define<UnknownExtensionName>('UnknownExtensionName', value => typeof value === 'string');
+
 export type TokenExtension = Infer<typeof TokenExtension>;
 export const TokenExtension = type({
-    extension: ExtensionType,
+    extension: union([ExtensionType, UnknownExtensionName]),
     state: any(),
 });
 
+// The transfer fee rows show every digit of these u64 amounts, and `Number` rounds a value above 2^53.
+export const FEE_AMOUNT_KEYS: ReadonlySet<string> = new Set(['maximumFee', 'withheldAmount']);
+
 const TransferFee = type({
     epoch: number(),
-    maximumFee: number(),
+    maximumFee: BigIntFromUnsignedInteger,
     transferFeeBasisPoints: number(),
 });
 
@@ -50,11 +73,11 @@ export const TransferFeeConfig = type({
     olderTransferFee: TransferFee,
     transferFeeConfigAuthority: nullable(PublicKeyFromString),
     withdrawWithheldAuthority: nullable(PublicKeyFromString),
-    withheldAmount: number(),
+    withheldAmount: BigIntFromUnsignedInteger,
 });
 
 export const TransferFeeAmount = type({
-    withheldAmount: number(),
+    withheldAmount: BigIntFromUnsignedInteger,
 });
 
 export const MintCloseAuthority = type({
@@ -118,6 +141,13 @@ export const ConfidentialTransferFeeAmount = type({
     withheldAmount: string(),
 });
 
+export const ConfidentialMintBurn = type({
+    confidentialSupply: string(),
+    decryptableSupply: string(),
+    pendingBurn: optional(string()),
+    supplyElgamalPubkey: string(),
+});
+
 export const MetadataPointer = type({
     authority: nullable(PublicKeyFromString),
     metadataAddress: nullable(PublicKeyFromString),
@@ -174,4 +204,8 @@ export const ScaledUiAmountConfig = type({
 export const PausableConfig = type({
     authority: nullable(PublicKeyFromString),
     paused: boolean(),
+});
+
+export const PermissionedBurnConfig = type({
+    authority: nullable(PublicKeyFromString),
 });

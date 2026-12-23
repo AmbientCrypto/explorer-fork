@@ -1,27 +1,23 @@
 import './styles/styles.css';
 
-import { ClusterModal } from '@components/ClusterModal';
-import { ClusterStatusButton } from '@components/ClusterStatusButton';
 import { Footer } from '@components/Footer';
 import { MessageBanner } from '@components/MessageBanner';
 import { Navbar } from '@components/Navbar';
 import { Toaster } from '@components/shared/ui/sonner/toaster';
+import { ClusterModal, PendingCustomUrlConsent } from '@features/cluster-switcher';
 import { ClusterProvider } from '@providers/cluster';
 import { ScrollAnchorProvider } from '@providers/scroll-anchor';
 import { EXPLORER_BASE_URL, isEnvEnabled } from '@utils/env';
 import { BotIdClient } from 'botid/client';
 import type { Viewport } from 'next';
-import { type Metadata } from 'next/types';
+import type { Metadata } from 'next/types';
 import { Suspense } from 'react';
 
 import { SearchBar } from '@/app/components/SearchBarLoader';
-import { TokenInfoBatchProvider } from '@/app/entities/token-info';
 import { CookieConsent } from '@/app/features/cookie';
 import { VisibilityProvider } from '@/app/shared/lib/visibility';
-import { PageContainer } from '@/app/shared/ui/page-container/PageContainer';
 import { rubikFont } from '@/app/styles';
-
-import { botIdProtectedRoutes } from '../proxy';
+import { botIdProtectedRoutes } from '@/config/botid-middleware.mjs';
 
 export const metadata: Metadata = {
     description: 'Inspect transactions, accounts, blocks, and more on the Solana blockchain',
@@ -40,9 +36,10 @@ export default function RootLayout({ analytics, children }: { analytics: React.R
     return (
         <html lang="en" className={`${rubikFont.variable}`}>
             <head>
-                <link rel="icon" href="/favicon.png" type="image/png" />
+                <link rel="icon" href="/favicon.ico" sizes="any" />
                 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-                <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+                <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
                 <BotIdClient
                     protect={isEnvEnabled(process.env.NEXT_PUBLIC_BOTID_ENABLED) ? botIdProtectedRoutes : []}
                 />
@@ -53,26 +50,19 @@ export default function RootLayout({ analytics, children }: { analytics: React.R
                     <ScrollAnchorProvider>
                         <ClusterProvider>
                             <VisibilityProvider>
-                                <TokenInfoBatchProvider>
-                                    <ClusterModal />
-                                    <div className="flex min-h-screen flex-col">
-                                        <div className="min-w-[292px] flex-1 pb-6">
-                                            <Navbar>
-                                                <SearchBar />
-                                            </Navbar>
-                                            <MessageBanner />
-                                            <PageContainer className="my-3 xl:hidden">
-                                                <SearchBar />
-                                            </PageContainer>
-                                            <PageContainer className="my-3 lg:hidden">
-                                                <ClusterStatusButton />
-                                            </PageContainer>
-                                            {children}
-                                        </div>
-                                        <Footer />
+                                <ClusterModal />
+                                <PendingCustomUrlConsent />
+                                <div className="flex min-h-screen flex-col">
+                                    <div className="min-w-[292px] flex-1 overflow-x-clip pb-6">
+                                        <Navbar>
+                                            <SearchBar />
+                                        </Navbar>
+                                        <MessageBanner />
+                                        {children}
                                     </div>
-                                    <Toaster position="bottom-center" toastOptions={{ duration: 5_000 }} />
-                                </TokenInfoBatchProvider>
+                                    <Footer />
+                                </div>
+                                <Toaster position="bottom-center" toastOptions={{ duration: 5_000 }} />
                             </VisibilityProvider>
                         </ClusterProvider>
                     </ScrollAnchorProvider>

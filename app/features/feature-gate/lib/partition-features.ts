@@ -1,8 +1,9 @@
 import { FEATURE_GATES, type FeatureInfoType } from '@entities/feature-gate';
+import { getOwn } from '@shared/lib/object';
 
-import { Cluster } from '@/app/utils/cluster';
+import { Cluster, type EnumerableCluster } from '@/app/utils/cluster';
 
-export type ClusterActivation = { cluster: Cluster; epoch: number };
+export type ClusterActivation = { cluster: EnumerableCluster; epoch: number };
 export type SimdEntry = { simd: string; link: string };
 
 type EnrichedBase = Omit<FeatureInfoType, 'simds' | 'simd_link'> & {
@@ -18,10 +19,10 @@ export type FeaturePartition = {
     upcoming: UpcomingFeature[];
 };
 
-const OTHER_CLUSTERS: Partial<Record<Cluster, Cluster[]>> = {
-    [Cluster.Devnet]: [Cluster.MainnetBeta, Cluster.Testnet],
-    [Cluster.MainnetBeta]: [Cluster.Devnet, Cluster.Testnet],
-    [Cluster.Testnet]: [Cluster.MainnetBeta, Cluster.Devnet],
+const OTHER_CLUSTERS: Partial<Record<Cluster, EnumerableCluster[]>> = {
+    [Cluster.Devnet]: [Cluster.Mainnet, Cluster.Testnet],
+    [Cluster.Mainnet]: [Cluster.Devnet, Cluster.Testnet],
+    [Cluster.Testnet]: [Cluster.Mainnet, Cluster.Devnet],
 };
 
 /**
@@ -29,7 +30,7 @@ const OTHER_CLUSTERS: Partial<Record<Cluster, Cluster[]>> = {
  * and "active elsewhere but not yet here". Pure — safe to call from a memo.
  */
 export function partitionFeatures(cluster: Cluster): FeaturePartition {
-    const others = OTHER_CLUSTERS[cluster] ?? [];
+    const others = getOwn(OTHER_CLUSTERS, cluster) ?? [];
     const activated: ActivatedFeature[] = [];
     const upcoming: UpcomingFeature[] = [];
 
@@ -74,7 +75,7 @@ export function partitionFeatures(cluster: Cluster): FeaturePartition {
 function activationEpochFor(feature: FeatureInfoType, cluster: Cluster): number | undefined {
     const raw = (() => {
         switch (cluster) {
-            case Cluster.MainnetBeta:
+            case Cluster.Mainnet:
                 return feature.mainnet_activation_epoch;
             case Cluster.Devnet:
                 return feature.devnet_activation_epoch;
@@ -93,7 +94,7 @@ function activationEpochFor(feature: FeatureInfoType, cluster: Cluster): number 
 function pairSimdLinks(simds: string[], links: string[]): SimdEntry[] {
     const out: SimdEntry[] = [];
     for (const [index, simd] of simds.entries()) {
-        const link = links[index];
+        const link = links.at(index);
         if (simd && link) out.push({ link, simd });
     }
     return out;

@@ -1,7 +1,3 @@
-import type { Meta, StoryObj } from '@storybook-config/types';
-import { expect, within } from 'storybook/test';
-
-import { BaseReceiptImage, IMAGE_SIZE } from '../BaseReceiptImage';
 import {
     defaultReceipt,
     receiptLargeAmountWithMemo,
@@ -12,7 +8,12 @@ import {
     receiptMultiTransfer9,
     receiptTokenTransferSimple,
     receiptWithMemo,
-} from './receipt-fixtures';
+} from '@features/receipt/__fixtures__/receipts';
+import { withOgImageFrame } from '@storybook-config/decorators';
+import type { Meta, StoryObj } from '@storybook-config/types';
+import { expect, within } from 'storybook/test';
+
+import { BaseReceiptImage } from '../BaseReceiptImage';
 
 const meta: Meta<typeof BaseReceiptImage> = {
     argTypes: {
@@ -26,13 +27,7 @@ const meta: Meta<typeof BaseReceiptImage> = {
         },
     },
     component: BaseReceiptImage,
-    decorators: [
-        Story => (
-            <div style={{ height: IMAGE_SIZE.height, width: IMAGE_SIZE.width }}>
-                <Story />
-            </div>
-        ),
-    ],
+    decorators: [withOgImageFrame],
     tags: ['autodocs', 'test'],
     title: 'Features/Receipt/BaseReceiptImage',
 };

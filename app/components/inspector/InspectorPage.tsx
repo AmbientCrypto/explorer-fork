@@ -3,49 +3,67 @@
 import { ErrorCard } from '@components/common/ErrorCard';
 import { LoadingCard } from '@components/common/LoadingCard';
 import { SolBalance } from '@components/common/SolBalance';
-import { TableCardBody } from '@components/common/TableCardBody';
-import { SimulatorCard } from '@features/instruction-simulation';
+import { InstructionIntentList } from '@entities/instruction-intent';
+import { SQUADS_V4_ADDRESS } from '@explorer/decoder-squads/program-ids';
+import {
+    isEd25519Signature,
+    LAMPORTS_PER_SIGNATURE,
+    transactionSizeLimit,
+    transactionWireSize,
+    type V1ResourceLimits,
+} from '@explorer/parsers/transaction';
+import { usePrevious } from '@mantine/hooks';
 import { useFetchAccountInfo } from '@providers/accounts';
 import { FetchStatus } from '@providers/cache';
 import { useFetchRawTransaction, useRawTransactionDetails } from '@providers/transactions/raw';
-import usePrevious from '@react-hook/previous';
-import {
-    type CompiledInnerInstruction,
-    Connection,
-    MessageV0,
-    PACKET_DATA_SIZE,
-    PublicKey,
-    VersionedMessage,
-} from '@solana/web3.js';
-import { generated, getBatchTransactionPda, PROGRAM_ADDRESS as SQUADS_V4_PROGRAM_ADDRESS } from '@sqds/multisig';
+import { getBase58Decoder, getBase58Encoder } from '@solana/kit';
+import { Connection, MessageV0, PublicKey, type VersionedMessage } from '@solana/web3.js';
+// Type-only imports are erased at build, so they don't pull `@sqds/multisig` into the bundle.
+import type { generated } from '@sqds/multisig';
 import { ClusterStatus } from '@utils/cluster';
-import bs58 from 'bs58';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
 import useSWR from 'swr';
 
 import { Badge } from '@/app/components/shared/ui/badge';
 import { Button } from '@/app/components/shared/ui/button';
+import { formatTransactionVersion, trustedInnerInstructions } from '@/app/entities/transaction-data';
+import { useSimulation } from '@/app/features/instruction-simulation/model/use-simulation';
+import { generateTokenBalanceRows, TokenBalancesCardInner } from '@/app/features/transaction';
 import { useCluster } from '@/app/providers/cluster';
 import { DownloadDropdown } from '@/app/shared/components/DownloadDropdown';
 import { toBase64 } from '@/app/shared/lib/bytes';
-import { Card, CardHeader, CardTitle } from '@/app/shared/ui/Card';
-import { PageContainer } from '@/app/shared/ui/page-container/PageContainer';
-import { BaseTable } from '@/app/shared/ui/Table';
+import { Logger } from '@/app/shared/lib/logger';
+import { useBreakpoint } from '@/app/shared/lib/use-breakpoint';
+import { type KeyValueRowInput, KeyValueRows } from '@/app/shared/ui/key-value';
+import { BaseNavigationTabs } from '@/app/shared/ui/navigation-tabs/ui/BaseNavigationTabs';
+import { OverviewCard } from '@/app/shared/ui/OverviewCard';
+import { PageHeader, PageLayout, PageSections } from '@/app/shared/ui/page-layout';
 import { useClusterPath } from '@/app/utils/url';
 
 import { AccountsCard } from './AccountsCard';
 import { AddressTableLookupsCard } from './AddressTableLookupsCard';
 import { AddressWithContext, createFeePayerValidator } from './AddressWithContext';
+import {
+    decodeInspectorMessage,
+    type InspectorData,
+    readV1ResourceLimits,
+    type SquadsProposalAccountData,
+    type TransactionData,
+} from './inspector-data';
+import { InspectorSimulationPanel } from './InspectorSimulationPanel';
 import { InstructionsSection } from './InstructionsSection';
+import { toIntentListEntries } from './intent-list-entries';
 import { MIN_MESSAGE_LENGTH, RawInput } from './RawInputCard';
 import { TransactionSignatures } from './SignaturesCard';
+import { type DecodedMessageResult, useDecodedMessage } from './use-decoded-message';
 
-const { Batch, VaultBatchTransaction, VaultTransaction, batchDiscriminator } = generated;
+const BASE58_ENCODER = getBase58Encoder();
+const BASE58_DECODER = getBase58Decoder();
 
 // Convert a Squads VaultTransactionMessage (shared by VaultTransaction and the inner
 // transactions of a Batch) into a web3.js VersionedMessage the inspector can render.
-export function vaultMessageToVersionedMessage(message: typeof VaultTransaction.prototype.message): VersionedMessage {
+export function vaultMessageToVersionedMessage(message: generated.VaultTransactionMessage): MessageV0 {
     return new MessageV0({
         addressTableLookups: message.addressTableLookups.map(x => ({
             ...x,
@@ -63,27 +81,10 @@ export function vaultMessageToVersionedMessage(message: typeof VaultTransaction.
                 message.accountKeys.length - message.numSigners - message.numWritableNonSigners,
             numRequiredSignatures: message.numSigners,
         },
-        recentBlockhash: bs58.encode(Uint8Array.from(new Array(32).fill(0))),
+        recentBlockhash: BASE58_DECODER.decode(Uint8Array.from(new Array(32).fill(0))),
         staticAccountKeys: message.accountKeys,
     });
 }
-
-export type TransactionData = {
-    rawMessage: Uint8Array;
-    message: VersionedMessage;
-    signatures?: (string | undefined)[];
-    accountBalances?: {
-        preBalances: number[];
-        postBalances: number[];
-    };
-    compiledInnerInstructions?: CompiledInnerInstruction[];
-};
-
-export type SquadsProposalAccountData = {
-    account: string;
-};
-
-export type InspectorData = TransactionData | SquadsProposalAccountData;
 
 function isSquadsProposalAccountData(data: InspectorData): data is SquadsProposalAccountData {
     return 'account' in data;
@@ -126,7 +127,7 @@ function decodeSignatures(signaturesParam: string): (string | undefined)[] {
         }
 
         try {
-            bs58.decode(signature);
+            BASE58_ENCODER.encode(signature);
             validSignatures.push(signature);
         } catch (_err) {
             throw new Error('Signature is not valid base58');
@@ -190,13 +191,7 @@ function decodeUrlParams(
             throw new Error('message buffer is too short');
         }
 
-        const message = VersionedMessage.deserialize(buffer);
-        const data = {
-            message,
-            rawMessage: buffer,
-            signatures,
-        };
-        return [data, params, refreshUrl];
+        return [decodeInspectorMessage(buffer, signatures), params, refreshUrl];
     } catch (_err) {
         params.delete('message');
         refreshUrl = true;
@@ -213,7 +208,7 @@ function SquadsProposalInspectorCard({ account, onClear }: { account: string; on
         setSelected(0);
     }, [account]);
 
-    const fetcher = React.useCallback(async (): Promise<(VersionedMessage | undefined)[]> => {
+    const fetcher = React.useCallback(async (): Promise<(MessageV0 | undefined)[]> => {
         const connection = new Connection(url);
         const pubkey = new PublicKey(account);
 
@@ -222,14 +217,17 @@ function SquadsProposalInspectorCard({ account, onClear }: { account: string; on
         if (!accountInfo) {
             throw new Error('Account not found');
         }
-        if (accountInfo.owner.toString() !== SQUADS_V4_PROGRAM_ADDRESS.toString()) {
+        if (accountInfo.owner.toBase58() !== SQUADS_V4_ADDRESS) {
             throw new Error(`Account ${account} is not a valid Squads transaction account`);
         }
+
+        const squads = await import('@sqds/multisig');
+        const { Batch, VaultBatchTransaction, VaultTransaction, batchDiscriminator } = squads.generated;
 
         // The account discriminator (first 8 bytes) distinguishes a Batch — which holds
         // many inner transactions — from a single VaultTransaction.
         const discriminator = accountInfo.data.subarray(0, 8);
-        const isBatch = batchDiscriminator.every((byte, i) => byte === discriminator[i]);
+        const isBatch = batchDiscriminator.every((byte, i) => byte === discriminator.at(i));
 
         if (isBatch) {
             const batch = await Batch.fromAccountAddress(connection, pubkey, 'confirmed');
@@ -241,7 +239,7 @@ function SquadsProposalInspectorCard({ account, onClear }: { account: string; on
             const results = await Promise.all(
                 Array.from({ length: batch.size }, async (_unused, i) => {
                     try {
-                        const [pda] = getBatchTransactionPda({
+                        const [pda] = squads.getBatchTransactionPda({
                             batchIndex,
                             multisigPda: batch.multisig,
                             transactionIndex: i + 1,
@@ -288,34 +286,32 @@ function SquadsProposalInspectorCard({ account, onClear }: { account: string; on
     }
 
     const activeIndex = Math.min(selected, messages.length - 1);
-    const message = messages[activeIndex];
+    const message = messages.at(activeIndex);
 
     return (
         <>
             {messages.length > 1 && (
-                <Card ui="dashkit" className="mb-4">
-                    <CardHeader ui="dashkit" className="flex-wrap gap-2">
-                        <CardTitle as="h3" ui="dashkit">
-                            Batch · {messages.length} transactions
-                        </CardTitle>
-                        <div className="flex flex-wrap gap-2">
-                            {messages.map((_unused, i) => (
-                                <Button
-                                    key={i}
-                                    ui="dashkit"
-                                    size="sm"
-                                    variant={i === activeIndex ? 'primary' : 'white'}
-                                    onClick={() => setSelected(i)}
-                                >
-                                    {i + 1}
-                                </Button>
-                            ))}
-                        </div>
-                    </CardHeader>
-                </Card>
+                <section className="flex flex-col gap-3">
+                    <h2 className="m-0 text-lg font-normal text-white">Batch · {messages.length} transactions</h2>
+                    <div className="flex flex-wrap gap-2">
+                        {messages.map((_unused, i) => (
+                            <Button
+                                key={i}
+                                size="sm"
+                                variant={i === activeIndex ? 'accent' : 'outline'}
+                                aria-pressed={i === activeIndex}
+                                onClick={() => setSelected(i)}
+                            >
+                                {i + 1}
+                            </Button>
+                        ))}
+                    </div>
+                </section>
             )}
             {message ? (
                 <LoadedView
+                    // A key resets card and simulation when switching between transactions in a batch.
+                    key={activeIndex}
                     transaction={{
                         message,
                         rawMessage: message.serialize(),
@@ -424,32 +420,30 @@ export function TransactionInspectorPage({
     }, [currentPathname, currentSearchParams, router]);
 
     return (
-        <PageContainer className="mt-6">
-            <div className="mb-8">
-                <div className="border-0 border-b border-solid border-dk-gray-700-dark py-6">
-                    <h2 className="mb-0">Transaction Inspector</h2>
-                </div>
-            </div>
-            {signature ? (
-                <PermalinkView
-                    signature={signature}
-                    reset={resetToInspectorPage}
-                    showTokenBalanceChanges={showTokenBalanceChanges}
-                />
-            ) : inspectorData ? (
-                isSquadsProposalAccountData(inspectorData) ? (
-                    <SquadsProposalInspectorCard account={inspectorData.account} onClear={resetParams} />
-                ) : (
-                    <LoadedView
-                        transaction={inspectorData}
-                        onClear={resetParams}
+        <PageLayout>
+            <PageHeader eyebrow="Transaction" title="Inspector" />
+            <PageSections>
+                {signature ? (
+                    <PermalinkView
+                        signature={signature}
+                        reset={resetToInspectorPage}
                         showTokenBalanceChanges={showTokenBalanceChanges}
                     />
-                )
-            ) : (
-                <RawInput value={paramString} setTransactionData={setInspectorData} />
-            )}
-        </PageContainer>
+                ) : inspectorData ? (
+                    isSquadsProposalAccountData(inspectorData) ? (
+                        <SquadsProposalInspectorCard account={inspectorData.account} onClear={resetParams} />
+                    ) : (
+                        <LoadedView
+                            transaction={inspectorData}
+                            onClear={resetParams}
+                            showTokenBalanceChanges={showTokenBalanceChanges}
+                        />
+                    )
+                ) : (
+                    <RawInput value={paramString} setTransactionData={setInspectorData} />
+                )}
+            </PageSections>
+        </PageLayout>
     );
 }
 
@@ -464,7 +458,7 @@ export function PermalinkView({
 }) {
     const details = useRawTransactionDetails(signature);
     const fetchTransaction = useFetchRawTransaction();
-    const { status } = useCluster();
+    const { cluster, status } = useCluster();
     const transaction = details?.data?.raw;
 
     // Fetch on load at 'confirmed' (matches providers/transactions/parsed.tsx) so freshly-confirmed txs resolve fast.
@@ -488,17 +482,63 @@ export function PermalinkView({
         return <ErrorCard text="Transaction was not found" retry={reset} retryText="Reset" />;
     }
 
-    const { message, signatures, meta } = transaction;
-    const tx = {
+    // The inspector decodes the message with kit, which rejects the 0x82 version byte of a v2 message.
+    if (transaction.parsedTransaction.version === 2) {
+        return <ErrorCard text="The inspector does not support v2 transactions yet" />;
+    }
+
+    const { messageBytes, meta, parsedTransaction } = transaction;
+    const tx: TransactionData = {
         accountBalances: meta,
-        compiledInnerInstructions: meta?.innerInstructions,
-        message,
-        rawMessage: message.serialize(),
-        signatures,
+        compiledInnerInstructions: trustedInnerInstructions(meta?.innerInstructions, {
+            cluster,
+            slot: transaction.slot,
+        }),
+        message: transaction.message,
+        rawMessage: messageBytes,
+        // The inspector verifies Ed25519 signatures only, so a slot of any other scheme shows as unsigned.
+        signatures: parsedTransaction.signatures.map(entry =>
+            entry && isEd25519Signature(entry) ? entry.signature : undefined,
+        ),
     };
+
     return <LoadedView transaction={tx} onClear={reset} showTokenBalanceChanges={showTokenBalanceChanges} />;
 }
 
+// Tab bar sections. `path` doubles as the anchor id on the matching section wrapper, so scroll-spy can
+// track it and clicking scrolls to it. `gated` tabs (the simulation-derived Logs / CU profiling) are
+// shown disabled until a simulation has run. `merged` tabs collapse into the single "Programs & Logs" tab
+// on the xxl two-column layout (mirrors the TX details page, which merges its Programs and Logs tabs when
+// they sit side by side). SOL Balance Changes has no tab of its own — it is merged into the Accounts table
+// as a "Change" column. The `tokens` tab (`requiresTokens`) is dropped until a simulation has produced
+// token-balance changes, mirroring the TX details page which shows its Tokens tab only when the tx touched
+// SPL tokens.
+const BASE_TABS: {
+    path: string;
+    title: string;
+    gated?: boolean;
+    merged?: boolean;
+    requiresSignatures?: boolean;
+    requiresLookups?: boolean;
+    requiresTokens?: boolean;
+}[] = [
+    { path: 'signatures', requiresSignatures: true, title: 'Signatures' },
+    { path: 'accounts', title: 'Accounts' },
+    { path: 'tokens', requiresTokens: true, title: 'Tokens' },
+    { path: 'address-lookups', requiresLookups: true, title: 'Address Lookups' },
+    { merged: true, path: 'programs', title: 'Programs' },
+    { merged: true, path: 'simulation', title: 'Simulation' },
+    { gated: true, merged: true, path: 'logs', title: 'Logs' },
+    { gated: true, merged: true, path: 'cu-profiling', title: 'CU profiling' },
+];
+
+// The loaded-transaction view, shared by the permalink, parsed raw-input and Squads modes. It is arranged
+// to MATCH THE TRANSACTION DETAILS PAGE (app/tx/[signature]/page-client.tsx): Overview (= Summary) → a
+// scroll-spy tab bar → a full-width stack (Signatures, Accounts, Address Lookups) → a full-bleed
+// two-column "Programs & Logs" row at xxl, with Instructions (Programs) on the left and the Simulation
+// control + Logs + CU profiling in the sticky right column. Simulation state is owned here (not inside a
+// section) so the tab bar can gate the simulation-derived tabs and the Account List's "Change" column and
+// the right panel react to the same run.
 function LoadedView({
     transaction,
     onClear,
@@ -506,9 +546,14 @@ function LoadedView({
 }: {
     transaction: TransactionData;
     onClear: () => void;
+    // SOL balance changes are surfaced inline in the Account List's "Change" column; token-balance changes
+    // (only available once a simulation runs) render as a separate #tokens section when this is enabled,
+    // mirroring the TX details page's Tokens card.
     showTokenBalanceChanges: boolean;
 }) {
     const { message, rawMessage, signatures, accountBalances, compiledInnerInstructions } = transaction;
+    const { isXxl } = useBreakpoint();
+    const decodedMessage = useDecodedMessage(message, compiledInnerInstructions);
 
     const fetchAccountInfo = useFetchAccountInfo();
     React.useEffect(() => {
@@ -517,112 +562,196 @@ function LoadedView({
         }
     }, [message, fetchAccountInfo]);
 
+    const simulation = useSimulation(rawMessage, accountBalances);
+    const simDone = simulation.status === 'done';
+
+    // Token-balance rows come from the simulation result, so they exist only after a successful run that
+    // touched SPL tokens. Gated behind showTokenBalanceChanges (off for the Squads/permalink callers). A
+    // run that finished with an execution error still carries token account data, but its balance changes
+    // are unreliable, so those are dropped rather than shown.
+    const tokenBalanceRows = React.useMemo(() => {
+        if (!showTokenBalanceChanges || simulation.status !== 'done' || simulation.result.error) return undefined;
+        const data = simulation.result.tokenBalanceData;
+        if (!data) return undefined;
+        return generateTokenBalanceRows(data.preTokenBalances, data.postTokenBalances, data.accountKeys);
+    }, [showTokenBalanceChanges, simulation]);
+    const hasTokens = Boolean(tokenBalanceRows?.length);
+
+    const hasSignatures = Boolean(signatures);
+    const hasLookups = message.addressTableLookups.length > 0;
+    // Build the tab list. On xxl the Programs / Simulation / Logs / CU profiling tabs sit in the
+    // side-by-side row, so they collapse into a single "Programs & Logs" tab (the `programs` anchor) and
+    // the rest are dropped — exactly how the TX page merges Programs & Logs when side by side.
+    const tabs = React.useMemo(() => {
+        const visible = BASE_TABS.filter(
+            t =>
+                !(t.requiresSignatures && !hasSignatures) &&
+                !(t.requiresLookups && !hasLookups) &&
+                !(t.requiresTokens && !hasTokens),
+        );
+        const forXxl = visible
+            .filter(t => !(t.merged && t.path !== 'programs'))
+            .map(t => (t.path === 'programs' ? { ...t, title: 'Programs & Logs' } : t));
+        return (isXxl ? forXxl : visible).map(t => ({
+            disabled: Boolean(t.gated) && !simDone,
+            path: t.path,
+            title: t.title,
+        }));
+    }, [hasSignatures, hasLookups, hasTokens, isXxl, simDone]);
+
     return (
         <>
-            <OverviewCard message={message} raw={rawMessage} onClear={onClear} />
-            <SimulatorCard
+            <InspectorOverviewCard
                 message={message}
-                showTokenBalanceChanges={showTokenBalanceChanges}
-                accountBalances={accountBalances}
+                decodedMessage={decodedMessage}
+                raw={rawMessage}
+                onClear={onClear}
             />
-            {signatures && <TransactionSignatures message={message} signatures={signatures} rawMessage={rawMessage} />}
-            <AccountsCard message={message} />
+            <BaseNavigationTabs
+                scrollSpy
+                tabs={tabs}
+                buildHref={path => `#${path}`}
+                className="gap-5"
+                disabledHint="Run the simulation to load this tab's content."
+            />
+            {signatures && (
+                <div id="signatures">
+                    <TransactionSignatures message={message} signatures={signatures} rawMessage={rawMessage} />
+                </div>
+            )}
+            {/* Account List with the SOL Balance Changes merged in as a "Change" column; the per-row
+                    Simulate affordance drives the same simulation the panel below uses. */}
+            <div id="accounts">
+                <AccountsCard message={message} simulation={simulation} />
+            </div>
+            {/* Token balance changes from the simulation. TokenBalancesCardInner brings its own
+                    `#tokens` section anchor; it renders only once a run has produced token rows (matching
+                    the gated Tokens tab above). */}
+            {tokenBalanceRows && tokenBalanceRows.length > 0 && <TokenBalancesCardInner rows={tokenBalanceRows} />}
             <AddressTableLookupsCard message={message} />
-            <InstructionsSection message={message} compiledInnerInstructions={compiledInnerInstructions} />
+            {/* Programs & Logs — the two-column row copied from the TX details page. At xxl it goes
+                    full-bleed to the viewport: Instructions (Programs) on the left, and the Simulation
+                    control + Logs + CU profiling in the sticky right column. */}
+            <div className="flex flex-col space-y-9 pb-10 xxl:relative xxl:left-1/2 xxl:w-screen xxl:-translate-x-1/2 xxl:flex-row xxl:items-start xxl:gap-6 xxl:space-y-0 xxl:px-6">
+                <div id="programs" className="xxl:min-w-0 xxl:flex-[1_1_0%] xxl:overflow-hidden">
+                    <InstructionsSection decodedMessage={decodedMessage} />
+                </div>
+                <div className="scrollbar-hide xxl:sticky xxl:top-[70px] xxl:max-h-[calc(100vh-90px)] xxl:min-w-0 xxl:flex-[1_1_0%] xxl:overflow-y-auto xxl:rounded-b-lg">
+                    <InspectorSimulationPanel simulation={simulation} />
+                </div>
+            </div>
         </>
     );
 }
 
-const DEFAULT_FEES = {
-    lamportsPerSignature: 5000,
-};
-
-function OverviewCard({
+function InspectorOverviewCard({
     message,
+    decodedMessage,
     raw,
     onClear,
     signature,
 }: {
     message: VersionedMessage;
+    decodedMessage: DecodedMessageResult;
     raw: Uint8Array;
     onClear: () => void;
     signature?: string;
 }) {
-    const fee = message.header.numRequiredSignatures * DEFAULT_FEES.lamportsPerSignature;
+    const fee = message.header.numRequiredSignatures * Number(LAMPORTS_PER_SIGNATURE);
     const feePayerValidator = createFeePayerValidator(fee);
 
-    const size = React.useMemo(() => {
-        const sigBytes = 1 + 64 * message.header.numRequiredSignatures;
-        return sigBytes + raw.length;
-    }, [message, raw]);
+    const size = React.useMemo(() => transactionWireSize(raw), [raw]);
+    const sizeLimit = transactionSizeLimit(raw);
+    const v1ResourceLimits = useV1ResourceLimits(raw);
+
+    const intentEntries = React.useMemo(() => toIntentListEntries(message, decodedMessage), [message, decodedMessage]);
+
+    const rows: KeyValueRowInput[] = [
+        {
+            label: 'Serialized Size / Limit',
+            value: (
+                <span className={size > sizeLimit ? 'text-dk-warning-on-dark' : undefined}>
+                    {size} / {sizeLimit} bytes
+                </span>
+            ),
+        },
+        { label: 'Fees', value: <SolBalance lamports={fee} /> },
+        {
+            label: 'Transaction Version',
+            value: formatTransactionVersion(message.version),
+            valueClassName: 'uppercase',
+        },
+        ...(v1ResourceLimits
+            ? [
+                  {
+                      label: 'Compute unit limit',
+                      value: v1ResourceLimits.computeUnitLimit.toLocaleString('en-US'),
+                  },
+                  {
+                      label: 'Priority fee (total)',
+                      value: <SolBalance lamports={v1ResourceLimits.priorityFeeLamports} />,
+                  },
+                  {
+                      label: 'Loaded accounts data size limit',
+                      value: v1ResourceLimits.loadedAccountsDataSizeLimitBytes.toLocaleString('en-US'),
+                  },
+                  {
+                      label: 'Heap size',
+                      value: v1ResourceLimits.heapSizeBytes.toLocaleString('en-US'),
+                  },
+              ]
+            : []),
+        {
+            label: 'Fee payer',
+            value:
+                message.staticAccountKeys[0] === undefined ? (
+                    'No Fee Payer'
+                ) : (
+                    <AddressWithContext
+                        pubkey={message.staticAccountKeys[0]}
+                        validator={feePayerValidator}
+                        align="left"
+                        hideInfo
+                        badges={
+                            <span className="mt-1 flex flex-wrap gap-1.5">
+                                <Badge ui="dashkit" variant="info">
+                                    Signer
+                                </Badge>
+                                <Badge ui="dashkit" variant="destructive">
+                                    Writable
+                                </Badge>
+                            </span>
+                        }
+                    />
+                ),
+        },
+    ];
 
     return (
-        <>
-            <Card ui="dashkit">
-                <CardHeader ui="dashkit" className="gap-2">
-                    <CardTitle as="h3" ui="dashkit">
-                        Transaction Overview
-                    </CardTitle>
-                    <Button ui="dashkit" variant="white" size="sm" className="flex" onClick={onClear}>
+        <OverviewCard
+            id="summary"
+            title="Overview"
+            actions={
+                <div className="flex shrink-0 items-center gap-1">
+                    <Button variant="outline" size="sm" onClick={onClear}>
                         Clear
                     </Button>
                     <DownloadDropdown filename={signature || 'signature'} data={raw} />
-                </CardHeader>
-                <TableCardBody>
-                    <BaseTable.Row>
-                        <BaseTable.Cell>Serialized Size</BaseTable.Cell>
-                        <BaseTable.Cell className="text-right">
-                            <div className="flex flex-col items-end">
-                                {size} bytes
-                                <span
-                                    className={
-                                        size <= PACKET_DATA_SIZE ? 'text-dk-gray-700' : 'text-dk-warning-on-dark'
-                                    }
-                                >
-                                    Max transaction size is {PACKET_DATA_SIZE} bytes
-                                </span>
-                            </div>
-                        </BaseTable.Cell>
-                    </BaseTable.Row>
-                    <BaseTable.Row>
-                        <BaseTable.Cell>Fees</BaseTable.Cell>
-                        <BaseTable.Cell className="text-right">
-                            <div className="flex flex-col items-end">
-                                <SolBalance lamports={fee} />
-                                <span className="text-dk-gray-700">
-                                    {`Each signature costs ${DEFAULT_FEES.lamportsPerSignature} lamports`}
-                                </span>
-                            </div>
-                        </BaseTable.Cell>
-                    </BaseTable.Row>
-
-                    <BaseTable.Row>
-                        <BaseTable.Cell>
-                            <div className="flex flex-col items-start">
-                                Fee payer
-                                <span className="mt-[3px]">
-                                    <Badge ui="dashkit" variant="info" className="mr-1.5">
-                                        Signer
-                                    </Badge>
-                                    <Badge ui="dashkit" variant="destructive" className="mr-1.5">
-                                        Writable
-                                    </Badge>
-                                </span>
-                            </div>
-                        </BaseTable.Cell>
-                        <BaseTable.Cell className="text-right">
-                            {message.staticAccountKeys.length === 0 ? (
-                                'No Fee Payer'
-                            ) : (
-                                <AddressWithContext
-                                    pubkey={message.staticAccountKeys[0]}
-                                    validator={feePayerValidator}
-                                />
-                            )}
-                        </BaseTable.Cell>
-                    </BaseTable.Row>
-                </TableCardBody>
-            </Card>
-        </>
+                </div>
+            }
+        >
+            <KeyValueRows rows={rows} />
+            <InstructionIntentList entries={intentEntries} />
+        </OverviewCard>
     );
+}
+
+function useV1ResourceLimits(messageBytes: Uint8Array): V1ResourceLimits | undefined {
+    const v1LimitsRead = React.useMemo(() => readV1ResourceLimits(messageBytes), [messageBytes]);
+    React.useEffect(() => {
+        if ('cause' in v1LimitsRead) {
+            Logger.warn('[inspector] Failed to read v1 resource limits', { cause: v1LimitsRead.cause });
+        }
+    }, [v1LimitsRead]);
+    return 'limits' in v1LimitsRead ? v1LimitsRead.limits : undefined;
 }

@@ -1,5 +1,5 @@
 import type { SimulatedTransactionResponse } from '@solana/web3.js';
-import type { InstructionLogs } from '@utils/program-logs';
+import type { ProgramError } from '@utils/program-err';
 
 // Options controlling how an instruction is executed.
 export type ExecutionOptions = {
@@ -7,11 +7,9 @@ export type ExecutionOptions = {
     simulate: boolean;
 };
 
-// Program logs carried on a result, in both forms: raw RPC lines and parsed rows.
-// Parsed at result construction so the render layer only renders, never parses.
 export type ResultLogs = {
+    error: ProgramError | undefined;
     raw: string[];
-    parsed: InstructionLogs[];
 };
 
 // Instruction Execution

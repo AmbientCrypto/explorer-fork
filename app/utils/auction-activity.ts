@@ -8,8 +8,8 @@ const ERROR_PREVIEW_LENGTH = 120;
 
 export type AuctionActivitySummary = {
     failedSampled: number;
-    latestBlockTime?: number;
-    oldestBlockTime?: number;
+    latestBlockTime?: number | undefined;
+    oldestBlockTime?: number | undefined;
     sampleCapped: boolean;
     sampleWindowLabel: string;
     sampled: number;

@@ -1,22 +1,37 @@
 import { ErrorCard } from '@components/common/ErrorCard';
-import { TableCardBody } from '@components/common/TableCardBody';
-import { UpgradeableLoaderAccountData } from '@providers/accounts';
+import type { UpgradeableLoaderAccountData } from '@providers/accounts';
 import { PublicKey } from '@solana/web3.js';
 import Link from 'next/link';
-import { ExternalLink } from 'react-feather';
+import type { ReactNode } from 'react';
+import { ExternalLink, Info } from 'react-feather';
 
 import { Badge } from '@/app/components/shared/ui/badge';
-import { Alert } from '@/app/shared/ui/Alert';
-import { Card, CardBody, CardHeader, CardTitle } from '@/app/shared/ui/Card';
-import { BaseTable } from '@/app/shared/ui/Table';
-import { OsecRegistryInfo, useVerifiedProgram, VerificationStatus } from '@/app/utils/verified-builds';
+import { getSafeExternalHref } from '@/app/shared/lib/url';
+import { Alert } from '@/app/shared/ui/Alert/Alert';
+import { CardBody } from '@/app/shared/ui/Card';
+import { CopyableCode } from '@/app/shared/ui/CopyableCode';
+import { ExternalLinkValue, KeyValue, TextValue } from '@/app/shared/ui/key-value';
+import { OverviewCard } from '@/app/shared/ui/OverviewCard';
+import { OSEC_URL, type OsecRegistryInfo, useVerifiedProgram, VerificationStatus } from '@/app/utils/verified-builds';
+import { VERIFIED_BUILDS_GUIDE_URL } from '@/app/utils/verified-builds-url';
 
 import { Address } from '../common/Address';
-import { Copyable } from '../common/Copyable';
 import { LoadingCard } from '../common/LoadingCard';
+import { BufferBuildCard } from './BufferBuildCard';
 
 export function VerifiedBuildCard({ data, pubkey }: { data: UpgradeableLoaderAccountData; pubkey: PublicKey }) {
-    // suspense:false -- the chain mixes with a non-suspense SWR (useProgramIdls via useAnchorProgram); the mixed path triggers hook-order warnings under HMR.
+    // A program buffer stages a binary that is not yet deployed, so it has no program id to look up
+    // in the OSEC registry. Resolve its buffer hash to the source build(s) that produced it instead.
+    // Each branch renders a distinct component, so neither calls a hook conditionally.
+    if (data.parsed.type === 'buffer') {
+        return <BufferBuildCard buffer={data.parsed.info} pubkey={pubkey} />;
+    }
+
+    return <DeployedProgramVerifiedBuildCard data={data} pubkey={pubkey} />;
+}
+
+function DeployedProgramVerifiedBuildCard({ data, pubkey }: { data: UpgradeableLoaderAccountData; pubkey: PublicKey }) {
+    // suspense:false -- the chain mixes with a non-suspense SWR (useProgramIdls); the mixed path triggers hook-order warnings under HMR.
     const { data: registryInfo, isLoading } = useVerifiedProgram({
         options: { suspense: false },
         programAuthority: data.programData?.authority ? new PublicKey(data.programData.authority) : null,
@@ -46,10 +61,10 @@ export function BaseVerifiedBuildCard({
 
     if (!registryInfo) {
         return (
-            <Card ui="dashkit">
+            <OverviewCard title="Verified Build">
                 <CardBody ui="dashkit" className="text-center">
                     Verified build information not yet uploaded by the program authority. For more information, see the{' '}
-                    <Link href="https://solana.com/developers/guides/advanced/verified-builds" target="_blank">
+                    <Link href={VERIFIED_BUILDS_GUIDE_URL} target="_blank">
                         Verified Build Guide
                     </Link>
                     .<br />
@@ -57,52 +72,54 @@ export function BaseVerifiedBuildCard({
                     Note: Some programs were verified using older, deprecated versions of the API and may not include
                     on-chain verification details.
                 </CardBody>
-            </Card>
+            </OverviewCard>
         );
     }
 
     // Define the message based on the verification status
-    let verificationMessage;
+    let verificationMessage: ReactNode;
     if (
         registryInfo.verification_status === VerificationStatus.Verified ||
         registryInfo.verification_status === VerificationStatus.PdaUploaded
     ) {
-        verificationMessage = 'Information provided by osec.io';
+        verificationMessage = (
+            <>
+                Information provided by{' '}
+                <a href={OSEC_URL} target="_blank" rel="noopener noreferrer">
+                    osec.io
+                </a>
+            </>
+        );
     } else if (registryInfo.verification_status === VerificationStatus.NotVerified) {
         verificationMessage = 'No verified build found';
     }
 
     return (
-        <Card ui="dashkit">
-            <CardHeader ui="dashkit">
-                <CardTitle as="h3" ui="dashkit" className="flex items-center">
-                    Verified Build
-                </CardTitle>
-                <small>{verificationMessage}</small>
-            </CardHeader>
-            <Alert className="mb-1.5 mt-1.5">
-                A verified build badge indicates that this program was built from source code that is publicly
-                available, but does not imply that this program has been audited. For more details, refer to the{' '}
-                <a
-                    href="https://solana.com/developers/guides/advanced/verified-builds"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Verified Builds Guide <ExternalLink className="ml-[3px] align-text-top" size={13} />
-                </a>
-                .
-            </Alert>
-            <TableCardBody>
-                {ROWS.filter(x => x.key in registryInfo).map((x, idx) => {
-                    return (
-                        <BaseTable.Row key={idx}>
-                            <BaseTable.Cell className="w-full">{x.display}</BaseTable.Cell>
-                            <RenderEntry value={registryInfo[x.key]} type={x.type} />
-                        </BaseTable.Row>
-                    );
-                })}
-            </TableCardBody>
-        </Card>
+        <>
+            <OverviewCard
+                title="Verified Build"
+                note={
+                    <Alert variant="info" appearance="outlined" icon={<Info size={16} />} className="!mb-0">
+                        A verified build badge indicates that this program was built from source code that is publicly
+                        available, but does not imply that this program has been audited. For more details, refer to the{' '}
+                        <a href={VERIFIED_BUILDS_GUIDE_URL} target="_blank" rel="noopener noreferrer">
+                            Verified Builds Guide
+                            <ExternalLink className="relative -top-0.5 ml-1.5" size={13} />
+                        </a>
+                        .
+                    </Alert>
+                }
+            >
+                {ROWS.filter(x => x.key in registryInfo).map(x => (
+                    <KeyValue key={x.key} label={x.display}>
+                        <RenderEntry value={registryInfo[x.key]} type={x.type} mono={x.mono ?? true} />
+                    </KeyValue>
+                ))}
+            </OverviewCard>
+            {verificationMessage && (
+                <div className="mb-10 mt-3 px-1 text-sm text-outer-space-300">{verificationMessage}</div>
+            )}
+        </>
     );
 }
 
@@ -119,6 +136,8 @@ type TableRow = {
     display: string;
     key: keyof OsecRegistryInfo;
     type: DisplayType;
+    /** Render the value in the normal body font instead of monospace. */
+    mono?: boolean;
 };
 
 const ROWS: TableRow[] = [
@@ -130,6 +149,7 @@ const ROWS: TableRow[] = [
     {
         display: 'Message',
         key: 'message',
+        mono: false,
         type: DisplayType.String,
     },
     {
@@ -150,6 +170,7 @@ const ROWS: TableRow[] = [
     {
         display: 'Last Verified At',
         key: 'last_verified_at',
+        mono: false,
         type: DisplayType.Date,
     },
     {
@@ -160,97 +181,64 @@ const ROWS: TableRow[] = [
     {
         display: 'Repository URL',
         key: 'onchain_repo_url',
+        mono: false,
         type: DisplayType.URL,
     },
 ];
 
-function RenderEntry({ value, type }: { value: OsecRegistryInfo[keyof OsecRegistryInfo]; type: DisplayType }) {
+function RenderEntry({
+    value,
+    type,
+    mono,
+}: {
+    value: OsecRegistryInfo[keyof OsecRegistryInfo];
+    type: DisplayType;
+    mono: boolean;
+}) {
     switch (type) {
         case DisplayType.Boolean:
             return (
-                <BaseTable.Cell className="text-right font-mono">
-                    <Badge ui="dashkit" variant={value ? 'success' : 'warning'}>
-                        {String(value)}
-                    </Badge>
-                </BaseTable.Cell>
+                <Badge ui="dashkit" variant={value ? 'success' : 'warning'}>
+                    {String(value)}
+                </Badge>
             );
         case DisplayType.String:
             if (Object.values(VerificationStatus).includes(value as VerificationStatus)) {
                 const isVerified = value === VerificationStatus.Verified;
                 return (
-                    <BaseTable.Cell className="text-right font-mono">
-                        <Badge ui="dashkit" variant={isVerified ? 'success' : 'warning'}>
-                            {isVerified ? 'true' : 'false'}
-                        </Badge>
-                    </BaseTable.Cell>
+                    <Badge ui="dashkit" variant={isVerified ? 'success' : 'warning'}>
+                        {isVerified ? 'true' : 'false'}
+                    </Badge>
                 );
             }
             return (
-                <BaseTable.Cell className="text-right font-mono" style={{ whiteSpace: 'pre' }}>
+                <TextValue mono={mono} preserveWhitespace>
                     {value && (value as string).length > 1 ? value : '-'}
-                </BaseTable.Cell>
+                </TextValue>
             );
         case DisplayType.LongString:
-            return (
-                <BaseTable.Cell className="text-right">
-                    {value && (value as string).length > 1 ? (
-                        <div className="flex items-center justify-end">
-                            <Copyable text={value as string}>
-                                <span />
-                            </Copyable>
-                            <pre
-                                className="mb-0 text-left font-mono"
-                                style={{ overflowWrap: 'break-word', whiteSpace: 'pre-wrap' }}
-                            >
-                                {value}
-                            </pre>
-                        </div>
-                    ) : (
-                        '-'
-                    )}
-                </BaseTable.Cell>
+            return value && (value as string).length > 1 ? (
+                <CopyableCode value={value as string} />
+            ) : (
+                <TextValue mono={mono}>-</TextValue>
             );
         case DisplayType.URL:
-            if (isValidLink(value as string)) {
-                return (
-                    <BaseTable.Cell className="text-right">
-                        <span className="whitespace-nowrap font-mono">
-                            <a rel="noopener noreferrer" target="_blank" href={value as string}>
-                                {value}
-                                <ExternalLink className="ml-1.5 align-text-top" size={13} />
-                            </a>
-                        </span>
-                    </BaseTable.Cell>
-                );
-            }
-            return (
-                <BaseTable.Cell className="text-right font-mono">
+            return getSafeExternalHref(value as string) ? (
+                <ExternalLinkValue url={value as string} mono={mono} />
+            ) : (
+                <TextValue mono={mono}>
                     {value && (value as string).length > 1 ? (value as string).trim() : '-'}
-                </BaseTable.Cell>
+                </TextValue>
             );
         case DisplayType.Date:
             return (
-                <BaseTable.Cell className="text-right font-mono">
+                <TextValue mono={mono}>
                     {value && (value as string).length > 1 ? new Date(value as string).toUTCString() : '-'}
-                </BaseTable.Cell>
+                </TextValue>
             );
         case DisplayType.PublicKey:
-            return (
-                <BaseTable.Cell className="text-right font-mono">
-                    <Address pubkey={new PublicKey(value as string)} link alignRight />
-                </BaseTable.Cell>
-            );
+            return <Address pubkey={new PublicKey(value as string)} link />;
         default:
-            break;
-    }
-    return <></>;
-}
-
-function isValidLink(value: string) {
-    try {
-        const url = new URL(value);
-        return ['http:', 'https:'].includes(url.protocol);
-    } catch (_err) {
-        return false;
+            return null;
     }
 }

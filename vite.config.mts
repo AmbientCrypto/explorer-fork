@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
+import { reporters } from '@explorer/configs/vitest';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
@@ -12,20 +13,8 @@ const specWorkspace = (name = 'specs') => ({
     environment: 'jsdom',
     globals: true,
     name,
-    server: {
-        deps: {
-            inline: [
-                '@noble',
-                'change-case',
-                '@react-hook/previous',
-                '@solana/kit',
-                '@solana/rpc',
-                '@solana/rpc-spec',
-                '@solana/event-target-impl',
-                '@solana/addresses',
-            ],
-        },
-    },
+    // Every spec file gets a fresh worker, and a worker thread starts faster than a child process.
+    pool: 'threads' as const,
     setupFiles: ['./test-setup.ts'],
     testTimeout: 10000,
 });
@@ -56,20 +45,37 @@ export default defineConfig({
             '@utils': path.resolve(__dirname, './app/utils'),
             '@storybook-config': path.resolve(__dirname, './.storybook'),
             '@validators': path.resolve(__dirname, './app/validators'),
+
+            // `server-only` throws under the `default` condition set below; only Next's RSC build
+            // resolves it to a no-op, so specs importing a `server.ts` barrel need the stub.
+            'server-only': path.resolve(__dirname, './empty.ts'),
         },
         conditions: ['browser', 'default'],
     },
     test: {
-        exclude: ['**/node_modules/**', '.claude/**', '.worktrees/**'],
+        // packages/** self-test via `pnpm test:packages` (own configs/environments) — the root sweep
+        // would double-run them under the app's jsdom env.
+        exclude: ['**/node_modules/**', '.claude/**', '.worktrees/**', 'packages/**'],
         projects: [
             {
                 extends: true,
+                // No `typecheck`: the only *.test-d.ts files live in packages/, which self-typecheck, so
+                // enabling it here collected nothing and still reported "Type Errors no errors". `pnpm check` owns tsc.
                 test: {
-                    name: 'specs',
+                    name: 'specs-dom',
+                    include: ['**/*.{test,spec}.tsx'],
                     setupFiles: ['./test-setup.specs.ts'],
-                    typecheck: {
-                        enabled: true,
-                    },
+                },
+            },
+            {
+                extends: true,
+                // A jsdom window is the largest fixed cost of a spec file, so a `.ts` spec runs in node
+                // unless it declares `// @vitest-environment jsdom`.
+                test: {
+                    name: 'specs-node',
+                    environment: 'node',
+                    include: ['**/*.{test,spec}.?(c|m)[jt]s'],
+                    setupFiles: ['./test-setup.specs.ts'],
                 },
             },
             {
@@ -82,6 +88,8 @@ export default defineConfig({
                         // Optimize both the renderer and its react-18 runtime up front; lazy mid-run discovery re-runs Vite's optimizer and 504s in-flight dynamic imports.
                         '@storybook/nextjs-vite',
                         'react-dom/client',
+                        // Every instruction-card story imports it via instruction-intent, so lazy discovery reloads mid-run.
+                        '@codama/dynamic-instructions',
                         // Not hoisted to root; reach it via its parent workspace pkg so Vite can resolve and pre-bundle this CJS dep.
                         '@explorer/decoder-serum > @project-serum/serum',
                     ],
@@ -120,7 +128,8 @@ export default defineConfig({
                         provider: playwright(),
                         connectTimeout: 30000,
                     },
-                    setupFiles: ['./test-setup.ts', './.storybook/vitest.setup.ts'],
+                    // addon-vitest applies the preview annotations, so the project needs no Storybook setup file.
+                    setupFiles: ['./test-setup.ts'],
                     testTimeout: 15000,
                     hookTimeout: 30000,
                     retry: 1,
@@ -145,6 +154,7 @@ export default defineConfig({
                 'app/**/*.d.ts',
             ],
         },
+        reporters,
         ...specWorkspace(),
     },
 });

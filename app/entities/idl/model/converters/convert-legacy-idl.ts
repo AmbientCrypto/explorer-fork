@@ -22,6 +22,7 @@ import type {
 import { sha256 } from '@noble/hashes/sha256';
 import { snakeCase } from 'change-case';
 
+import { isCodamaRoot } from '../../lib/utils';
 import { isLeafTupleU8String, parseAnchorType_U8_PathTuple } from './type-handlers/leaf-tuple-type-handler';
 import { parseHomogeneousTuple } from './type-handlers/tuple-type-handlers';
 
@@ -275,7 +276,7 @@ function convertInstruction(instruction: LegacyIdlInstruction): IdlInstruction {
         args: instruction.args.map(convertField),
         discriminator: getDisc('global', name),
         name,
-        returns: instruction.returns ? convertType(instruction.returns) : undefined,
+        ...(instruction.returns ? { returns: convertType(instruction.returns) } : {}),
     };
 }
 
@@ -327,7 +328,7 @@ function convertField(field: LegacyIdlField): IdlField {
 
 function convertEnumVariant(variant: LegacyIdlEnumVariant): IdlEnumVariant {
     return {
-        fields: variant.fields ? convertEnumFields(variant.fields) : undefined,
+        ...(variant.fields ? { fields: convertEnumFields(variant.fields) } : {}),
         name: variant.name,
     };
 }
@@ -350,7 +351,7 @@ function convertEvent(event: LegacyIdlEvent): IdlEvent {
 function convertErrorCode(error: LegacyIdlErrorCode): IdlErrorCode {
     return {
         code: error.code,
-        msg: error.msg,
+        ...(error.msg !== undefined ? { msg: error.msg } : {}),
         name: error.name,
     };
 }
@@ -371,7 +372,7 @@ function convertInstructionAccount(account: LegacyIdlAccountItem): IdlInstructio
             docs: account.docs || [],
             name: snakeCase(account.name),
             optional: account.isOptional || false,
-            pda: account.pda ? convertPda(account.pda) : undefined,
+            ...(account.pda ? { pda: convertPda(account.pda) } : {}),
             relations: account.relations || [],
             signer: account.isSigner || false,
             writable: account.isMut || false,
@@ -488,7 +489,7 @@ function convertDefinedTypeArg(arg: LegacyIdlDefinedTypeArg): any {
 export type IdlSpec = '0.1.0' | 'legacy' | 'codama';
 
 export function getIdlSpecType(idl: any): IdlSpec {
-    if (idl?.standard === 'codama') return 'codama';
+    if (isCodamaRoot(idl)) return 'codama';
     return idl?.metadata?.spec ?? 'legacy';
 }
 
@@ -508,6 +509,6 @@ export function formatIdl(idl: any, programAddress?: string): Idl {
 export { convertLegacyIdl };
 export type { LegacyIdlType, TupleType };
 
-/// export part of the internal implementation to preserve existing functonality to display the IDL
+/// export part of the internal implementation to preserve existing functionality to display the IDL
 export const internalConvertDefinedTypeArg = convertDefinedTypeArg;
 export const privateConvertType = convertType;
