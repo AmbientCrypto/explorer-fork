@@ -15,6 +15,7 @@ import {
     usePerformanceInfo,
     useStatsProvider,
 } from '@providers/stats/solanaClusterStats';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { ClusterStatus } from '@utils/cluster';
@@ -95,7 +96,8 @@ function HomeStatsCards() {
 
 function SupplyCard() {
     const supplyState = useSupply();
-    const supplyTitle = formatNativeUnitLabel('Circulating Supply');
+    const nativeSymbol = useNativeTokenSymbol();
+    const supplyTitle = formatNativeUnitLabel('Circulating Supply', nativeSymbol);
 
     if (supplyState.kind === 'loading') {
         return (

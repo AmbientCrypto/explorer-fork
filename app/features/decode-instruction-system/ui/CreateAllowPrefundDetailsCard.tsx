@@ -1,12 +1,11 @@
 import { address, bytes, defineInstructionCard, sol } from '@entities/instruction-card';
 import type { CreateAccountAllowPrefundInfo } from '@explorer/parsers/programs/system';
-import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 export const CreateAllowPrefundDetailsCard = defineInstructionCard<CreateAccountAllowPrefundInfo>({
     fields: info => [
         info.source && address('From Address', info.source),
         address('New Address', info.newAccount),
-        info.lamports !== undefined && sol(formatNativeUnitLabel('Transfer Amount'), info.lamports),
+        info.lamports !== undefined && sol('Transfer Amount', info.lamports),
         bytes('Allocated Data Size', info.space),
         address('Assigned Program Id', info.owner),
     ],

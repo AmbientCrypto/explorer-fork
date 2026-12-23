@@ -4,6 +4,7 @@ import { SolBalance } from '@components/common/SolBalance';
 import { useRefreshAccount } from '@entities/account';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { AddressLookupTableAccount } from '@solana/web3.js';
 import {
@@ -38,11 +39,12 @@ export function AddressLookupTableAccountSection(
         state: lookupTableState,
     });
     const refresh = useRefreshAccount();
+    const nativeSymbol = useNativeTokenSymbol();
 
     const rows: KeyValueRow[] = [
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
         {
-            label: formatNativeUnitLabel('Balance'),
+            label: formatNativeUnitLabel('Balance', nativeSymbol),
             value: <SolBalance lamports={account.lamports} />,
             valueClassName: 'uppercase',
         },

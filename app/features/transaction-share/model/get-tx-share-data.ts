@@ -5,7 +5,7 @@ import {
     type InstructionSummary,
     type TransactionWithMeta,
 } from '@entities/transaction-data';
-import { BRAND } from '@shared/lib/brand';
+import { getNativeTokenSymbol } from '@shared/lib/brand';
 import { isTimeoutError } from '@shared/lib/http-utils';
 import type { ServerCluster } from '@utils/cluster';
 import { displayTimestampUtc, unixTimestampToMs } from '@utils/date';
@@ -69,7 +69,7 @@ export async function getTxShareData(signature: string, cluster: ServerCluster):
         const names = await getIdlNames({ cluster: cluster, programIds: idlProgramIds(summaries) });
         const instructions = applyNameSourcesToSummaries({ cluster, idlNames: names, summaries });
 
-        return { data: toShareData(signature, tx, instructions), kind: 'ok' };
+        return { data: toShareData(signature, tx, instructions, cluster), kind: 'ok' };
     } catch (error) {
         // A slow RPC running out of budget is possible and not a fault, so we warn.
         if (isTimeoutError(error)) {
@@ -99,10 +99,15 @@ function idlProgramIds(summaries: InstructionSummary[]): string[] {
 /**
  * The fields the image prints.
  */
-function toShareData(signature: string, tx: TransactionWithMeta, instructions: InstructionSummary[]): TxShareData {
+function toShareData(
+    signature: string,
+    tx: TransactionWithMeta,
+    instructions: InstructionSummary[],
+    cluster: ServerCluster,
+): TxShareData {
     return {
         dateUtc: formatDateUtc(tx.blockTime),
-        fee: tx.meta ? `${lamportsToSolString(tx.meta.fee)} ${BRAND.tokenSymbol}` : undefined,
+        fee: tx.meta ? `${lamportsToSolString(tx.meta.fee)} ${getNativeTokenSymbol(cluster)}` : undefined,
         instructions,
         signature,
         // The fee payer is always the first account key, which is what the detail card reads too.

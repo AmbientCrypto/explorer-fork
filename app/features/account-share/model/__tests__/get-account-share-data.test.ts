@@ -148,6 +148,17 @@ describe('account card', () => {
         });
     });
 
+    it('should format the same account fixture with AMB on built-in Mainnet and SOL on Solana Edgenet', async () => {
+        useRpc({ [ADDRESS]: walletValue() }, []);
+        const ambientResult = await getAccountShareData(ADDRESS, Cluster.Mainnet);
+
+        useRpc({ [ADDRESS]: walletValue() }, []);
+        const edgenetResult = await getAccountShareData(ADDRESS, Cluster.Edgenet);
+
+        expect(ambientResult).toMatchObject({ data: { balance: '2.03928144 AMB', kind: 'account' }, kind: 'ok' });
+        expect(edgenetResult).toMatchObject({ data: { balance: '2.03928144 SOL', kind: 'account' }, kind: 'ok' });
+    });
+
     it('should omit the owner for a system-owned wallet', async () => {
         useRpc({ [ADDRESS]: walletValue({ owner: SYSTEM_PROGRAM_ADDRESS }) }, []);
 

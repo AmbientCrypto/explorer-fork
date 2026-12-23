@@ -95,7 +95,7 @@ export async function generateMultiTransferPdf(
     const feeBottom = drawDetailCell(
         doc,
         'Network fee',
-        [`${receipt.fee.formatted} ${BRAND.tokenSymbol}`],
+        [`${receipt.fee.formatted} ${receipt.fee.unit ?? BRAND.tokenSymbol}`],
         DETAILS_COL2_X,
         y,
         TEXT_STYLES.valueMono,

@@ -12,12 +12,49 @@ export const BRAND = {
     tokenSymbol: 'AMB',
 } as const;
 
+export const SOLANA_TOKEN_SYMBOL = 'SOL' as const;
+
+export type NativeTokenSymbol = typeof BRAND.tokenSymbol | typeof SOLANA_TOKEN_SYMBOL;
+
+export const SOLANA_GENESIS_HASHES = {
+    DEVNET: 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',
+    MAINNET: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d',
+    TESTNET: '4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY',
+} as const;
+
+const VERIFIED_SOLANA_GENESIS_HASHES: ReadonlySet<string> = new Set([
+    SOLANA_GENESIS_HASHES.MAINNET,
+    SOLANA_GENESIS_HASHES.TESTNET,
+    SOLANA_GENESIS_HASHES.DEVNET,
+]);
+
+// Matches `Cluster.Edgenet` in `@entities/cluster/lib/cluster` without introducing an upward FSD import.
+const CLUSTER_EDGENET = 4;
+
+export function isSolanaGenesis(genesisHash?: string | undefined): boolean {
+    return genesisHash !== undefined && VERIFIED_SOLANA_GENESIS_HASHES.has(genesisHash);
+}
+
+export function isSolanaNetwork(cluster?: number | string | undefined, genesisHash?: string | undefined): boolean {
+    if (cluster === CLUSTER_EDGENET || cluster === 'edgenet') {
+        return true;
+    }
+    return isSolanaGenesis(genesisHash);
+}
+
+export function getNativeTokenSymbol(
+    cluster?: number | string | undefined,
+    genesisHash?: string | undefined,
+): NativeTokenSymbol {
+    return isSolanaNetwork(cluster, genesisHash) ? SOLANA_TOKEN_SYMBOL : BRAND.tokenSymbol;
+}
+
 export function formatExplorerTitle(title: string): string {
     return `${title} | ${BRAND.titleSuffix}`;
 }
 
-export function formatNativeUnitLabel(label: string): string {
-    return `${label} (${BRAND.tokenSymbol})`;
+export function formatNativeUnitLabel(label: string, symbol: string = BRAND.tokenSymbol): string {
+    return `${label} (${symbol})`;
 }
 
 export function resolveExplorerBaseUrl(envUrl?: string): string {

@@ -5,6 +5,7 @@
 // the chrome matches the transaction details page. Fields are passed in as pre-rendered nodes so the
 // drawer stays agnostic of how each is produced (owner/balance come from the accounts provider, size is
 // the interactive raw-data element, etc.).
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 import type { PublicKey } from '@solana/web3.js';
 import { useClusterPath } from '@utils/url';
@@ -51,6 +52,7 @@ export function AccountDetailDrawer({
 }) {
     const address = pubkey.toBase58();
     const nickname = useNickname(address);
+    const nativeSymbol = useNativeTokenSymbol();
     const [nicknameOpen, setNicknameOpen] = React.useState(false);
     const addressPath = useClusterPath({ pathname: `/address/${address}` });
 
@@ -112,9 +114,11 @@ export function AccountDetailDrawer({
                 {/* Change carries the Simulate button pre-run; the other fields mirror the list. */}
                 <div className="flex flex-col gap-1.5 py-2.5">
                     {ownerSlot && <DrawerField label="Owner">{ownerSlot}</DrawerField>}
-                    <DrawerField label={formatNativeUnitLabel('Change')}>{changeSlot}</DrawerField>
+                    <DrawerField label={formatNativeUnitLabel('Change', nativeSymbol)}>{changeSlot}</DrawerField>
                     {balanceSlot && (
-                        <DrawerField label={formatNativeUnitLabel('Post Balance')}>{balanceSlot}</DrawerField>
+                        <DrawerField label={formatNativeUnitLabel('Post Balance', nativeSymbol)}>
+                            {balanceSlot}
+                        </DrawerField>
                     )}
                     {sizeSlot && <DrawerField label="Size">{sizeSlot}</DrawerField>}
                 </div>

@@ -3,6 +3,7 @@ import { SolBalance } from '@components/common/SolBalance';
 import { useSquadsMultisigAddresses } from '@entities/squads-multisig';
 import type { SquadsAccountType } from '@explorer/decoder-squads/detection';
 import type { Account } from '@providers/accounts';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 import Link from 'next/link';
 import { Search } from 'react-feather';
@@ -19,11 +20,12 @@ export function SquadsAccountSection({ account, accountType }: { account: Accoun
     });
     const label = accountType === 'batch' ? 'Squads Batch' : 'Squads Vault Transaction';
     const multisigAddresses = useSquadsMultisigAddresses(account, accountType);
+    const nativeSymbol = useNativeTokenSymbol();
 
     const rows: KeyValueRow[] = [
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
         {
-            label: formatNativeUnitLabel('Balance'),
+            label: formatNativeUnitLabel('Balance', nativeSymbol),
             value: <SolBalance lamports={account.lamports} />,
             valueClassName: 'uppercase',
         },

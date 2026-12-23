@@ -4,6 +4,7 @@ import { Badge } from '@components/shared/ui/badge';
 import { Button } from '@components/shared/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/shared/ui/tooltip';
 import { cn } from '@components/shared/utils';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { BRAND } from '@shared/lib/brand';
 import { displayTimestamp } from '@utils/date';
 import Link from 'next/link';
@@ -21,6 +22,7 @@ const GRID_CLASSNAMES = 'grid grid-cols-[10px_1fr_1fr_minmax(auto,120px)] gap-x-
 
 export function BaseReceipt({
     data: {
+        kind,
         date,
         sender,
         receiver,
@@ -36,6 +38,9 @@ export function BaseReceipt({
         transfers,
     },
 }: BaseReceiptProps) {
+    const nativeSymbol = useNativeTokenSymbol();
+    const isNative = kind === 'sol';
+    const feeUnit = fee.unit ?? nativeSymbol;
     const transferRows: TransferRow[] = transfers ?? [
         {
             amount: total,
@@ -51,7 +56,14 @@ export function BaseReceipt({
             <div className="border border-b-0 border-solid border-outer-space-800 bg-outer-space-900">
                 <Header date={date} />
                 <TransactionSection network={network} confirmationStatus={confirmationStatus} />
-                <TransfersTable transfers={transferRows} fee={fee} logoURI={logoURI} tokenHref={tokenHref} />
+                <TransfersTable
+                    transfers={transferRows}
+                    fee={fee}
+                    feeUnit={feeUnit}
+                    isNative={isNative}
+                    logoURI={logoURI}
+                    tokenHref={tokenHref}
+                />
                 {memo && (
                     <div className="flex flex-col gap-1 px-6 pb-6 pt-4 text-xs">
                         <span className="text-gray-400">Memo</span>
@@ -108,11 +120,15 @@ function TransactionSection({
 function TransfersTable({
     transfers,
     fee,
+    feeUnit,
+    isNative,
     logoURI,
     tokenHref,
 }: {
     transfers: TransferRow[];
     fee: FormattedExtendedReceipt['fee'];
+    feeUnit: string;
+    isNative: boolean;
     logoURI?: string | undefined;
     tokenHref?: string | undefined;
 }) {
@@ -126,7 +142,14 @@ function TransfersTable({
                     <span>Amount</span>
                 </div>
                 {transfers.map((row, i) => (
-                    <TransferRowItem key={i} index={i + 1} row={row} logoURI={logoURI} tokenHref={tokenHref} />
+                    <TransferRowItem
+                        key={i}
+                        index={i + 1}
+                        row={row}
+                        isNative={isNative}
+                        logoURI={logoURI}
+                        tokenHref={tokenHref}
+                    />
                 ))}
             </div>
             <div
@@ -143,7 +166,7 @@ function TransfersTable({
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <span className="whitespace-nowrap text-left font-mono text-gray-400">
-                                {fee.formatted} <span className="text-gray-400">{BRAND.tokenSymbol}</span>
+                                {fee.formatted} <span className="text-gray-400">{feeUnit}</span>
                             </span>
                         </TooltipTrigger>
                         <TooltipContent side="top">{fee.raw} lamports</TooltipContent>
@@ -157,11 +180,13 @@ function TransfersTable({
 function TransferRowItem({
     index,
     row,
+    isNative,
     logoURI,
     tokenHref,
 }: {
     index: number;
     row: TransferRow;
+    isNative: boolean;
     logoURI?: string | undefined;
     tokenHref?: string | undefined;
 }) {
@@ -203,7 +228,7 @@ function TransferRowItem({
                     </span>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                    {amount.baseUnits} {amount.unit === BRAND.tokenSymbol ? 'lamports' : 'base units'}
+                    {amount.baseUnits} {isNative ? 'lamports' : 'base units'}
                 </TooltipContent>
             </Tooltip>
         </div>
@@ -253,6 +278,7 @@ export function NoReceipt({
     onRedirect?: () => void;
     message?: string | undefined;
 }) {
+    const nativeSymbol = useNativeTokenSymbol();
     const date = timestamp ? { timestamp: timestamp * 1000, utc: new Date(timestamp * 1000).toISOString() } : undefined;
     const [countdown, setCountdown] = useState(REDIRECT_COUNTDOWN);
 
@@ -275,8 +301,7 @@ export function NoReceipt({
                     <Header date={date} title="No Receipt" />
                     <div className="p-6 text-sm text-gray-400">
                         <p className="m-0">
-                            {message ??
-                                `Receipts are only available for simple ${BRAND.tokenSymbol} and token transfers.`}
+                            {message ?? `Receipts are only available for simple ${nativeSymbol} and token transfers.`}
                         </p>
                         <p className="m-0 mt-4">Forwarding to transaction view in {countdown}...</p>
                     </div>

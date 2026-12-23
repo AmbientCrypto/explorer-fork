@@ -1,6 +1,7 @@
 import { SolBalance } from '@components/common/SolBalance';
 import { RefreshButton } from '@components/shared/ui/refresh-button';
 import type { Account } from '@providers/accounts';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { CardHeader, CardTitle } from '@/app/shared/ui/Card';
@@ -39,8 +40,9 @@ export function AccountAddressRow({ account }: AccountProps) {
 }
 
 export function AccountBalanceRow({ account }: AccountProps) {
+    const nativeSymbol = useNativeTokenSymbol();
     return (
-        <KeyValue label={formatNativeUnitLabel('Balance')} valueClassName="uppercase">
+        <KeyValue label={formatNativeUnitLabel('Balance', nativeSymbol)} valueClassName="uppercase">
             <SolBalance lamports={account.lamports} />
         </KeyValue>
     );

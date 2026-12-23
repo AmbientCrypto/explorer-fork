@@ -5,6 +5,7 @@ import { SolBalance } from '@components/common/SolBalance';
 import { useRefreshAccount } from '@entities/account';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { Timestamp } from '@/app/components/shared/ui/timestamp';
@@ -14,6 +15,7 @@ import type { VoteAccount } from '../lib/validators';
 
 export function VoteAccountSection({ account, voteAccount }: { account: Account; voteAccount: VoteAccount }) {
     const refresh = useRefreshAccount();
+    const nativeSymbol = useNativeTokenSymbol();
     const rootSlot = voteAccount.info.rootSlot;
 
     const rows: KeyValueRowInput[] = [
@@ -61,7 +63,7 @@ export function VoteAccountSection({ account, voteAccount }: { account: Account;
             value: <Address pubkey={voteAccount.info.blockRevenueCollector} raw link />,
         },
         voteAccount.info.pendingDelegatorRewards !== undefined && {
-            label: formatNativeUnitLabel('Pending Delegator Rewards'),
+            label: formatNativeUnitLabel('Pending Delegator Rewards', nativeSymbol),
             value: <SolBalance lamports={BigInt(voteAccount.info.pendingDelegatorRewards)} />,
         },
         {

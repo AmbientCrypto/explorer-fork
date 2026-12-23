@@ -32,7 +32,7 @@ describe('SummaryCard v1 undeclared resource limits', () => {
     it('should render a zero priority fee when the v1 message declares no fee', async () => {
         renderSummaryCard({ parsed: MOCK_PARSED_V1_NO_LIMIT_TX, raw: MOCK_RAW_V1_NO_LIMIT_TX });
 
-        expect(await rowValue('Priority fee (total)')).toBe('0 AMB');
+        expect(await rowValue('Priority fee (total)')).toBe('0 SOL');
     });
 });
 
@@ -58,7 +58,7 @@ describe('SummaryCard v1 declared resource limits', () => {
     it('should render the declared priority fee', async () => {
         renderSummaryCard({ parsed: MOCK_PARSED_V1_TX, raw: MOCK_RAW_V1_TX });
 
-        expect(await rowValue('Priority fee (total)')).toBe('0.00001 AMB');
+        expect(await rowValue('Priority fee (total)')).toBe('0.00001 SOL');
     });
 });
 

@@ -1,9 +1,13 @@
-import { BRAND } from '@shared/lib/brand';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { getOwn } from '@shared/lib/object';
 import Link from 'next/link';
 import React from 'react';
 
 import { Alert } from '@/app/shared/ui/Alert';
+
+function NativeTokenSymbol() {
+    return <>{useNativeTokenSymbol()}</>;
+}
 
 type FlaggedMap = Record<string, IncidentDescription>;
 
@@ -64,7 +68,7 @@ const INCIDENTS: Record<IncidentId, IncidentDescription> = {
         <>
             <Alert variant="scam">
                 Warning! This account has been flagged by the community as a scam account. Please be cautious sending{' '}
-                {BRAND.tokenSymbol} to this account.
+                <NativeTokenSymbol /> to this account.
             </Alert>
         </>
     ),

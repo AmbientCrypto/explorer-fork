@@ -21,6 +21,7 @@ import {
     useFetchAccountInfo,
 } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { formatNativeUnitLabel } from '@shared/lib/brand';
 import type { PublicKey, VersionedMessage } from '@solana/web3.js';
 import { ClusterStatus } from '@utils/cluster';
@@ -85,6 +86,7 @@ export function AccountsCard({
     simulation?: SimulationState;
 }) {
     const simulation = simulationProp ?? IDLE_SIMULATION;
+    const nativeSymbol = useNativeTokenSymbol();
 
     const lookupTableAddresses = useMemo(
         () => message.addressTableLookups.map(lookup => lookup.accountKey.toBase58()),
@@ -213,12 +215,12 @@ export function AccountsCard({
                 <div>Address</div>
                 <div>Owner</div>
                 <div className="flex items-center justify-end gap-1.5 text-right">
-                    {formatNativeUnitLabel('Change')}
+                    {formatNativeUnitLabel('Change', nativeSymbol)}
                     {/* "S" badge marks this as a simulation-derived column; hovering it opens a popover
                         with the Simulate control (and the last run's time once one has completed). */}
                     <SimulatedHeaderTag simulation={simulation} simulatedAt={simulatedAt} />
                 </div>
-                <div className="text-right">{formatNativeUnitLabel('Post Balance')}</div>
+                <div className="text-right">{formatNativeUnitLabel('Post Balance', nativeSymbol)}</div>
                 <div className="text-right">Size</div>
             </div>
             {accountRows}
