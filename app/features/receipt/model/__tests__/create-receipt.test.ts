@@ -1,5 +1,7 @@
 import { DEFAULT_SIGNATURE as mockSignature, gen } from '@__fixtures__/gen';
 import { truncateAddress } from '@entities/address';
+import { GENESIS_HASHES } from '@entities/chain-id';
+import { getServerGenesisHash } from '@entities/cluster/server';
 import type { TokenInfoLookup } from '@entities/token-info';
 import { tokenInfo } from '@entities/token-info/__fixtures__/token-info';
 import { lookupTokenInfo } from '@entities/token-info/server';
@@ -44,6 +46,9 @@ import { createReceipt } from '../create-receipt';
 import type { ReceiptResult } from '../receipt-data';
 
 vi.mock('../../api/get-tx');
+vi.mock('@entities/cluster/server', () => ({
+    getServerGenesisHash: vi.fn(async () => undefined),
+}));
 vi.mock('@entities/token-info/server', async () => ({
     ...(await vi.importActual<typeof import('@entities/token-info/server')>('@entities/token-info/server')),
     lookupTokenInfo: vi.fn(async () => ({ kind: 'not-listed' })),
@@ -166,6 +171,40 @@ describe('createReceipt', () => {
             expect(receipt).toMatchObject({
                 network: 'Devnet',
             });
+        });
+
+        it('should format native receipt and fee units as SOL on Edgenet and on a Solana Mainnet RPC override', async () => {
+            vi.mocked(getTx).mockResolvedValueOnce({
+                cluster: Cluster.Edgenet,
+                transaction: mockSingleTransferTransaction,
+            });
+            const edgenetReceipt = unwrap(await createReceipt(mockSignature));
+            expect(edgenetReceipt).toMatchObject({
+                fee: { unit: 'SOL' },
+                total: { unit: 'SOL' },
+            });
+
+            const solanaOverrideUrl = 'https://solana-mainnet.example.com';
+            vi.stubEnv('MAINNET_RPC_URL', solanaOverrideUrl);
+            try {
+                vi.mocked(getServerGenesisHash).mockImplementationOnce(async (rpcUrl: string) =>
+                    rpcUrl === solanaOverrideUrl ? GENESIS_HASHES.MAINNET : GENESIS_HASHES.AMBIENT_KALGAN,
+                );
+                vi.mocked(getTx).mockResolvedValueOnce({
+                    cluster: Cluster.Mainnet,
+                    transaction: mockSingleTransferTransaction,
+                });
+
+                const solanaOverrideReceipt = unwrap(await createReceipt(mockSignature));
+
+                expect(getServerGenesisHash).toHaveBeenLastCalledWith(solanaOverrideUrl);
+                expect(solanaOverrideReceipt).toMatchObject({
+                    fee: { unit: 'SOL' },
+                    total: { unit: 'SOL' },
+                });
+            } finally {
+                vi.unstubAllEnvs();
+            }
         });
 
         it('should create SOL receipt for the tip when transaction has USDC transferChecked and Jito SOL tip', async () => {

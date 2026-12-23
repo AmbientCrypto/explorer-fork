@@ -1,5 +1,5 @@
 import { truncateAddress } from '@entities/address';
-import { getRpc, type SolanaRpc } from '@entities/cluster/server';
+import { getRpc, getServerGenesisHash, type SolanaRpc } from '@entities/cluster/server';
 import { hashProgramBytes } from '@explorer/entity-inspector/verification';
 import { getNativeTokenSymbol } from '@shared/lib/brand';
 import { formatBytes } from '@shared/lib/format-bytes';
@@ -71,7 +71,7 @@ export async function getAccountShareData(address: string, cluster?: ServerClust
 
             const data = value.executable
                 ? await buildProgram({ abortSignal, address, cluster: resolved, owner, rpc, space, value })
-                : await buildAccount({ abortSignal, address, cluster: resolved, owner, rpc, space, value });
+                : await buildAccount({ abortSignal, address, cluster: resolved, owner, rpc, rpcUrl, space, value });
 
             return { data, kind: 'ok' };
         });
@@ -93,15 +93,19 @@ async function buildAccount(args: {
     cluster: ServerCluster;
     owner: string;
     rpc: SolanaRpc;
+    rpcUrl: string;
     space: number;
     value: AccountInfoValue;
 }): Promise<AccountCardData> {
-    const { abortSignal, address, cluster, owner, rpc, space, value } = args;
-    const activity = await getActivity(rpc, toAddress(address), abortSignal);
+    const { abortSignal, address, cluster, owner, rpc, rpcUrl, space, value } = args;
+    const [activity, genesisHash] = await Promise.all([
+        getActivity(rpc, toAddress(address), abortSignal),
+        getServerGenesisHash(rpcUrl, { abortSignal }),
+    ]);
 
     return {
         address,
-        balance: `${lamportsToSolString(value.lamports)} ${getNativeTokenSymbol(cluster)}`,
+        balance: `${lamportsToSolString(value.lamports)} ${getNativeTokenSymbol(cluster, genesisHash)}`,
         dataSize: formatBytes(space),
         executable: false,
         // A failed activity lookup leaves the count/last-activity absent; flag the card so it caches briefly.
