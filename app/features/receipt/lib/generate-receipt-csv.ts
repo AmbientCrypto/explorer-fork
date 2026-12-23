@@ -1,23 +1,26 @@
 import { writeToString } from '@fast-csv/format';
+import { BRAND, formatNativeUnitLabel } from '@shared/lib/brand';
 
 import { parseUsdNumber, prorateUsd, USD_FALLBACK } from '@/app/entities/token-price';
 import { getReceiptMint } from '@/app/entities/token-receipt';
 
 import type { FormattedReceipt } from '../types';
 
-const CSV_HEADERS = [
-    'Date (UTC)',
-    'Signature',
-    'Network',
-    'Sender',
-    'Receiver',
-    'Amount',
-    'Token',
-    'Mint',
-    'Amount (USD)',
-    'Fee (SOL)',
-    'Memo',
-] as const;
+function buildCsvHeaders(feeUnit: string): string[] {
+    return [
+        'Date (UTC)',
+        'Signature',
+        'Network',
+        'Sender',
+        'Receiver',
+        'Amount',
+        'Token',
+        'Mint',
+        'Amount (USD)',
+        formatNativeUnitLabel('Fee', feeUnit),
+        'Memo',
+    ];
+}
 
 // Prevents CSV formula injection by prefixing dangerous leading characters with a single quote.
 // fast-csv handles CSV formatting (quoting, delimiter escaping) but not application-level injection.
@@ -85,7 +88,8 @@ export async function generateReceiptCsv(
     usdValue?: string,
 ): Promise<void> {
     const rows = buildReceiptCsvRows(receipt, signature, usdValue);
-    const csv = await writeToString(rows, { headers: [...CSV_HEADERS] });
+    const headers = buildCsvHeaders(receipt.fee.unit ?? BRAND.tokenSymbol);
+    const csv = await writeToString(rows, { headers });
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

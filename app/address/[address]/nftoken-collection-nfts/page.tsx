@@ -1,4 +1,5 @@
 import { NftokenCollectionGrid } from '@features/nftoken';
+import { BRAND } from '@shared/lib/brand';
 import { isAddress } from '@solana/kit';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import { notFound } from 'next/navigation';
@@ -15,8 +16,8 @@ type Props = Readonly<{
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
     return {
-        description: `NFToken NFTs belonging to the collection ${address} on Solana`,
-        title: `NFToken Collection NFTs | ${await getReadableTitleFromAddress(props)} | Solana`,
+        description: `NFToken NFTs belonging to the collection ${address} on ${BRAND.networkName}`,
+        title: `NFToken Collection NFTs | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`,
     };
 }
 

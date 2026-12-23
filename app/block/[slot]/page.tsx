@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import type { Metadata } from 'next/types';
 
 import BlockTransactionsTabClient from './page-client';
@@ -12,8 +13,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const { slot } = await props.params;
 
     return {
-        description: `History of all transactions during block ${slot} on Solana`,
-        title: `Block | ${slot} | Solana`,
+        description: `History of all transactions during block ${slot} on ${BRAND.networkName}`,
+        title: `Block | ${slot} | ${BRAND.titleSuffix}`,
     };
 }
 

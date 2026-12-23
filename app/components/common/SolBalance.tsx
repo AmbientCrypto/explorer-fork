@@ -1,5 +1,11 @@
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { lamportsToSolString } from '@utils/index';
 
 export function SolBalance({ lamports }: { lamports: number | bigint }) {
-    return <span className="font-mono">◎{lamportsToSolString(lamports)}</span>;
+    const nativeSymbol = useNativeTokenSymbol();
+    return (
+        <span className="whitespace-nowrap font-mono">
+            {lamportsToSolString(lamports)} {nativeSymbol}
+        </span>
+    );
 }

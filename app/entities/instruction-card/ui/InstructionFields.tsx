@@ -1,5 +1,7 @@
 'use client';
 
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import type { PublicKey } from '@solana/web3.js';
 
 import { BaseTable } from '@/app/shared/ui/Table';
@@ -63,9 +65,11 @@ function HeadingRow({ label, columns }: { label: string; columns: number }) {
 }
 
 function FieldRow({ field, columns }: { field: InstructionValueField; columns: number }) {
+    const nativeSymbol = useNativeTokenSymbol();
+    const label = field.kind === 'sol' ? formatNativeUnitLabel(field.label, nativeSymbol) : field.label;
     return (
         <BaseTable.Row>
-            <BaseTable.Cell>{field.label}</BaseTable.Cell>
+            <BaseTable.Cell>{label}</BaseTable.Cell>
             <ValueCell value={field} colSpan={valueColSpan(columns)} />
         </BaseTable.Row>
     );

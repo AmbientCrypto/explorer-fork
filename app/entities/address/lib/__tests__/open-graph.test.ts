@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { getAccountOgImageUrl, getAccountOpenGraph, getAccountPageUrl } from '../open-graph';
 
 const ADDRESS = gen.address(1);
-const BASE_URL = 'https://explorer.solana.com';
+const BASE_URL = 'https://explorer.ambient.xyz';
 
 describe('getAccountOpenGraph', () => {
     it('should set type and url, the two tags whose absence stops Slack unfurling', () => {
@@ -17,7 +17,7 @@ describe('getAccountOpenGraph', () => {
 
     it('should point the image at the og route with explicit 1200x630 dimensions', () => {
         expect(getAccountOpenGraph(ADDRESS)).toMatchObject({
-            images: [{ alt: 'Solana Account', height: 630, url: `${BASE_URL}/og/account/${ADDRESS}`, width: 1200 }],
+            images: [{ alt: 'Ambient Account', height: 630, url: `${BASE_URL}/og/account/${ADDRESS}`, width: 1200 }],
         });
     });
 

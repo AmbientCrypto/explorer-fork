@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import type { Metadata } from 'next/types';
 
@@ -14,8 +15,8 @@ type Props = Readonly<{
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
     return {
-        description: `Contents of the SPL Concurrent Merkle Tree at address ${address} on Solana`,
-        title: `Concurrent Merkle Tree | ${await getReadableTitleFromAddress(props)} | Solana`,
+        description: `Contents of the SPL Concurrent Merkle Tree at address ${address} on ${BRAND.networkName}`,
+        title: `Concurrent Merkle Tree | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`,
     };
 }
 

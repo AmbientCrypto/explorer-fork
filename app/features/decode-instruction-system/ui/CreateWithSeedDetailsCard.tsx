@@ -7,7 +7,7 @@ export const CreateWithSeedDetailsCard = defineInstructionCard<CreateAccountWith
         address('New Address', info.newAccount),
         address('Base Address', info.base),
         string('Seed', info.seed),
-        sol('Transfer Amount (SOL)', info.lamports),
+        sol('Transfer Amount', info.lamports),
         bytes('Allocated Data Size', info.space),
         address('Assigned Program Id', info.owner),
     ],

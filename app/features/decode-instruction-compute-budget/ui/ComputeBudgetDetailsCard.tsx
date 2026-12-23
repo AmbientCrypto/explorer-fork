@@ -25,7 +25,7 @@ const MICRO_LAMPORT_DECIMALS = 6;
 const RequestUnitsCard = defineInstructionCard<RequestUnitsInfo>({
     fields: info => [
         text('Requested Compute Units', formatUnits(info.units)),
-        sol('Additional Fee (SOL)', info.additionalFee),
+        sol('Additional Fee', info.additionalFee),
     ],
     title: `${TITLE_PREFIX}: Request Units (Deprecated)`,
 });

@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import type { Metadata } from 'next/types';
 
 import BlockProgramsTabClient from './page-client';
@@ -12,8 +13,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const { slot } = await props.params;
 
     return {
-        description: `Statistics pertaining to programs which were active during block ${slot} on Solana`,
-        title: `Programs Active In Block | ${slot} | Solana`,
+        description: `Statistics pertaining to programs which were active during block ${slot} on ${BRAND.networkName}`,
+        title: `Programs Active In Block | ${slot} | ${BRAND.titleSuffix}`,
     };
 }
 

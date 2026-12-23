@@ -31,7 +31,7 @@ describe('generateSingleTransferPdf', () => {
         await generateSingleTransferPdf(deps, SOL_RECEIPT, PDF_OPTS);
 
         const allText = collectText();
-        expect(allText).toContain('Solana Payment Receipt');
+        expect(allText).toContain('Ambient Payment Receipt');
         expect(allText).toContain('On-chain Transaction Record');
         expect(allText).toContain('Transaction details');
     });
@@ -77,7 +77,7 @@ describe('generateSingleTransferPdf', () => {
         await generateSingleTransferPdf(deps, USDC_RECEIPT, PDF_OPTS);
 
         const allText = collectText();
-        expect(allText).toContain(`${USDC_RECEIPT.fee.formatted} SOL`);
+        expect(allText).toContain(`${USDC_RECEIPT.fee.formatted} AMB`);
     });
 
     it('should render sender, receiver, and signature values', async () => {

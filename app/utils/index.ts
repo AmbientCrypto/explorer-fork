@@ -1,4 +1,5 @@
 import { formatUiAmount } from '@entities/token-amount';
+import { BRAND } from '@shared/lib/brand';
 import { isDigits } from '@shared/lib/digits';
 import type { PublicKey, TransactionSignature } from '@solana/web3.js';
 import { BigNumber } from 'bignumber.js';
@@ -6,7 +7,7 @@ import { HumanizeDuration, HumanizeDurationLanguage } from 'humanize-duration-ts
 
 // Switch to web3 constant when web3 updates superstruct
 export const LAMPORTS_PER_SOL = 1_000_000_000;
-export const SOL_DECIMALS = 9;
+export const SOL_DECIMALS = BRAND.tokenDecimals;
 
 export const INNER_INSTRUCTIONS_START_SLOT = 46915769;
 

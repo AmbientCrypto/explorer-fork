@@ -10,6 +10,7 @@ import { useAccountSizes } from '@entities/account';
 import type { TransactionAccount, TypedSignature } from '@explorer/parsers/transaction';
 import { useTransactionDetails } from '@providers/transactions';
 import { useRawTransactionDetails } from '@providers/transactions/raw';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
 import { invariant } from '@shared/lib/invariant';
 import type { SignatureProps } from '@utils/index';
 import { BigNumber } from 'bignumber.js';
@@ -168,6 +169,7 @@ const TransactionAccountRow = React.memo(function TransactionAccountRow({
 
 export function AccountsCard({ signature }: SignatureProps) {
     const details = useTransactionDetails(signature);
+    const nativeSymbol = useNativeTokenSymbol();
     // Cache read only: the jsonParsed details carry no signature scheme, the raw wire signatures do.
     // Only v2 signers can use a scheme other than Ed25519, so older versions show no scheme.
     const parsedRawTransaction = useRawTransactionDetails(signature)?.data?.raw?.parsedTransaction;
@@ -242,7 +244,7 @@ export function AccountsCard({ signature }: SignatureProps) {
     );
 
     return (
-        <DataListCard id="accounts" title="Accounts &amp; SOL balance" className="mb-6" footer={footer}>
+        <DataListCard id="accounts" title={`Accounts & ${nativeSymbol} balance`} className="mb-6" footer={footer}>
             {accountRows}
         </DataListCard>
     );

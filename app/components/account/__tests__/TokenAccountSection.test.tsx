@@ -77,7 +77,7 @@ describe('TokenAccountSection', () => {
 
     it.each([
         { isNative: false, label: 'Token balance (USDC)' },
-        { isNative: true, label: 'Token balance (SOL)' },
+        { isNative: true, label: 'Token balance (AMB)' },
     ])('should label the balance of a token account with isNative $isNative as $label', ({ isNative, label }) => {
         vi.mocked(useTokenInfo).mockReturnValue({
             isLoading: false,
@@ -142,13 +142,13 @@ describe('TokenAccountSection wrapped SOL account', () => {
     it('should show the balance in SOL', () => {
         render(<TokenAccountSection account={toAccount(TOKEN_PROGRAM_ID)} tokenAccount={{ info, type: 'account' }} />);
 
-        expect(screen.getByText('◎1,234.5')).toBeInTheDocument();
+        expect(screen.getByText('1,234.5 AMB')).toBeInTheDocument();
     });
 
     it('should show the rent-exempt reserve, not the balance, in its row', () => {
         render(<TokenAccountSection account={toAccount(TOKEN_PROGRAM_ID)} tokenAccount={{ info, type: 'account' }} />);
 
-        expect(screen.getByText('◎0.00203928')).toBeInTheDocument();
+        expect(screen.getByText('0.00203928 AMB')).toBeInTheDocument();
     });
 
     it('should show the delegated amount in SOL', () => {
@@ -165,7 +165,7 @@ describe('TokenAccountSection wrapped SOL account', () => {
             />,
         );
 
-        expect(screen.getByText('◎0.5')).toBeInTheDocument();
+        expect(screen.getByText('0.5 AMB')).toBeInTheDocument();
     });
 });
 

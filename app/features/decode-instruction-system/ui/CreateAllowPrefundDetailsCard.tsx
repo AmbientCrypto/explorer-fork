@@ -5,7 +5,7 @@ export const CreateAllowPrefundDetailsCard = defineInstructionCard<CreateAccount
     fields: info => [
         info.source && address('From Address', info.source),
         address('New Address', info.newAccount),
-        info.lamports !== undefined && sol('Transfer Amount (SOL)', info.lamports),
+        info.lamports !== undefined && sol('Transfer Amount', info.lamports),
         bytes('Allocated Data Size', info.space),
         address('Assigned Program Id', info.owner),
     ],

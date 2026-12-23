@@ -6,7 +6,7 @@ export const TransferWithSeedDetailsCard = defineInstructionCard<TransferWithSee
         address('From Address', info.source),
         address('Destination Address', info.destination),
         address('Base Address', info.sourceBase),
-        sol('Transfer Amount (SOL)', info.lamports),
+        sol('Transfer Amount', info.lamports),
         string('Seed', info.sourceSeed),
         address('Source Owner', info.sourceOwner),
     ],

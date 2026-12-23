@@ -2,9 +2,10 @@
 // config (`dynamic`, `maxDuration`) stays in route.ts — Next only reads those
 // as literal exports of the route module, not via re-export.
 
+import { BRAND } from '@/app/shared/lib/brand';
 import { Logger } from '@/app/shared/lib/logger';
 
-export const USER_AGENT = process.env.NEXT_PUBLIC_METADATA_USER_AGENT ?? 'Solana Explorer';
+export const USER_AGENT = process.env.NEXT_PUBLIC_METADATA_USER_AGENT ?? BRAND.explorerName;
 
 // Resolve a positive-integer env override, falling back to `fallback` when the
 // value is unset or malformed. Without this guard a value like "abc" parses to

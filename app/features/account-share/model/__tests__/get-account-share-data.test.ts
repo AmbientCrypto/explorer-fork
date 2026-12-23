@@ -1,4 +1,5 @@
 import { gen } from '@__fixtures__/gen';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { type Address, getAddressEncoder } from '@solana/kit';
 import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
 import { Cluster, serverClusterUrl } from '@utils/cluster';
@@ -17,11 +18,15 @@ import {
 const mocks = vi.hoisted(() => ({
     getProgramProvenance: vi.fn(),
     getRpc: vi.fn(),
+    getServerGenesisHash: vi.fn(),
     programLabel: vi.fn(),
     verifiedBuildState: vi.fn(),
 }));
 
-vi.mock('@entities/cluster/server', () => ({ getRpc: mocks.getRpc }));
+vi.mock('@entities/cluster/server', () => ({
+    getRpc: mocks.getRpc,
+    getServerGenesisHash: mocks.getServerGenesisHash,
+}));
 vi.mock('@utils/tx', async importOriginal => {
     const actual = await importOriginal<typeof import('@utils/tx')>();
     return { ...actual, programLabel: mocks.programLabel };
@@ -134,7 +139,7 @@ describe('account card', () => {
         expect(result).toEqual({
             data: {
                 address: ADDRESS,
-                balance: '2.03928144 SOL',
+                balance: '2.03928144 AMB',
                 dataSize: '165 B',
                 executable: false,
                 incomplete: false,
@@ -146,6 +151,39 @@ describe('account card', () => {
             },
             kind: 'ok',
         });
+    });
+
+    it('should format the same account fixture with AMB on built-in Mainnet and SOL on Solana Edgenet', async () => {
+        mocks.getServerGenesisHash.mockResolvedValue(GENESIS_HASHES.AMBIENT_KALGAN);
+        useRpc({ [ADDRESS]: walletValue() }, []);
+        const ambientResult = await getAccountShareData(ADDRESS, Cluster.Mainnet);
+
+        mocks.getServerGenesisHash.mockResolvedValue(undefined);
+        useRpc({ [ADDRESS]: walletValue() }, []);
+        const edgenetResult = await getAccountShareData(ADDRESS, Cluster.Edgenet);
+
+        expect(ambientResult).toMatchObject({ data: { balance: '2.03928144 AMB', kind: 'account' }, kind: 'ok' });
+        expect(edgenetResult).toMatchObject({ data: { balance: '2.03928144 SOL', kind: 'account' }, kind: 'ok' });
+    });
+
+    it('should format the account balance as SOL when MAINNET_RPC_URL is overridden to Solana Mainnet', async () => {
+        const solanaOverrideUrl = 'https://solana-mainnet.example.com';
+        vi.stubEnv('MAINNET_RPC_URL', solanaOverrideUrl);
+        try {
+            mocks.getServerGenesisHash.mockImplementation(async (rpcUrl: string) =>
+                rpcUrl === solanaOverrideUrl ? GENESIS_HASHES.MAINNET : GENESIS_HASHES.AMBIENT_KALGAN,
+            );
+            useRpc({ [ADDRESS]: walletValue() }, []);
+
+            const result = await getAccountShareData(ADDRESS, Cluster.Mainnet);
+
+            expect(mocks.getServerGenesisHash).toHaveBeenCalledWith(solanaOverrideUrl, {
+                abortSignal: expect.any(AbortSignal),
+            });
+            expect(result).toMatchObject({ data: { balance: '2.03928144 SOL', kind: 'account' }, kind: 'ok' });
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 
     it('should omit the owner for a system-owned wallet', async () => {

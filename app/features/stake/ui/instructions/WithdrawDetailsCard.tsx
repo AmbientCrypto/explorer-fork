@@ -7,7 +7,7 @@ export const WithdrawDetailsCard = defineInstructionCard<WithdrawInfo>({
         address('Stake Address', info.stakeAccount),
         address('Authority Address', info.withdrawAuthority),
         address('To Address', info.destination),
-        sol('Withdraw Amount (SOL)', info.lamports),
+        sol('Withdraw Amount', info.lamports),
         info.custodian && address('Lockup Custodian', info.custodian),
     ],
     title: 'Stake Program: Withdraw Stake',

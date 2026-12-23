@@ -1,6 +1,8 @@
 import 'server-only';
 
+import { getServerGenesisHash } from '@entities/cluster/server';
 import { lookupTokenInfo } from '@entities/token-info/server';
+import { Cluster, serverClusterUrl } from '@utils/cluster';
 
 import { getTx } from '../api/get-tx';
 import type { QueryCluster } from './cluster';
@@ -17,9 +19,12 @@ import { extractReceiptData, type ReceiptResult } from './receipt-data';
  */
 export async function createReceipt(signature: string, cluster?: QueryCluster): Promise<ReceiptResult> {
     const data = await getTx(signature, undefined, cluster);
+    const genesisHash =
+        data.cluster === Cluster.Custom ? undefined : await getServerGenesisHash(serverClusterUrl(data.cluster));
     return extractReceiptData({
         cluster: data.cluster,
-        lookupTokenInfo: mint => lookupTokenInfo({ cluster: data.cluster, genesisHash: undefined, mint }),
+        genesisHash,
+        lookupTokenInfo: mint => lookupTokenInfo({ cluster: data.cluster, genesisHash, mint }),
         tx: data.transaction,
     });
 }

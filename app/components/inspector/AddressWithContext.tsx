@@ -2,6 +2,7 @@ import { Address } from '@components/common/Address';
 import { cn } from '@components/shared/utils';
 import { type Account, useAccountInfo, useAddressLookupTable, useFetchAccountInfo } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { getNativeTokenSymbol } from '@shared/lib/brand';
 import { type PublicKey, SystemProgram } from '@solana/web3.js';
 import { ClusterStatus } from '@utils/cluster';
 import { lamportsToSolString } from '@utils/index';
@@ -90,7 +91,8 @@ function AccountInfo({ pubkey, validator }: { pubkey: PublicKey; validator?: Acc
     const address = pubkey.toBase58();
     const fetchAccount = useFetchAccountInfo();
     const info = useAccountInfo(address);
-    const { cluster, status } = useCluster();
+    const { cluster, genesisHash, status } = useCluster();
+    const nativeSymbol = getNativeTokenSymbol(cluster, genesisHash);
 
     // Fetch account on load
     React.useEffect(() => {
@@ -121,7 +123,7 @@ function AccountInfo({ pubkey, validator }: { pubkey: PublicKey; validator?: Acc
     return (
         <span className="mt-0.5 text-xs text-outer-space-300">
             {`Owned by ${ownerLabel || ownerAddress}.`}
-            {` Balance is ${lamportsToSolString(account.lamports)} SOL.`}
+            {` Balance is ${lamportsToSolString(account.lamports)} ${nativeSymbol}.`}
             {account.space !== undefined && ` Size is ${new Intl.NumberFormat('en-US').format(account.space)} byte(s).`}
         </span>
     );

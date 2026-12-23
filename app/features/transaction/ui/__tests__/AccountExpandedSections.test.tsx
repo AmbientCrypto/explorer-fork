@@ -65,7 +65,7 @@ describe('TokenAccountSection', () => {
     it('should show the rent-exempt reserve of a wrapped SOL account, not its balance', () => {
         render(<TokenAccountSection info={info} />);
 
-        expect(screen.getByText('◎0.00203928')).toBeInTheDocument();
+        expect(screen.getByText('0.00203928 AMB')).toBeInTheDocument();
     });
 
     it('should show the delegated amount of a wrapped SOL account in SOL', () => {
@@ -80,6 +80,6 @@ describe('TokenAccountSection', () => {
 
         render(<TokenAccountSection info={delegated} />);
 
-        expect(screen.getByText('◎0.5')).toBeInTheDocument();
+        expect(screen.getByText('0.5 AMB')).toBeInTheDocument();
     });
 });

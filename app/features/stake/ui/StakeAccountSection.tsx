@@ -5,6 +5,9 @@ import { useRefreshAccount } from '@entities/account';
 import { formatUsdValue, PriceStatus, useTokenPrice } from '@entities/token-price';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
+import { useCluster } from '@providers/cluster';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
+import { formatNativeUnitLabel, isSolanaNetwork } from '@shared/lib/brand';
 import { getOwn } from '@shared/lib/object';
 import { PublicKey } from '@solana/web3.js';
 import { displayTimestampUtc, unixTimestampToMs } from '@utils/date';
@@ -51,10 +54,12 @@ export function StakeAccountSection({
     stakeAccountType: StakeAccountType;
     activation?: StakeActivationData | undefined;
 }) {
-    // Price is only fetched on Mainnet (the hook returns undefined elsewhere), so USD values
-    // simply don't render on other clusters.
-    const priceResult = useTokenPrice(NATIVE_MINT_ADDRESS);
-    const solPrice = priceResult?.status === PriceStatus.Success ? priceResult.price : null;
+    // Native USD quotes come from Solana's wrapped SOL mint on Jupiter, so omit them on Ambient
+    // networks until an AMB-specific price source exists.
+    const { cluster, genesisHash } = useCluster();
+    const isSolana = isSolanaNetwork(cluster, genesisHash);
+    const priceResult = useTokenPrice(isSolana ? NATIVE_MINT_ADDRESS : undefined);
+    const solPrice = isSolana && priceResult?.status === PriceStatus.Success ? priceResult.price : null;
     // Fetched here, alongside the price, so `DelegationCard` stays presentational.
     const totalReward = useTotalReward(toKitAddress(account.pubkey));
     return (
@@ -117,6 +122,7 @@ function StakeOverviewCard({
     solPrice: number | null;
 }) {
     const refresh = useRefreshAccount();
+    const nativeSymbol = useNativeTokenSymbol();
     const totalValueUsd = solPrice != null ? formatUsdValue(lamportsToSol(account.lamports), solPrice) : null;
     // Only delegated accounts carry a live activation state; other types are fully described by Type.
     const state = stakeAccountType === 'delegated' && activation ? capitalizeFirstLetter(activation.state) : undefined;
@@ -125,13 +131,16 @@ function StakeOverviewCard({
         totalValueUsd != null && { label: 'Total Value', value: totalValueUsd },
         { label: 'Address', value: <KitAddress address={toKitAddress(account.pubkey)} raw /> },
         {
-            label: 'Balance (SOL)',
+            label: formatNativeUnitLabel('Balance', nativeSymbol),
             value: <SolWithUsd lamports={account.lamports} solPrice={solPrice} />,
             valueClassName: 'uppercase',
         },
         { label: 'Type', value: getOwn(STAKE_TYPE_LABELS, stakeAccountType) },
         state !== undefined && { label: 'State', value: state },
-        { label: 'Rent Reserve (SOL)', value: <SolBalance lamports={stakeAccount.meta.rentExemptReserve} /> },
+        {
+            label: formatNativeUnitLabel('Rent Reserve', nativeSymbol),
+            value: <SolBalance lamports={stakeAccount.meta.rentExemptReserve} />,
+        },
         { label: 'Is On Curve', value: isOnCurve ? 'Yes' : 'No' },
         account.space !== undefined && {
             label: 'Allocated Data Size',
@@ -165,6 +174,7 @@ export function DelegationCard({
     solPrice: number | null;
     totalReward: TotalRewardState;
 }) {
+    const nativeSymbol = useNativeTokenSymbol();
     const { stake } = stakeAccount;
     if (!stake) {
         return null;
@@ -175,19 +185,19 @@ export function DelegationCard({
         delegation.deactivationEpoch !== EPOCH_NEVER_SET ? delegation.deactivationEpoch : undefined;
     const rows: KeyValueRowInput[] = [
         {
-            label: 'Delegated Stake (SOL)',
+            label: formatNativeUnitLabel('Delegated Stake', nativeSymbol),
             value: <SolWithUsd lamports={delegation.stake} solPrice={solPrice} />,
         },
         activation != null && {
-            label: 'Active Stake (SOL)',
+            label: formatNativeUnitLabel('Active Stake', nativeSymbol),
             value: <SolWithUsd lamports={activation.active} solPrice={solPrice} />,
         },
         activation != null && {
-            label: 'Inactive Stake (SOL)',
+            label: formatNativeUnitLabel('Inactive Stake', nativeSymbol),
             value: <SolWithUsd lamports={activation.inactive} solPrice={solPrice} />,
         },
         totalReward.status !== TotalRewardStatus.Disabled && {
-            label: 'Total Reward (SOL)',
+            label: formatNativeUnitLabel('Total Reward', nativeSymbol),
             value: <TotalReward state={totalReward} solPrice={solPrice} />,
         },
         { label: 'Delegated Vote Address', value: <KitAddress address={delegation.voter} link /> },

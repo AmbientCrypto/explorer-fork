@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import { IMAGE_SIZE, type ImageSize } from '@shared/lib/og/image-size';
 
 import { Logo } from '@/app/shared/components/SolanaLogo';
@@ -124,7 +125,7 @@ export function BaseReceiptImage({ data, options }: BaseReceiptImageProps) {
                                 <span style={{ ...columnLabelStyle }}>Fee</span>
                                 <div style={{ width: SPACING.columnWidth }} />
                                 <div style={amountCellStyle}>
-                                    <AmountDisplay amount={fee.formatted} unit="SOL" />
+                                    <AmountDisplay amount={fee.formatted} unit={fee.unit ?? BRAND.tokenSymbol} />
                                 </div>
                             </div>
                         </div>
@@ -274,7 +275,7 @@ export function BaseReceiptImage({ data, options }: BaseReceiptImageProps) {
                         )}
                     </div>
 
-                    <Footer fee={fee.formatted} />
+                    <Footer fee={fee.formatted} feeUnit={fee.unit ?? BRAND.tokenSymbol} />
                 </div>
 
                 <BottomLine style={{ color: colors.white }} />
@@ -302,7 +303,7 @@ function Header() {
     );
 }
 
-function Footer({ fee }: { fee: string }) {
+function Footer({ fee, feeUnit }: { fee: string; feeUnit: string }) {
     return (
         <div
             style={{
@@ -314,7 +315,9 @@ function Footer({ fee }: { fee: string }) {
         >
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: colors.neutral500, fontSize: '36px', lineHeight: '1em' }}>Fee</span>
-                <span style={{ color: colors.emerald900, fontSize: '34px', lineHeight: '1em' }}>{fee} SOL</span>
+                <span style={{ color: colors.emerald900, fontSize: '34px', lineHeight: '1em' }}>
+                    {fee} {feeUnit}
+                </span>
             </div>
         </div>
     );
@@ -421,7 +424,7 @@ function NoReceipt({ size }: { size: { width: number; height: number } }) {
                     textAlign: 'center',
                 }}
             >
-                See the transaction details on the Solana Explorer.
+                See the transaction details on {BRAND.explorerName}.
             </div>
         </div>
     );

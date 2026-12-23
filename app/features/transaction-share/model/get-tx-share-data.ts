@@ -1,3 +1,4 @@
+import { getServerGenesisHash } from '@entities/cluster/server';
 import {
     applyNameSourcesToSummaries,
     formatTransactionVersion,
@@ -5,8 +6,9 @@ import {
     type InstructionSummary,
     type TransactionWithMeta,
 } from '@entities/transaction-data';
+import { getNativeTokenSymbol } from '@shared/lib/brand';
 import { isTimeoutError } from '@shared/lib/http-utils';
-import type { ServerCluster } from '@utils/cluster';
+import { type ServerCluster, serverClusterUrl } from '@utils/cluster';
 import { displayTimestampUtc, unixTimestampToMs } from '@utils/date';
 import { lamportsToSolString } from '@utils/index';
 
@@ -64,11 +66,14 @@ export async function getTxShareData(signature: string, cluster: ServerCluster):
 
         // Summarize the instructions in the transaction.
         const summaries = getInstructionSummaries(cluster, tx);
-        // Get names for the custom programs and their instructions.
-        const names = await getIdlNames({ cluster: cluster, programIds: idlProgramIds(summaries) });
+        // Get names for the custom programs and their instructions alongside the cluster genesis hash.
+        const [names, genesisHash] = await Promise.all([
+            getIdlNames({ cluster: cluster, programIds: idlProgramIds(summaries) }),
+            getServerGenesisHash(serverClusterUrl(cluster), { abortSignal }),
+        ]);
         const instructions = applyNameSourcesToSummaries({ cluster, idlNames: names, summaries });
 
-        return { data: toShareData(signature, tx, instructions), kind: 'ok' };
+        return { data: toShareData(signature, tx, instructions, cluster, genesisHash), kind: 'ok' };
     } catch (error) {
         // A slow RPC running out of budget is possible and not a fault, so we warn.
         if (isTimeoutError(error)) {
@@ -98,10 +103,16 @@ function idlProgramIds(summaries: InstructionSummary[]): string[] {
 /**
  * The fields the image prints.
  */
-function toShareData(signature: string, tx: TransactionWithMeta, instructions: InstructionSummary[]): TxShareData {
+function toShareData(
+    signature: string,
+    tx: TransactionWithMeta,
+    instructions: InstructionSummary[],
+    cluster: ServerCluster,
+    genesisHash?: string,
+): TxShareData {
     return {
         dateUtc: formatDateUtc(tx.blockTime),
-        fee: tx.meta ? `${lamportsToSolString(tx.meta.fee)} SOL` : undefined,
+        fee: tx.meta ? `${lamportsToSolString(tx.meta.fee)} ${getNativeTokenSymbol(cluster, genesisHash)}` : undefined,
         instructions,
         signature,
         // The fee payer is always the first account key, which is what the detail card reads too.

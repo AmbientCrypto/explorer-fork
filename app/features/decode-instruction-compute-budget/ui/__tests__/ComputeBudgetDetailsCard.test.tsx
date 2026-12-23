@@ -32,7 +32,7 @@ describe('ComputeBudgetDetailsCard', () => {
             data: [0, 16, 39, 0, 0, 0, 202, 154, 59],
             rows: [
                 ['Requested Compute Units', '10,000 compute units'],
-                ['Additional Fee (SOL)', '◎1'],
+                ['Additional Fee (SOL)', '1 SOL'],
             ],
             title: 'Request Units (Deprecated)',
         },

@@ -1,5 +1,6 @@
 'use client';
 
+import { BRAND } from '@shared/lib/brand';
 import { useClusterPath } from '@utils/url';
 import Link from 'next/link';
 
@@ -13,7 +14,7 @@ export function Footer() {
             <PageContainer>
                 <div className="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between md:py-5">
                     <span className="text-xs font-medium uppercase tracking-[0.72px] text-heavy-metal-400">
-                        Solana explorer
+                        {BRAND.explorerName}
                     </span>
                     <nav className="flex items-center gap-5 text-xs tracking-[-0.24px] text-accent-700">
                         <Link className="transition-colors hover:text-accent-500" href={tosPath}>

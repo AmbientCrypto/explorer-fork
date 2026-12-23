@@ -1,5 +1,7 @@
 import { DEFAULT_SIGNATURE as mockSignature, gen } from '@__fixtures__/gen';
 import { truncateAddress } from '@entities/address';
+import { GENESIS_HASHES } from '@entities/chain-id';
+import { getServerGenesisHash } from '@entities/cluster/server';
 import type { TokenInfoLookup } from '@entities/token-info';
 import { tokenInfo } from '@entities/token-info/__fixtures__/token-info';
 import { lookupTokenInfo } from '@entities/token-info/server';
@@ -44,6 +46,9 @@ import { createReceipt } from '../create-receipt';
 import type { ReceiptResult } from '../receipt-data';
 
 vi.mock('../../api/get-tx');
+vi.mock('@entities/cluster/server', () => ({
+    getServerGenesisHash: vi.fn(async () => undefined),
+}));
 vi.mock('@entities/token-info/server', async () => ({
     ...(await vi.importActual<typeof import('@entities/token-info/server')>('@entities/token-info/server')),
     lookupTokenInfo: vi.fn(async () => ({ kind: 'not-listed' })),
@@ -89,7 +94,7 @@ describe('createReceipt', () => {
                 total: {
                     formatted: '0.3',
                     raw: 300000000,
-                    unit: 'SOL',
+                    unit: 'AMB',
                 },
             });
             expect(receipt.date).toBeDefined();
@@ -107,20 +112,20 @@ describe('createReceipt', () => {
 
             expect(receipt).toMatchObject({
                 kind: 'sol',
-                total: { formatted: '0.14', raw: 140000000, unit: 'SOL' },
+                total: { formatted: '0.14', raw: 140000000, unit: 'AMB' },
                 transfers: [
                     {
-                        amount: { formatted: '0.08', raw: 80000000, unit: 'SOL' },
+                        amount: { formatted: '0.08', raw: 80000000, unit: 'AMB' },
                         receiver: { address: RECEIVER.toBase58() },
                         sender: { address: SENDER.toBase58() },
                     },
                     {
-                        amount: { formatted: '0.05', raw: 50000000, unit: 'SOL' },
+                        amount: { formatted: '0.05', raw: 50000000, unit: 'AMB' },
                         receiver: { address: RECEIVER_2.toBase58() },
                         sender: { address: SENDER.toBase58() },
                     },
                     {
-                        amount: { formatted: '0.01', raw: 10000000, unit: 'SOL' },
+                        amount: { formatted: '0.01', raw: 10000000, unit: 'AMB' },
                         receiver: { address: RECEIVER.toBase58() },
                         sender: { address: SENDER.toBase58() },
                     },
@@ -150,7 +155,7 @@ describe('createReceipt', () => {
                 total: {
                     formatted: '0.5',
                     raw: 500000000,
-                    unit: 'SOL',
+                    unit: 'AMB',
                 },
             });
         });
@@ -166,6 +171,40 @@ describe('createReceipt', () => {
             expect(receipt).toMatchObject({
                 network: 'Devnet',
             });
+        });
+
+        it('should format native receipt and fee units as SOL on Edgenet and on a Solana Mainnet RPC override', async () => {
+            vi.mocked(getTx).mockResolvedValueOnce({
+                cluster: Cluster.Edgenet,
+                transaction: mockSingleTransferTransaction,
+            });
+            const edgenetReceipt = unwrap(await createReceipt(mockSignature));
+            expect(edgenetReceipt).toMatchObject({
+                fee: { unit: 'SOL' },
+                total: { unit: 'SOL' },
+            });
+
+            const solanaOverrideUrl = 'https://solana-mainnet.example.com';
+            vi.stubEnv('MAINNET_RPC_URL', solanaOverrideUrl);
+            try {
+                vi.mocked(getServerGenesisHash).mockImplementationOnce(async (rpcUrl: string) =>
+                    rpcUrl === solanaOverrideUrl ? GENESIS_HASHES.MAINNET : GENESIS_HASHES.AMBIENT_KALGAN,
+                );
+                vi.mocked(getTx).mockResolvedValueOnce({
+                    cluster: Cluster.Mainnet,
+                    transaction: mockSingleTransferTransaction,
+                });
+
+                const solanaOverrideReceipt = unwrap(await createReceipt(mockSignature));
+
+                expect(getServerGenesisHash).toHaveBeenLastCalledWith(solanaOverrideUrl);
+                expect(solanaOverrideReceipt).toMatchObject({
+                    fee: { unit: 'SOL' },
+                    total: { unit: 'SOL' },
+                });
+            } finally {
+                vi.unstubAllEnvs();
+            }
         });
 
         it('should create SOL receipt for the tip when transaction has USDC transferChecked and Jito SOL tip', async () => {
@@ -220,7 +259,7 @@ describe('createReceipt', () => {
                 kind: 'sol',
                 receiver: { address: RECEIVER.toBase58() },
                 sender: { address: derived.toBase58() },
-                total: { formatted: '0.05', raw: 50000000, unit: 'SOL' },
+                total: { formatted: '0.05', raw: 50000000, unit: 'AMB' },
             });
         });
 
@@ -250,15 +289,15 @@ describe('createReceipt', () => {
             const receipt = unwrap(await createReceipt(mockSignature));
 
             expect(receipt.kind).toBe('sol');
-            expect(receipt.total).toMatchObject({ formatted: '0.13', raw: 130000000, unit: 'SOL' });
+            expect(receipt.total).toMatchObject({ formatted: '0.13', raw: 130000000, unit: 'AMB' });
             expect(receipt.transfers).toHaveLength(2);
             expect(receipt.transfers?.[0]).toMatchObject({
-                amount: { raw: 80000000, unit: 'SOL' },
+                amount: { raw: 80000000, unit: 'AMB' },
                 receiver: { address: RECEIVER.toBase58() },
                 sender: { address: SENDER.toBase58() },
             });
             expect(receipt.transfers?.[1]).toMatchObject({
-                amount: { raw: 50000000, unit: 'SOL' },
+                amount: { raw: 50000000, unit: 'AMB' },
                 receiver: { address: RECEIVER_2.toBase58() },
                 sender: { address: derived.toBase58() },
             });
@@ -529,10 +568,10 @@ describe('createReceipt', () => {
             const receipt = unwrap(await createReceipt(mockSignature));
 
             expect(receipt.kind).toBe('sol');
-            expect(receipt.total).toMatchObject({ formatted: '0.14', raw: 140000000, unit: 'SOL' });
+            expect(receipt.total).toMatchObject({ formatted: '0.14', raw: 140000000, unit: 'AMB' });
             expect(receipt.transfers).toHaveLength(3);
             expect(receipt.transfers?.[0]).toMatchObject({
-                amount: { formatted: '0.08', raw: 80000000, unit: 'SOL' },
+                amount: { formatted: '0.08', raw: 80000000, unit: 'AMB' },
                 receiver: { address: RECEIVER.toBase58() },
                 sender: { address: SENDER.toBase58() },
             });
@@ -653,7 +692,7 @@ describe('createReceipt', () => {
             const receipt = unwrap(await createReceipt(mockSignature));
 
             expect(receipt.kind).toBe('sol');
-            expect(receipt.total).toMatchObject({ formatted: '0.001', raw: 1000000, unit: 'SOL' });
+            expect(receipt.total).toMatchObject({ formatted: '0.001', raw: 1000000, unit: 'AMB' });
             expect(receipt.sender.address).toBe(feePayer.toBase58());
             expect(receipt.receiver.address).toBe(recipient.toBase58());
             expect(receipt.transfers).toBeUndefined();

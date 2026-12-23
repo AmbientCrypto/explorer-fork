@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import type { jsPDF } from 'jspdf';
 
 import type { FormattedReceipt } from '../types';
@@ -94,7 +95,7 @@ export async function generateMultiTransferPdf(
     const feeBottom = drawDetailCell(
         doc,
         'Network fee',
-        [`${receipt.fee.formatted} SOL`],
+        [`${receipt.fee.formatted} ${receipt.fee.unit ?? BRAND.tokenSymbol}`],
         DETAILS_COL2_X,
         y,
         TEXT_STYLES.valueMono,

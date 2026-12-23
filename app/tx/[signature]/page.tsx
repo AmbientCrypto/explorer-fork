@@ -3,6 +3,7 @@ import '../../styles/styles.css';
 import { isReceiptEnabled, RECEIPT_BASE_URL, RECEIPT_OG_IMAGE_VERSION } from '@features/receipt/server';
 import { buildCompositeSignature, getClusterParam } from '@features/receipt/server';
 import { getTxOgImageUrl, getTxOpenGraph, getTxPageUrl } from '@features/transaction-share/server';
+import { BRAND, formatExplorerTitle } from '@shared/lib/brand';
 import { IMAGE_SIZE } from '@shared/lib/og/image-size';
 import { Cluster, clusterFromSlug, clusterSlug } from '@utils/cluster';
 import type { SignatureProps } from '@utils/index';
@@ -28,8 +29,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const isReceiptView = searchParams['view'] === 'receipt' && isReceiptEnabled;
 
     if (isReceiptView) {
-        const title = `Receipt | ${signature.slice(0, 16)}... | Solana`;
-        const description = `Transaction receipt for ${signature} on Solana blockchain`;
+        const title = formatExplorerTitle(`Receipt | ${signature.slice(0, 16)}...`);
+        const description = `Transaction receipt for ${signature} on ${BRAND.networkName} blockchain`;
 
         const baseUrl = RECEIPT_BASE_URL;
 
@@ -48,7 +49,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
             description,
             openGraph: {
                 description,
-                ...(ogImageUrl && { images: [{ ...IMAGE_SIZE, alt: 'Solana Transaction Receipt', url: ogImageUrl }] }),
+                ...(ogImageUrl && {
+                    images: [{ ...IMAGE_SIZE, alt: `${BRAND.networkName} Transaction Receipt`, url: ogImageUrl }],
+                }),
                 title,
                 type: 'website',
                 url: pageUrl,
@@ -64,8 +67,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
         };
     }
 
-    const description = `Details of the Solana transaction with signature ${signature}`;
-    const title = `Transaction | ${signature.slice(0, 16)}... | Solana`;
+    const description = `Details of the ${BRAND.networkName} transaction with signature ${signature}`;
+    const title = formatExplorerTitle(`Transaction | ${signature.slice(0, 16)}...`);
 
     if (isCustomCluster) {
         return {

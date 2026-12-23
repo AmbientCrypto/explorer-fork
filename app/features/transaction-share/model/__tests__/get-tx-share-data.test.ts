@@ -1,4 +1,5 @@
 import { gen } from '@__fixtures__/gen';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { getBase58Decoder } from '@solana/kit';
 import {
     ComputeBudgetProgram,
@@ -14,7 +15,12 @@ import { Logger } from '@/app/shared/lib/logger';
 
 const mocks = vi.hoisted(() => ({
     getIdlNames: vi.fn(),
+    getServerGenesisHash: vi.fn(),
     getTx: vi.fn(),
+}));
+
+vi.mock('@entities/cluster/server', () => ({
+    getServerGenesisHash: mocks.getServerGenesisHash,
 }));
 
 vi.mock('@entities/transaction-data', async () => {
@@ -127,7 +133,7 @@ describe('should shape the transaction behind an OG image', () => {
         expect(result).toEqual({
             data: {
                 dateUtc: 'Nov 15, 2023 at 22:13:20 UTC',
-                fee: '0.000005 SOL',
+                fee: '0.000005 AMB',
                 instructions: [],
                 signature: SIGNATURE,
                 signer: SIGNER.toBase58(),
@@ -137,6 +143,32 @@ describe('should shape the transaction behind an OG image', () => {
             },
             kind: 'ok',
         });
+    });
+
+    it('should format fee as AMB on Ambient Mainnet and SOL on Edgenet or a Solana Mainnet RPC override', async () => {
+        mocks.getServerGenesisHash.mockResolvedValueOnce(GENESIS_HASHES.AMBIENT_KALGAN);
+        const ambientResult = await getTxShareData(SIGNATURE, Cluster.Mainnet);
+        expect(ambientResult).toMatchObject({ data: { fee: '0.000005 AMB' }, kind: 'ok' });
+
+        mocks.getServerGenesisHash.mockResolvedValueOnce(undefined);
+        const edgenetResult = await getTxShareData(SIGNATURE, Cluster.Edgenet);
+        expect(edgenetResult).toMatchObject({ data: { fee: '0.000005 SOL' }, kind: 'ok' });
+
+        const solanaOverrideUrl = 'https://solana-mainnet.example.com';
+        vi.stubEnv('MAINNET_RPC_URL', solanaOverrideUrl);
+        try {
+            mocks.getServerGenesisHash.mockImplementationOnce(async (rpcUrl: string) =>
+                rpcUrl === solanaOverrideUrl ? GENESIS_HASHES.MAINNET : GENESIS_HASHES.AMBIENT_KALGAN,
+            );
+            const solanaOverrideResult = await getTxShareData(SIGNATURE, Cluster.Mainnet);
+
+            expect(mocks.getServerGenesisHash).toHaveBeenLastCalledWith(solanaOverrideUrl, {
+                abortSignal: expect.any(AbortSignal),
+            });
+            expect(solanaOverrideResult).toMatchObject({ data: { fee: '0.000005 SOL' }, kind: 'ok' });
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 
     it('should print a placeholder when the transaction has no block time', async () => {

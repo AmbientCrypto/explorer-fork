@@ -8,6 +8,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@components/shared/ui/dialog';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
+import { BRAND } from '@shared/lib/brand';
 import { AlertCircle, Send } from 'react-feather';
 
 type MainnetWarningDialogProps = {
@@ -19,6 +21,7 @@ type MainnetWarningDialogProps = {
 
 // FIXME: missing Storybook story — pure-prop dialog, easy to story (open/closed variants + fn callbacks).
 export function MainnetWarningDialog({ open, onOpenChange, onConfirm, onCancel }: MainnetWarningDialogProps) {
+    const nativeSymbol = useNativeTokenSymbol();
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
@@ -30,13 +33,13 @@ export function MainnetWarningDialog({ open, onOpenChange, onConfirm, onCancel }
                 </DialogHeader>
                 <div className="space-y-2 pl-6">
                     <DialogDescription>
-                        You&apos;re connected to Mainnet. Any SOL you send now is permanent and costs real money. Make
-                        sure the details are correct before continuing.
+                        You&apos;re connected to Mainnet. Any {nativeSymbol} you send now is permanent and costs real
+                        money. Make sure the details are correct before continuing.
                     </DialogDescription>
                     <p className="text-sm text-neutral-400">
                         Please take note that this is a beta version feature and is provided on an &quot;as is&quot; and
-                        &quot;as available&quot; basis. Solana Explorer does not provide any warranties and will not be
-                        liable for any loss, direct or indirect, through continued use of this feature.
+                        &quot;as available&quot; basis. {BRAND.explorerName} does not provide any warranties and will
+                        not be liable for any loss, direct or indirect, through continued use of this feature.
                     </p>
                 </div>
                 <DialogFooter>

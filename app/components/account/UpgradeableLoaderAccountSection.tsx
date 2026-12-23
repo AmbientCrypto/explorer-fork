@@ -10,6 +10,8 @@ import { useSquadsMultisigLookup } from '@entities/squads-multisig';
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { useNativeTokenSymbol } from '@providers/use-native-token-symbol';
+import { formatNativeUnitLabel } from '@shared/lib/brand';
 import { toKitAddress } from '@shared/lib/web3js-compat';
 import type { PublicKey } from '@solana/web3.js';
 import { addressLabel } from '@utils/tx';
@@ -75,6 +77,7 @@ export function UpgradeableProgramSection({
 }) {
     const refresh = useRefreshAccount();
     const { cluster, genesisHash } = useCluster();
+    const nativeSymbol = useNativeTokenSymbol();
 
     const label = addressLabel(account.pubkey.toBase58(), cluster);
     const verifiedBuildsSupported = supportsVerifiedBuilds(cluster, genesisHash);
@@ -98,7 +101,7 @@ export function UpgradeableProgramSection({
                         value: label,
                     },
                     {
-                        label: 'Balance (SOL)',
+                        label: formatNativeUnitLabel('Balance', nativeSymbol),
                         value: <SolBalance lamports={account.lamports} />,
                     },
                     {
@@ -177,6 +180,7 @@ export function UpgradeableProgramDataSection({
     programData: ProgramDataAccountInfo;
 }) {
     const refresh = useRefreshAccount();
+    const nativeSymbol = useNativeTokenSymbol();
     return (
         <AccountCard
             title="Program Executable Data Account"
@@ -191,7 +195,7 @@ export function UpgradeableProgramDataSection({
                         value: <Address pubkey={account.pubkey} raw />,
                     },
                     {
-                        label: 'Balance (SOL)',
+                        label: formatNativeUnitLabel('Balance', nativeSymbol),
                         value: <SolBalance lamports={account.lamports} />,
                     },
                     account.space !== undefined && {
@@ -228,6 +232,7 @@ export function UpgradeableProgramBufferSection({
     programBuffer: ProgramBufferAccountInfo;
 }) {
     const refresh = useRefreshAccount();
+    const nativeSymbol = useNativeTokenSymbol();
     const bufferHash = React.useMemo(() => hashProgramBuffer(programBuffer), [programBuffer]);
     return (
         <AccountCard
@@ -243,7 +248,7 @@ export function UpgradeableProgramBufferSection({
                         value: <Address pubkey={account.pubkey} raw />,
                     },
                     {
-                        label: 'Balance (SOL)',
+                        label: formatNativeUnitLabel('Balance', nativeSymbol),
                         value: <SolBalance lamports={account.lamports} />,
                     },
                     account.space !== undefined && {

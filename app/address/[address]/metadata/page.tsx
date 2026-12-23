@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import getReadableTitleFromAddress, { type AddressPageMetadataProps } from '@utils/get-readable-title-from-address';
 import type { Metadata } from 'next/types';
 
@@ -14,8 +15,8 @@ type Props = Readonly<{
 export async function generateMetadata(props: AddressPageMetadataProps): Promise<Metadata> {
     const { address } = await props.params;
     return {
-        description: `Metadata for address ${address} on Solana`,
-        title: `Metadata | ${await getReadableTitleFromAddress(props)} | Solana`,
+        description: `Metadata for address ${address} on ${BRAND.networkName}`,
+        title: `Metadata | ${await getReadableTitleFromAddress(props)} | ${BRAND.titleSuffix}`,
     };
 }
 

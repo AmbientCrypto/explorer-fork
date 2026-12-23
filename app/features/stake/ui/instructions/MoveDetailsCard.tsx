@@ -7,7 +7,7 @@ export const MoveStakeDetailsCard = defineInstructionCard<MoveStakeInfo>({
         address('Stake Source', info.source),
         address('Stake Destination', info.destination),
         address('Authority Address', info.stakeAuthority),
-        sol('Move Amount (SOL)', info.lamports),
+        sol('Move Amount', info.lamports),
     ],
     title: 'Stake Program: Move Stake',
 });
@@ -17,7 +17,7 @@ export const MoveLamportsDetailsCard = defineInstructionCard<MoveLamportsInfo>({
         address('Source', info.source),
         address('Destination', info.destination),
         address('Authority Address', info.stakeAuthority),
-        sol('Move Amount (SOL)', info.lamports),
+        sol('Move Amount', info.lamports),
     ],
     title: 'Stake Program: Move Lamports',
 });

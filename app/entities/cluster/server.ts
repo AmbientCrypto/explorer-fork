@@ -1,6 +1,7 @@
 import 'server-only';
 
 export { getRpc, type SolanaRpc } from './api/get-rpc';
+export { clearServerGenesisHashCache, getServerGenesisHash } from './api/get-server-genesis-hash';
 export {
     clusterFromParam,
     resolveServerClusterUrl,

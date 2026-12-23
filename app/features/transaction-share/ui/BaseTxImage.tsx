@@ -1,5 +1,6 @@
 import { truncateAddress } from '@entities/address';
 import { type InstructionSummary, UNKNOWN_PROGRAM_NAME } from '@entities/transaction-data';
+import { BRAND } from '@shared/lib/brand';
 import type { ReactNode } from 'react';
 
 import { Logo } from '@/app/shared/components/SolanaLogo';
@@ -71,7 +72,7 @@ export function BaseTxImage({ data, glows, signature }: BaseTxImageProps) {
             {data && <Footer data={data} />}
             {!data && (
                 <FallbackMessage title={<TransactionTitle signature={signature} />}>
-                    <span>See the transaction details on the Solana Explorer.</span>
+                    <span>See the transaction details on {BRAND.explorerName}.</span>
                 </FallbackMessage>
             )}
         </Card>

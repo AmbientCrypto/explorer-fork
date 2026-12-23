@@ -18,6 +18,7 @@ export function useReceiptResult(
             if (!tx) return undefined;
             return extractReceiptData({
                 cluster,
+                genesisHash,
                 lookupTokenInfo: mint => lookupTokenInfo({ cluster, genesisHash, mint }),
                 tx,
             });

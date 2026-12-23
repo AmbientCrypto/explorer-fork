@@ -6,7 +6,7 @@ export const DepositDelegatorRewardsDetailsCard = defineInstructionCard<DepositD
     fields: info => [
         address('Vote Account', info.voteAccount),
         address('Source', info.source),
-        sol('Deposit Amount (SOL)', info.deposit),
+        sol('Deposit Amount', info.deposit),
     ],
     title: 'Vote: Deposit Delegator Rewards',
 });

@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import type { Metadata } from 'next/types';
 
 import { withTraceData } from '@/app/shared/lib/sentry';
@@ -16,8 +17,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const { signature } = await props.params;
 
     return withTraceData({
-        description: `Interactively inspect the transaction with signature ${signature} on Solana`,
-        title: `Transaction Inspector | ${signature} | Solana`,
+        description: `Interactively inspect the transaction with signature ${signature} on ${BRAND.networkName}`,
+        title: `Transaction Inspector | ${signature} | ${BRAND.titleSuffix}`,
     });
 }
 

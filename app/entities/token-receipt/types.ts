@@ -6,6 +6,7 @@ export type FormattedBaseReceipt = {
     fee: {
         raw: number;
         formatted: string;
+        unit?: string | undefined;
     };
     total: {
         raw: number;

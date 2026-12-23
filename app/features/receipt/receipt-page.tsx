@@ -8,6 +8,7 @@ import { FetchStatus } from '@providers/cache';
 import { useCluster } from '@providers/cluster';
 import { useFetchTransactionStatus, useTransactionDetails, useTransactionStatus } from '@providers/transactions';
 import { useFetchTransactionDetails } from '@providers/transactions/parsed';
+import { BRAND, getNativeTokenSymbol, isSolanaNetwork } from '@shared/lib/brand';
 import type { TransactionSignature } from '@solana/web3.js';
 import { clusterName, ClusterStatus } from '@utils/cluster';
 import { useClusterPath } from '@utils/url';
@@ -40,7 +41,8 @@ export function Receipt({ signature, autoRefresh }: ReceiptProps & WithAutoRefre
     const fetchDetails = useFetchTransactionDetails();
     const status = useTransactionStatus(signature);
     const details = useTransactionDetails(signature);
-    const { status: clusterStatus } = useCluster();
+    const { cluster, genesisHash, status: clusterStatus } = useCluster();
+    const nativeSymbol = getNativeTokenSymbol(cluster, genesisHash);
     const transactionPath = useClusterPath({ pathname: `/tx/${signature}` });
 
     const tx = details?.data?.transactionWithMeta;
@@ -105,7 +107,7 @@ export function Receipt({ signature, autoRefresh }: ReceiptProps & WithAutoRefre
                 timestamp={tx?.blockTime}
                 onViewTxClick={handleViewTxClick}
                 onRedirect={handleRedirect}
-                message={messageForReason(reason)}
+                message={messageForReason(reason, nativeSymbol)}
             />
         );
     }
@@ -113,14 +115,17 @@ export function Receipt({ signature, autoRefresh }: ReceiptProps & WithAutoRefre
     return <ReceiptContent receipt={receipt} signature={signature} status={status} transactionPath={transactionPath} />;
 }
 
-export function messageForReason(reason: ReceiptUnavailabilityReason | undefined): string | undefined {
+export function messageForReason(
+    reason: ReceiptUnavailabilityReason | undefined,
+    nativeSymbol: string = BRAND.tokenSymbol,
+): string | undefined {
     switch (reason) {
         case 'mixed-mint':
             return 'Receipts are only available when all token transfers in a transaction use the same mint. This transaction transfers multiple different tokens.';
         case 'inner-transfers':
             return 'Receipts are only available for simple transfers. This transaction contains inner program instructions.';
         case 'no-transfers':
-            return 'No transfer instructions found. Receipts are only available for SOL and token transfers.';
+            return `No transfer instructions found. Receipts are only available for ${nativeSymbol} and token transfers.`;
         case undefined:
             return undefined;
     }
@@ -155,10 +160,16 @@ function ReceiptContent({ receipt, signature, status, transactionPath }: Receipt
     const tokenLink = useExplorerLink(receiptMint ? `/address/${receiptMint}` : '');
     const logoURI = receipt.logoURI ? getProxiedUri(receipt.logoURI) : undefined;
 
-    const priceResult = useTokenPrice(receiptMint ?? NATIVE_MINT_ADDRESS);
+    // Native USD quotes come from Solana's wrapped SOL mint on Jupiter, so suppress them on Ambient
+    // while keeping SPL token quotes and Solana native SOL quotes working.
+    const isSolana = isSolanaNetwork(cluster, genesisHash);
+    const targetMint = receiptMint ?? NATIVE_MINT_ADDRESS;
+    const priceMint = !isSolana && targetMint === NATIVE_MINT_ADDRESS ? undefined : targetMint;
+    const priceResult = useTokenPrice(priceMint);
     const isPriceLoading = priceResult?.status === PriceStatus.Loading;
     const amount = getReceiptAmount(receipt);
-    const usdValue = priceResult?.price != null ? formatUsdValue(amount, priceResult.price, USD_FALLBACK) : undefined;
+    const usdValue =
+        priceMint && priceResult?.price != null ? formatUsdValue(amount, priceResult.price, USD_FALLBACK) : undefined;
 
     const downloadCsv = useCallback(async () => {
         try {

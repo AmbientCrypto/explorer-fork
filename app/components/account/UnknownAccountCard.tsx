@@ -6,20 +6,22 @@ import { AdjacentClusterLink, SearchingClusterIndicator, useClusterResourceSearc
 import { AccountCard } from '@features/account';
 import type { Account } from '@providers/accounts';
 import { useCluster } from '@providers/cluster';
+import { formatNativeUnitLabel, getNativeTokenSymbol } from '@shared/lib/brand';
 import { address as createAddress, createSolanaRpc } from '@solana/kit';
 import { addressLabel } from '@utils/tx';
 
 import { type KeyValueRowInput, KeyValueRows } from '@/app/shared/ui/key-value';
 
 export function UnknownAccountCard({ account }: { account: Account }) {
-    const { cluster } = useCluster();
+    const { cluster, genesisHash } = useCluster();
+    const nativeSymbol = getNativeTokenSymbol(cluster, genesisHash);
 
     const label = addressLabel(account.pubkey.toBase58(), cluster);
     const rows: KeyValueRowInput[] = [
         { label: 'Address', value: <Address pubkey={account.pubkey} raw /> },
         label && { label: 'Address Label', value: label },
         {
-            label: 'Balance (SOL)',
+            label: formatNativeUnitLabel('Balance', nativeSymbol),
             value:
                 account.lamports === 0 ? (
                     <AccountNofFound account={account} />

@@ -20,7 +20,7 @@ describe('GET /robots.txt', () => {
         expect(response.status).toBe(200);
         expect(body).toContain('Allow: /');
         expect(body).toContain('Disallow: /api/');
-        expect(body).toContain('Sitemap: https://explorer.solana.com/sitemap.xml');
+        expect(body).toContain('Sitemap: https://explorer.ambient.xyz/sitemap.xml');
     });
 
     it('should disallow /mcp and allow /mcp/start', async () => {

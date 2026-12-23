@@ -1,3 +1,4 @@
+import { BRAND } from '@shared/lib/brand';
 import { IMAGE_SIZE } from '@shared/lib/og/image-size';
 import { Cluster, clusterSlug, type ServerCluster } from '@utils/cluster';
 import { EXPLORER_BASE_URL } from '@utils/env';
@@ -8,7 +9,7 @@ import type { Metadata } from 'next/types';
  */
 export function getTxOpenGraph(signature: string, cluster?: ServerCluster): Metadata['openGraph'] {
     return {
-        images: [{ ...IMAGE_SIZE, alt: 'Solana Transaction', url: getTxOgImageUrl(signature, cluster) }],
+        images: [{ ...IMAGE_SIZE, alt: `${BRAND.networkName} Transaction`, url: getTxOgImageUrl(signature, cluster) }],
         type: 'website',
         url: getTxPageUrl(signature, cluster),
     };

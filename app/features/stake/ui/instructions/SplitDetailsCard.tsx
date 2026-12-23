@@ -7,7 +7,7 @@ export const SplitDetailsCard = defineInstructionCard<SplitInfo>({
         address('Stake Address', info.stakeAccount),
         address('Authority Address', info.stakeAuthority),
         address('New Stake Address', info.newSplitAccount),
-        sol('Split Amount (SOL)', info.lamports),
+        sol('Split Amount', info.lamports),
     ],
     title: 'Stake Program: Split Stake',
 });

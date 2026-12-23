@@ -6,7 +6,7 @@ export const NonceWithdrawDetailsCard = defineInstructionCard<WithdrawNonceInfo>
         address('Nonce Address', info.nonceAccount),
         address('Authority Address', info.nonceAuthority),
         address('To Address', info.destination),
-        sol('Withdraw Amount (SOL)', info.lamports),
+        sol('Withdraw Amount', info.lamports),
     ],
     title: 'System Program: Withdraw Nonce',
 });
