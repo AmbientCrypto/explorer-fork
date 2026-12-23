@@ -9,6 +9,18 @@ import type {
 } from '@solana/web3.js';
 
 /**
+ * Named program error attached by Ambient JSON-parsed RPC responses.
+ */
+export type ParsedProgramError = {
+    code: number;
+    instructionIndex: number;
+    message?: string;
+    name: string;
+    program: string;
+    programId: string;
+};
+
+/**
  * A parsed transaction in the shape the transaction detail page consumes.
  *
  * Matches web3.js `ParsedTransactionWithMeta` except for the token balances, which hold exact amounts.
@@ -17,6 +29,7 @@ import type {
 export type TransactionWithMeta = Omit<ParsedTransactionWithMeta, 'meta'> & {
     meta:
         | (Omit<ParsedTransactionMeta, 'postTokenBalances' | 'preTokenBalances'> & {
+              parsedProgramError?: ParsedProgramError;
               postTokenBalances?: TransactionTokenBalance[];
               preTokenBalances?: TransactionTokenBalance[];
           })

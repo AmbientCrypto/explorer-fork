@@ -11,7 +11,7 @@ import { FEE_AMOUNT_KEYS } from '@validators/accounts/token-extension';
 
 import { withNumbersInsteadOfBigInts } from '@/app/shared/lib/bigint-to-number';
 
-import type { TransactionWithMeta } from '../model/types';
+import type { ParsedProgramError, TransactionWithMeta } from '../model/types';
 
 type RpcAccountKey = Readonly<{
     pubkey: string;
@@ -39,6 +39,15 @@ type RpcTokenBalance = Readonly<{
     }>;
 }>;
 
+type RpcParsedProgramError = Readonly<{
+    code: number | bigint;
+    instructionIndex: number | bigint;
+    message?: string | undefined;
+    name: string;
+    program: string;
+    programId: string;
+}>;
+
 type RpcMeta = Readonly<{
     computeUnitsConsumed?: bigint;
     /**
@@ -52,6 +61,11 @@ type RpcMeta = Readonly<{
     innerInstructions?: readonly Readonly<{ index: number; instructions: readonly RpcInstruction[] }>[] | null;
     loadedAddresses?: Readonly<{ readonly: readonly string[]; writable: readonly string[] }>;
     logMessages: readonly string[] | null;
+    /**
+     * Served by Ambient RPCs on failed JSON-parsed transactions, absent from kit's meta type.
+     * Numeric fields arrive as bigint because they are outside kit's numeric allow-list.
+     */
+    parsedProgramError?: RpcParsedProgramError | null | undefined;
     postBalances: readonly bigint[];
     postTokenBalances?: readonly RpcTokenBalance[];
     preBalances: readonly bigint[];
@@ -124,6 +138,7 @@ function adaptMeta(meta: RpcMeta | null): TransactionWithMeta['meta'] {
 
     const computeUnitsConsumed = toOptionalNumber(meta.computeUnitsConsumed);
     const costUnits = toOptionalNumber(meta.costUnits);
+    const parsedProgramError = adaptParsedProgramError(meta.parsedProgramError);
     return {
         ...(computeUnitsConsumed !== undefined && { computeUnitsConsumed }),
         ...(costUnits !== undefined && { costUnits }),
@@ -144,6 +159,7 @@ function adaptMeta(meta: RpcMeta | null): TransactionWithMeta['meta'] {
             },
         }),
         logMessages: meta.logMessages && [...meta.logMessages],
+        ...(parsedProgramError !== undefined && { parsedProgramError }),
         postBalances: meta.postBalances.map(Number),
         ...(meta.postTokenBalances && { postTokenBalances: meta.postTokenBalances.map(parseTokenBalance) }),
         preBalances: meta.preBalances.map(Number),
@@ -151,6 +167,52 @@ function adaptMeta(meta: RpcMeta | null): TransactionWithMeta['meta'] {
     };
 }
 /* eslint-enable unicorn/no-null */
+
+function adaptParsedProgramError(value: unknown): ParsedProgramError | undefined {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return undefined;
+    }
+
+    const candidate = value as Partial<Record<keyof RpcParsedProgramError, unknown>>;
+    const code = toSafeNonNegativeInteger(candidate.code);
+    const instructionIndex = toSafeNonNegativeInteger(candidate.instructionIndex);
+    if (
+        code === undefined ||
+        instructionIndex === undefined ||
+        typeof candidate.name !== 'string' ||
+        candidate.name.length === 0 ||
+        typeof candidate.program !== 'string' ||
+        candidate.program.length === 0 ||
+        typeof candidate.programId !== 'string' ||
+        candidate.programId.length === 0
+    ) {
+        return undefined;
+    }
+
+    return {
+        code,
+        instructionIndex,
+        ...(typeof candidate.message === 'string' && { message: candidate.message }),
+        name: candidate.name,
+        program: candidate.program,
+        programId: candidate.programId,
+    };
+}
+
+function toSafeNonNegativeInteger(value: unknown): number | undefined {
+    if (typeof value === 'bigint') {
+        if (value < 0n || value > BigInt(Number.MAX_SAFE_INTEGER)) {
+            return undefined;
+        }
+        return Number(value);
+    }
+
+    if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+        return value;
+    }
+
+    return undefined;
+}
 
 function adaptAccountKey(accountKey: RpcAccountKey): ParsedMessageAccount {
     return {
