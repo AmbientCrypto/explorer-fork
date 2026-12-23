@@ -1,4 +1,4 @@
-import { Cluster } from '@utils/cluster';
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 
 import { PROGRAM_INFO_BY_ID } from '@/app/utils/programs';
 import verifiedPrograms from '@/public/verified-programs.json';
@@ -18,10 +18,9 @@ const programs: VerifiedProgramEntry[] = verifiedPrograms as VerifiedProgramEntr
 /**
  * Search provider for OSecure-verified Solana programs.
  *
- * Searches against a pre-built JSON file of verified programs (updated daily
- * via GitHub Action). Matches program name or address, and marks results as
- * verified. Only returns results on mainnet: the pre-built snapshot covers
- * mainnet programs, even though OSEC also verifies builds on devnet.
+ * Searches against a pre-built JSON file of verified programs. Matches program
+ * name or address, and marks results as verified. Only returns results when the
+ * connected cluster matches the Solana mainnet genesis hash.
  */
 export const verifiedProgramsSearchProvider: SearchProvider = {
     kind: 'local',
@@ -29,7 +28,7 @@ export const verifiedProgramsSearchProvider: SearchProvider = {
     priority: 65,
     search(query: string, ctx: SearchContext): SearchOptions[] {
         if (query.length < 2) return [];
-        if (ctx.cluster !== Cluster.Mainnet) return [];
+        if (!isSolanaMainnetGenesis(ctx.genesisHash)) return [];
 
         const q = query.toLowerCase();
         const MAX_RESULTS = 10;

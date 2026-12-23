@@ -1,4 +1,5 @@
 import { gen } from '@__fixtures__/gen';
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { Logger } from '@shared/lib/logger';
 import { address } from '@solana/kit';
 import { Cluster } from '@utils/cluster';
@@ -18,11 +19,11 @@ describe('fetchSquadsMultisigLookup', () => {
         vi.clearAllMocks();
     });
 
-    it('should request the Explorer route on mainnet with a 10 second budget and return the multisig of a vault', async () => {
+    it('should request the Explorer route on Solana mainnet with a 10 second budget and return the multisig of a vault', async () => {
         const timeoutSpy = vi.spyOn(AbortSignal, 'timeout');
         fetchMock.mockResolvedValue(Response.json({ isSquad: true, multisig: MULTISIG, version: 'v3' }));
 
-        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet)).resolves.toEqual({
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Custom, GENESIS_HASHES.MAINNET)).resolves.toEqual({
             isSquad: true,
             multisig: MULTISIG,
             version: 'v3',
@@ -34,13 +35,17 @@ describe('fetchSquadsMultisigLookup', () => {
         );
     });
 
-    it('should return null without a request on another cluster', async () => {
-        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Devnet)).resolves.toBeNull();
+    it('should return null without a request on Ambient Kalgan or another non-Solana-mainnet cluster', async () => {
+        await expect(
+            fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN),
+        ).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet)).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Devnet, GENESIS_HASHES.DEVNET)).resolves.toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('should return null without a request when the program has no upgrade authority', async () => {
-        await expect(fetchSquadsMultisigLookup(undefined, Cluster.Mainnet)).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(undefined, Cluster.Mainnet, GENESIS_HASHES.MAINNET)).resolves.toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
@@ -50,14 +55,14 @@ describe('fetchSquadsMultisigLookup', () => {
     ])('should return null without a warning for %s', async (_, answerRequest) => {
         fetchMock.mockImplementation(answerRequest);
 
-        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet)).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet, GENESIS_HASHES.MAINNET)).resolves.toBeNull();
         expect(Logger.warn).not.toHaveBeenCalled();
     });
 
     it('should return null and warn with the status for a route error', async () => {
         fetchMock.mockResolvedValue(Response.json({ error: 'Failed' }, { status: 500 }));
 
-        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet)).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet, GENESIS_HASHES.MAINNET)).resolves.toBeNull();
         expect(Logger.warn).toHaveBeenCalledWith('[squads-multisig] Vault check route returned 500', {
             programAuthority: AUTHORITY,
         });
@@ -66,7 +71,7 @@ describe('fetchSquadsMultisigLookup', () => {
     it('should return null and report to Sentry a route body that is neither a vault check answer nor an unknown result', async () => {
         fetchMock.mockResolvedValue(Response.json({ isSquad: 'maybe' }));
 
-        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet)).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet, GENESIS_HASHES.MAINNET)).resolves.toBeNull();
         expect(Logger.error).toHaveBeenCalledWith(
             new Error('[squads-multisig] Vault check route answered an unexpected body'),
             { sentry: 'always', sentryExtras: { programAuthority: AUTHORITY } },
@@ -77,7 +82,7 @@ describe('fetchSquadsMultisigLookup', () => {
         const error = new TypeError('Failed to fetch');
         fetchMock.mockRejectedValue(error);
 
-        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet)).resolves.toBeNull();
+        await expect(fetchSquadsMultisigLookup(AUTHORITY, Cluster.Mainnet, GENESIS_HASHES.MAINNET)).resolves.toBeNull();
         expect(Logger.warn).toHaveBeenCalledWith('[squads-multisig] Vault check route request failed', {
             error,
             programAuthority: AUTHORITY,

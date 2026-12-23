@@ -1,3 +1,5 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
+
 import { PROGRAM_INFO_BY_ID } from '@/app/utils/programs';
 import verifiedPrograms from '@/public/verified-programs.json';
 
@@ -32,6 +34,8 @@ export const programSearchProvider: SearchProvider = {
 
         if (matchedPrograms.length === 0) return [];
 
+        const isSolanaMainnet = isSolanaMainnetGenesis(ctx.genesisHash);
+
         return [
             {
                 label: SearchGroup.Programs,
@@ -41,7 +45,7 @@ export const programSearchProvider: SearchProvider = {
                     sublabel: address,
                     type: 'address',
                     value: [name, address],
-                    ...(verifiedAddresses.has(address) && { verified: true }),
+                    ...(isSolanaMainnet && verifiedAddresses.has(address) && { verified: true }),
                 })),
             },
         ];

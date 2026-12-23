@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { GENESIS_HASHES } from '@entities/chain-id';
 import { useCluster } from '@providers/cluster';
 import { renderHook } from '@testing-library/react';
 import { Cluster } from '@utils/cluster';
@@ -14,8 +15,8 @@ vi.mock('swr', () => ({ default: vi.fn() }));
 
 const USER_ADDRESS = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 
-function mockCluster(cluster: Cluster) {
-    vi.mocked(useCluster).mockReturnValue({ cluster } as ReturnType<typeof useCluster>);
+function mockCluster(cluster: Cluster, genesisHash?: string) {
+    vi.mocked(useCluster).mockReturnValue({ cluster, genesisHash } as ReturnType<typeof useCluster>);
 }
 
 describe.each([
@@ -27,10 +28,12 @@ describe.each([
     });
 
     it.each([
-        ['the cluster is not Mainnet or Custom', Cluster.Devnet, USER_ADDRESS],
-        ['userAddress is empty', Cluster.Mainnet, ''],
-    ])('should not request when %s', (_label, cluster, userAddress) => {
-        mockCluster(cluster);
+        ['Ambient Kalgan', Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN, USER_ADDRESS],
+        ['unset genesis hash', Cluster.Mainnet, undefined, USER_ADDRESS],
+        ['Solana Devnet', Cluster.Custom, GENESIS_HASHES.DEVNET, USER_ADDRESS],
+        ['userAddress is empty', Cluster.Custom, GENESIS_HASHES.MAINNET, ''],
+    ])('should not request when %s', (_label, cluster, genesisHash, userAddress) => {
+        mockCluster(cluster, genesisHash);
 
         renderHook(() => useUserDomains(userAddress));
 
@@ -38,10 +41,10 @@ describe.each([
     });
 
     it.each([
-        ['Mainnet', Cluster.Mainnet],
-        ['a Custom cluster', Cluster.Custom],
-    ])('should request with the SWR key on %s and return the SWR response', (_label, cluster) => {
-        mockCluster(cluster);
+        ['Mainnet with Solana mainnet genesis hash', Cluster.Mainnet, GENESIS_HASHES.MAINNET],
+        ['a Custom cluster with Solana mainnet genesis hash', Cluster.Custom, GENESIS_HASHES.MAINNET],
+    ])('should request with the SWR key on %s and return the SWR response', (_label, cluster, genesisHash) => {
+        mockCluster(cluster, genesisHash);
         const response = { data: [{ address: 'addr1', name: 'alice.abc' }] } as ReturnType<typeof useSWR>;
         vi.mocked(useSWR).mockReturnValue(response);
 

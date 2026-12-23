@@ -1,8 +1,8 @@
+import { isSolanaMainnetGenesis } from '@entities/chain-id';
 import { is, number, type } from 'superstruct';
 import useSWR from 'swr';
 
 import { useCluster } from '@/app/providers/cluster';
-import { Cluster } from '@/app/utils/cluster';
 
 import { RISK_MAX_LEVEL_GOOD, RISK_MAX_LEVEL_WARNING } from '../config';
 import { TOKEN_VERIFICATION_SWR_CONFIG } from './token-verification-cache';
@@ -38,8 +38,8 @@ function getRiskLevel(score: number): ERiskLevel {
     return ERiskLevel.Danger;
 }
 
-function getRugCheckSwrKey(cluster: Cluster, mintAddress?: string): RugCheckSwrKey | null {
-    if (!mintAddress || cluster !== Cluster.Mainnet) {
+function getRugCheckSwrKey(genesisHash: string | undefined, mintAddress?: string): RugCheckSwrKey | null {
+    if (!mintAddress || !isSolanaMainnetGenesis(genesisHash)) {
         return null;
     }
 
@@ -71,8 +71,8 @@ async function fetchRugCheckVerification([, mintAddress]: RugCheckSwrKey): Promi
 }
 
 export function useRugCheckVerification(mintAddress?: string): RugCheckResult | undefined {
-    const { cluster } = useCluster();
-    const swrKey = getRugCheckSwrKey(cluster, mintAddress);
+    const { genesisHash } = useCluster();
+    const swrKey = getRugCheckSwrKey(genesisHash, mintAddress);
     const { data, isLoading } = useSWR(swrKey, fetchRugCheckVerification, TOKEN_VERIFICATION_SWR_CONFIG);
 
     if (isLoading && !data) {
