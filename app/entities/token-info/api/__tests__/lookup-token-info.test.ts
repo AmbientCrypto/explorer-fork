@@ -40,17 +40,30 @@ describe('lookupTokenInfo', () => {
 
         expect(await lookupAll([MINT_A])).toEqual([{ kind: 'listed', token: tokenInfo(MINT_A) }]);
         expect(sentRequests()).toEqual([
-            { body: undefined, method: 'GET', url: `/api/token-info/${MINT_A}?cluster=${Cluster.Mainnet}` },
+            {
+                body: undefined,
+                method: 'GET',
+                url: `/api/token-info/${MINT_A}?cluster=${Cluster.Mainnet}&genesisHash=${GENESIS_HASHES.MAINNET}`,
+            },
         ]);
     });
 
     it.each([
-        ['add the genesis hash of a Custom cluster', Cluster.Custom, `&genesisHash=${GENESIS_HASHES.MAINNET}`],
-        ['leave out the genesis hash of a named cluster', Cluster.Mainnet, ''],
-    ])('should %s to the query', async (_, cluster, hashParam) => {
+        ['a Custom cluster', Cluster.Custom],
+        ['a named cluster', Cluster.Mainnet],
+    ])('should include the Solana genesis hash on %s in the query', async (_, cluster) => {
         await lookupAll([MINT_A], { cluster, genesisHash: GENESIS_HASHES.MAINNET });
 
-        expect(sentRequests()[0]?.url).toBe(`/api/token-info/${MINT_A}?cluster=${cluster}${hashParam}`);
+        expect(sentRequests()[0]?.url).toBe(
+            `/api/token-info/${MINT_A}?cluster=${cluster}&genesisHash=${GENESIS_HASHES.MAINNET}`,
+        );
+    });
+
+    it('should skip requests and return not-listed on Ambient Kalgan', async () => {
+        expect(
+            await lookupAll([MINT_A], { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.AMBIENT_KALGAN }),
+        ).toEqual([{ kind: 'not-listed' }]);
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -58,13 +71,23 @@ describe('lookupTokenInfo', () => {
             'the mints queued in one window, sorted',
             [MINT_B, MINT_A],
             {},
-            { addresses: [MINT_A, MINT_B], cluster: Cluster.Mainnet, includeOnChainFallback: false },
+            {
+                addresses: [MINT_A, MINT_B],
+                cluster: Cluster.Mainnet,
+                genesisHash: GENESIS_HASHES.MAINNET,
+                includeOnChainFallback: false,
+            },
         ],
         [
             'one mint with the on-chain fallback',
             [MINT_A],
             { includeOnChainFallback: true },
-            { addresses: [MINT_A], cluster: Cluster.Mainnet, includeOnChainFallback: true },
+            {
+                addresses: [MINT_A],
+                cluster: Cluster.Mainnet,
+                genesisHash: GENESIS_HASHES.MAINNET,
+                includeOnChainFallback: true,
+            },
         ],
         [
             'the genesis hash of a Custom cluster',
@@ -96,11 +119,11 @@ describe('lookupTokenInfo', () => {
 
     it('should send one request per cluster and per fallback flag', async () => {
         const pending = [
-            lookupTokenInfo({ cluster: Cluster.Mainnet, genesisHash: undefined, mint: MINT_A }),
+            lookupTokenInfo({ cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET, mint: MINT_A }),
             lookupTokenInfo({ cluster: Cluster.Custom, genesisHash: GENESIS_HASHES.MAINNET, mint: MINT_A }),
             lookupTokenInfo({
                 cluster: Cluster.Mainnet,
-                genesisHash: undefined,
+                genesisHash: GENESIS_HASHES.MAINNET,
                 includeOnChainFallback: true,
                 mint: MINT_A,
             }),
@@ -136,8 +159,8 @@ describe('lookupTokenInfo', () => {
 
     it.each([
         ['a mint that is not an address', ['not-a-mint'], {}],
-        ['a Custom cluster with no genesis hash', [MINT_A], { cluster: Cluster.Custom }],
-        ['devnet without the fallback', [MINT_A], { cluster: Cluster.Devnet }],
+        ['a Custom cluster with no genesis hash', [MINT_A], { cluster: Cluster.Custom, genesisHash: undefined }],
+        ['devnet without the fallback', [MINT_A], { cluster: Cluster.Devnet, genesisHash: GENESIS_HASHES.DEVNET }],
     ])('should return not-listed without a request for %s', async (_, mints, options) => {
         expect(await lookupAll(mints, options)).toEqual([{ kind: 'not-listed' }]);
         expect(fetchMock).not.toHaveBeenCalled();
@@ -146,7 +169,11 @@ describe('lookupTokenInfo', () => {
     it('should look up a devnet mint with the on-chain fallback', async () => {
         respond(200, { content: [tokenInfo(MINT_A)] });
 
-        const lookups = await lookupAll([MINT_A], { cluster: Cluster.Devnet, includeOnChainFallback: true });
+        const lookups = await lookupAll([MINT_A], {
+            cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.DEVNET,
+            includeOnChainFallback: true,
+        });
 
         expect(lookups).toEqual([{ kind: 'listed', token: tokenInfo(MINT_A) }]);
     });
@@ -202,12 +229,11 @@ describe('lookupVerifiedTokenInfos', () => {
 
 async function lookupAll(
     mints: string[],
-    {
-        cluster = Cluster.Mainnet,
-        genesisHash,
-        includeOnChainFallback,
-    }: { cluster?: Cluster; genesisHash?: GenesisHash; includeOnChainFallback?: boolean } = {},
+    options: { cluster?: Cluster; genesisHash?: GenesisHash | undefined; includeOnChainFallback?: boolean } = {},
 ): Promise<TokenInfoLookup[]> {
+    const cluster = options.cluster ?? Cluster.Mainnet;
+    const genesisHash = 'genesisHash' in options ? options.genesisHash : GENESIS_HASHES.MAINNET;
+    const { includeOnChainFallback } = options;
     const pending = Promise.all(
         mints.map(mint => lookupTokenInfo({ cluster, genesisHash, includeOnChainFallback, mint })),
     );

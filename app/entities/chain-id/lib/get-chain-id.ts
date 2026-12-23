@@ -17,16 +17,8 @@ function getChainIdFromGenesisHash(genesisHash: GenesisHash): ChainId | undefine
 }
 
 export function getChainId(cluster: Cluster, genesisHash?: GenesisHash): ChainId | undefined {
-    switch (cluster) {
-        case Cluster.Mainnet:
-            return ChainId.MAINNET;
-        case Cluster.Testnet:
-            return ChainId.TESTNET;
-        case Cluster.Devnet:
-            return ChainId.DEVNET;
-        case Cluster.Custom:
-            return genesisHash ? getChainIdFromGenesisHash(genesisHash) : undefined;
-        default:
-            return undefined;
-    }
+    // Built-in Ambient clusters point at Kalgan rather than Solana, so Solana's token-list ChainId
+    // is resolved strictly from a verified Solana genesis hash rather than the Cluster enum arm.
+    if (cluster === Cluster.Edgenet) return undefined;
+    return genesisHash ? getChainIdFromGenesisHash(genesisHash) : undefined;
 }

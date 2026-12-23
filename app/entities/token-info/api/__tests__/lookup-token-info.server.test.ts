@@ -60,7 +60,8 @@ describe('lookupTokenInfos', () => {
     });
 
     it.each([
-        ['devnet', Cluster.Devnet, undefined],
+        ['Ambient Kalgan', Cluster.Mainnet, GENESIS_HASHES.AMBIENT_KALGAN],
+        ['devnet', Cluster.Devnet, GENESIS_HASHES.DEVNET],
         ['a Custom cluster with no genesis hash', Cluster.Custom, undefined],
     ])('should resolve no tokens without a request on %s', async (_, cluster, genesisHash) => {
         expect(await lookup([MINT_A], { cluster, genesisHash })).toEqual(resolved());
@@ -140,7 +141,11 @@ describe('lookupTokenInfos with the on-chain fallback', () => {
     });
 
     it('should read on-chain metadata without a Jupiter request on devnet', async () => {
-        const result = await lookup([MINT_A], { cluster: Cluster.Devnet, includeOnChainFallback: true });
+        const result = await lookup([MINT_A], {
+            cluster: Cluster.Devnet,
+            genesisHash: GENESIS_HASHES.DEVNET,
+            includeOnChainFallback: true,
+        });
 
         expect(result).toEqual(resolved(onChainTokenInfo(MINT_A)));
         expect(fetchMock).not.toHaveBeenCalled();
@@ -182,7 +187,11 @@ describe('lookupTokenInfo', () => {
     it('should return the lookup of the mint', async () => {
         jupiterAnswers([jupiterToken(MINT_A)]);
 
-        const result = await lookupTokenInfo({ cluster: Cluster.Mainnet, genesisHash: undefined, mint: MINT_A });
+        const result = await lookupTokenInfo({
+            cluster: Cluster.Mainnet,
+            genesisHash: GENESIS_HASHES.MAINNET,
+            mint: MINT_A,
+        });
 
         expect(result).toEqual({ kind: 'listed', token: tokenInfo(MINT_A) });
     });
@@ -270,7 +279,7 @@ function lookup(
     addresses: Address[],
     options: Partial<Parameters<typeof lookupTokenInfos>[0]> = {},
 ): Promise<TokenInfosLookup> {
-    return lookupTokenInfos({ addresses, cluster: Cluster.Mainnet, genesisHash: undefined, ...options });
+    return lookupTokenInfos({ addresses, cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET, ...options });
 }
 
 function lookupVerified(addresses: Address[]): Promise<TokenInfosLookup> {

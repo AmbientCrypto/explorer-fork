@@ -57,34 +57,26 @@ export async function GET(request: Request) {
     }
 
     const filterUnverified = Boolean(process.env.NEXT_PUBLIC_SEARCH_DISABLE_UNVERIFIED_TOKENS);
+    const genesisHash = searchParams.get('genesisHash');
+    // Built-in Ambient clusters point at Kalgan rather than Solana, so token discovery runs only
+    // when the caller provides a verified Solana genesis hash.
+    const resolvedCluster = genesisHash ? clusterFromGenesisHash(genesisHash) : null;
 
-    if (cluster === Cluster.Custom) {
-        const genesisHash = searchParams.get('genesisHash');
-        const resolvedCluster = genesisHash ? clusterFromGenesisHash(genesisHash) : null;
-
-        if (resolvedCluster === null) {
-            return NextResponse.json(
-                {
-                    meta: { total: 0 },
-                    query: trimmed,
-                    queryType: detectQueryType(trimmed),
-                    results: { tokens: [] },
-                    success: true,
-                },
-                { headers: NO_STORE_HEADERS },
-            );
-        }
-
-        const queryType = detectQueryType(trimmed);
-        const tokens = await resolveSearchTokens(trimmed, resolvedCluster, { filterUnverified });
+    if (resolvedCluster === null) {
         return NextResponse.json(
-            { meta: { total: tokens.length }, query: trimmed, queryType, results: { tokens }, success: true },
-            { headers: SEARCH_CACHE_HEADERS },
+            {
+                meta: { total: 0 },
+                query: trimmed,
+                queryType: detectQueryType(trimmed),
+                results: { tokens: [] },
+                success: true,
+            },
+            { headers: NO_STORE_HEADERS },
         );
     }
 
     const queryType = detectQueryType(trimmed);
-    const tokens = await resolveSearchTokens(trimmed, cluster, { filterUnverified });
+    const tokens = await resolveSearchTokens(trimmed, resolvedCluster, { filterUnverified });
 
     return NextResponse.json(
         { meta: { total: tokens.length }, query: trimmed, queryType, results: { tokens }, success: true },

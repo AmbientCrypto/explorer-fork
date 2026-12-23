@@ -29,7 +29,7 @@ describe('GET /api/token-info/[mintAddress]', () => {
     it('should return the lookup of the mint with the cache headers', async () => {
         vi.mocked(lookupTokenInfos).mockResolvedValue(resolved(tokenInfo(MINT, true)));
 
-        const response = await get(`cluster=${Cluster.Mainnet}`);
+        const response = await get(`cluster=${Cluster.Mainnet}&genesisHash=${GENESIS_HASHES.MAINNET}`);
 
         expect(await response.json()).toEqual({ content: [tokenInfo(MINT, true)] });
         expect(response.headers.get('Cache-Control')).toBe(CACHE_HEADERS['Cache-Control']);
@@ -38,13 +38,17 @@ describe('GET /api/token-info/[mintAddress]', () => {
     it('should answer a failed lookup with the error cache headers', async () => {
         vi.mocked(lookupTokenInfos).mockResolvedValue({ kind: 'unavailable' });
 
-        const response = await get(`cluster=${Cluster.Mainnet}`);
+        const response = await get(`cluster=${Cluster.Mainnet}&genesisHash=${GENESIS_HASHES.MAINNET}`);
 
         expect(response.headers.get('Cache-Control')).toBe(ERROR_CACHE_HEADERS['Cache-Control']);
     });
 
     it.each([
-        ['a named cluster', `cluster=${Cluster.Mainnet}`, { cluster: Cluster.Mainnet, genesisHash: undefined }],
+        [
+            'a named cluster with a Solana genesis hash',
+            `cluster=${Cluster.Mainnet}&genesisHash=${GENESIS_HASHES.MAINNET}`,
+            { cluster: Cluster.Mainnet, genesisHash: GENESIS_HASHES.MAINNET },
+        ],
         [
             'a Custom cluster with its genesis hash',
             `cluster=${Cluster.Custom}&genesisHash=${GENESIS_HASHES.MAINNET}`,
@@ -57,7 +61,17 @@ describe('GET /api/token-info/[mintAddress]', () => {
     });
 
     it.each([
-        ['the mint is not an address', 'not-a-pubkey', `cluster=${Cluster.Mainnet}`],
+        [
+            'the mint is not an address',
+            'not-a-pubkey',
+            `cluster=${Cluster.Mainnet}&genesisHash=${GENESIS_HASHES.MAINNET}`,
+        ],
+        ['a named cluster has no genesis hash', MINT, `cluster=${Cluster.Mainnet}`],
+        [
+            'Ambient Kalgan genesis hash is supplied',
+            MINT,
+            `cluster=${Cluster.Mainnet}&genesisHash=${GENESIS_HASHES.AMBIENT_KALGAN}`,
+        ],
         ['a Custom cluster has no genesis hash', MINT, `cluster=${Cluster.Custom}`],
     ])('should return 400 without a cache header when %s', async (_, mintAddress, query) => {
         const response = await get(query, mintAddress);
